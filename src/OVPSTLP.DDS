@@ -1,0 +1,12 @@
+     A* OVPSTLP - 5250BBS data file
+     A                                      UNIQUE
+     A          R PSTLREC
+     A            PLCONF         5S 0
+     A            PLTOP          5S 0
+     A            PLPOST         5S 0
+     A            PLSEQ          5S 0
+     A            PLTEXT        76A
+     A          K PLCONF
+     A          K PLTOP
+     A          K PLPOST
+     A          K PLSEQ

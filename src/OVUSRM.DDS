@@ -1,4 +1,4 @@
-     A* OVUSRM - OfficeVibes/400 screens
+     A* OVUSRM - 5250BBS screens
      A                                      DSPSIZ(24 80 *DS3)
      A                                      CA03(03 'Exit')
      A                                      CA12(12 'Cancel')
@@ -134,13 +134,17 @@
      A                                       name.  It cannot be changed later.'
      A                                  4  3'Administrator: Y lets the user int-
      A                                      o the Administration menu.'
-     A                                  6  3'For a new user, Create sign-on Y a-
+     A                                  5  3'You cannot take this away from you-
+     A                                      rself, and the last active'
+     A                                  6  3'administrator cannot lose it, be d-
+     A                                      isabled or be removed.'
+     A                                  8  3'For a new user, Create sign-on Y a-
      A                                      lso creates the OS/400 user profile-
      A                                       with'
-     A                                  7  3'the password you type, and makes t-
+     A                                  9  3'the password you type, and makes t-
      A                                      he office menu the first thing they-
      A                                       see.'
-     A                                  8  3'That needs *SECADM special authori-
+     A                                 10  3'That needs *SECADM special authori-
      A                                      ty.  The password is never logged.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

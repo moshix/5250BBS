@@ -1,0 +1,163 @@
+     A* OVPOST - 5250BBS screens
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                      CF04(04)
+     A                                      CF05(05)
+     A                                      CF06(06)
+     A                                      CF07(07)
+     A                                      CF08(08)
+     A                                      CF09(09)
+     A                                      CF10(10)
+     A                                      CF11(11)
+     A                                      HELP
+     A                                      ALTHELP
+     A          R TPNEW
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HTPNEW)
+     A            NHDR          78A  O  1  2DSPATR(HI)
+     A            NMSG          74A  O 21  3DSPATR(HI)
+     A            NFK           78A  O 23  2COLOR(BLU)
+     A            NCNF          74A  O  3  3DSPATR(HI)
+     A                                  5  3'Subject'
+     A            NSUBJ         50A  B  5 24CHECK(LC)
+     A                                      DSPATR(UL)
+     A                                  7  3'Press Enter to write the opening p-
+     A                                      ost.  The topic is created when'
+     A                                      COLOR(BLU)
+     A                                  8  3'you post it.'
+     A                                      COLOR(BLU)
+     A          R PSEDIT                    ROLLUP(27)
+     A                                      ROLLDOWN(28)
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HPSEDIT)
+     A            EHDR          78A  O  1  2DSPATR(HI)
+     A            EINF          74A  O  2  3DSPATR(HI)
+     A                                  3  3'....+....1....+....2....+....3....-
+     A                                      +....4....+....5....+....6....+....-
+     A                                      7....+.'
+     A                                      COLOR(BLU)
+     A            ED01          76A  B  4  3CHECK(LC)
+     A            ED02          76A  B  5  3CHECK(LC)
+     A            ED03          76A  B  6  3CHECK(LC)
+     A            ED04          76A  B  7  3CHECK(LC)
+     A            ED05          76A  B  8  3CHECK(LC)
+     A            ED06          76A  B  9  3CHECK(LC)
+     A            ED07          76A  B 10  3CHECK(LC)
+     A            ED08          76A  B 11  3CHECK(LC)
+     A            ED09          76A  B 12  3CHECK(LC)
+     A            ED10          76A  B 13  3CHECK(LC)
+     A            ED11          76A  B 14  3CHECK(LC)
+     A            ED12          76A  B 15  3CHECK(LC)
+     A            ED13          76A  B 16  3CHECK(LC)
+     A            ED14          76A  B 17  3CHECK(LC)
+     A            ED15          76A  B 18  3CHECK(LC)
+     A            ED16          76A  B 19  3CHECK(LC)
+     A            ED17          76A  B 20  3CHECK(LC)
+     A            EMSG          74A  O 21  3DSPATR(HI)
+     A            EFK1          78A  O 22  2COLOR(BLU)
+     A            EFK2          78A  O 23  2COLOR(BLU)
+     A          R PSREAD                    ROLLUP(27)
+     A                                      ROLLDOWN(28)
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HPSREAD)
+     A            RHDR          78A  O  1  2DSPATR(HI)
+     A            RTTL          74A  O  2  3DSPATR(HI)
+     A            RINF          74A  O  3  3COLOR(TRQ)
+     A            RL01          76A  O  4  3
+     A  61                                  DSPATR(HI)
+     A            RL02          76A  O  5  3
+     A  62                                  DSPATR(HI)
+     A            RL03          76A  O  6  3
+     A  63                                  DSPATR(HI)
+     A            RL04          76A  O  7  3
+     A  64                                  DSPATR(HI)
+     A            RL05          76A  O  8  3
+     A  65                                  DSPATR(HI)
+     A            RL06          76A  O  9  3
+     A  66                                  DSPATR(HI)
+     A            RL07          76A  O 10  3
+     A  67                                  DSPATR(HI)
+     A            RL08          76A  O 11  3
+     A  68                                  DSPATR(HI)
+     A            RL09          76A  O 12  3
+     A  69                                  DSPATR(HI)
+     A            RL10          76A  O 13  3
+     A  70                                  DSPATR(HI)
+     A            RL11          76A  O 14  3
+     A  71                                  DSPATR(HI)
+     A            RL12          76A  O 15  3
+     A  72                                  DSPATR(HI)
+     A            RL13          76A  O 16  3
+     A  73                                  DSPATR(HI)
+     A            RL14          76A  O 17  3
+     A  74                                  DSPATR(HI)
+     A            RL15          76A  O 18  3
+     A  75                                  DSPATR(HI)
+     A            RL16          76A  O 19  3
+     A  76                                  DSPATR(HI)
+     A            RL17          76A  O 20  3
+     A  77                                  DSPATR(HI)
+     A            RL18          76A  O 21  3
+     A  78                                  DSPATR(HI)
+     A            RFK1          78A  O 22  2COLOR(BLU)
+     A            RFK2          78A  O 23  2COLOR(BLU)
+     A          R HTPNEW
+     A                                  1  2'Help - New topic'
+     A                                      DSPATR(HI)
+     A                                  3  3'Type the subject of the topic and -
+     A                                      press Enter.  The editor opens for -
+     A                                      the'
+     A                                  4  3'opening post.  The topic is create-
+     A                                      d when you post it with F10.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HPSEDIT
+     A                                  1  2'Help - Post editor'
+     A                                      DSPATR(HI)
+     A                                  3  3'Type your post straight into the l-
+     A                                      ines.  A post has up to 200 lines.'
+     A                                  5  3'Roll Up and Roll Down (or F8 and F-
+     A                                      7) page through the post, 17 lines -
+     A                                      at'
+     A                                  6  3'a time.  F6 inserts an empty line -
+     A                                      where the cursor is, and F9 deletes'
+     A                                  7  3'the line the cursor is on.'
+     A                                  9  3'F10 posts it.  An empty post canno-
+     A                                      t be posted.'
+     A                                 11  3'F3 or F12 leaves.  If you have typ-
+     A                                      ed something you are warned first, -
+     A                                      and'
+     A                                 12  3'pressing the key again throws the -
+     A                                      text away.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HPSREAD
+     A                                  1  2'Help - Reading a topic'
+     A                                      DSPATR(HI)
+     A                                  3  3'The topic reads as one text: every-
+     A                                       post starts with a bright line'
+     A                                  4  3'giving its number, FIRST POST or L-
+     A                                      AST POST, the author and their karm-
+     A                                      a,'
+     A                                  5  3'the date, and its likes and dislik-
+     A                                      es.'
+     A                                  7  3'Line 3 says MORE BELOW while there-
+     A                                       is more.  Enter, F8 or Roll Up rea-
+     A                                      ds'
+     A                                  8  3'on; F7 or Roll Down goes back.  F6-
+     A                                       writes a reply to the topic.'
+     A                                 10  3'Put the cursor anywhere on a post,-
+     A                                       then: F9 changes it (your own post-
+     A                                      s;'
+     A                                 11  3'administrators any post), F10 like-
+     A                                      s it and F11 dislikes it (the same -
+     A                                      key'
+     A                                 12  3'again takes the vote back; never y-
+     A                                      our own posts), and F4 gives its'
+     A                                 13  3'author a karma point, once for eac-
+     A                                      h post.'
+     A                                 15  3'Without the cursor on a post, the -
+     A                                      keys act on the first post shown.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)

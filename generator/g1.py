@@ -10,8 +10,10 @@ def dds(cond='', typ=' ', name='', length='', dtype=' ', dec='', usage=' ', line
     return chk(' '*5 + 'A' + ' ' + cond.ljust(9) + typ + ' ' + name.ljust(10) + ' ' +
         str(length).rjust(5) + dtype + str(dec).rjust(2) + usage + str(line).rjust(3) + str(pos).rjust(3) + kw)
 def K(kw, cond=''): return dds(cond=cond, kw=kw)
-def pf(fname, rec, fields, keys):
-    L = ['     A* %s - OfficeVibes/400 data file' % fname, dds(typ='R', name=rec)]
+def pf(fname, rec, fields, keys, unique=False):
+    # unique=True makes a duplicate key fail on WRITE, so the programs can
+    # detect two users taking the same next number at the same moment
+    L = ['     A* %s - 5250BBS data file' % fname] + ([K('UNIQUE')] if unique else []) + [dds(typ='R', name=rec)]
     for n, ln, t, dec in fields: L.append(dds(name=n, length=ln, dtype=t, dec=dec))
     for k in keys: L.append(dds(typ='K', name=k))
     SRC[fname + '.DDS'] = L; FIELDS[fname] = set(f[0] for f in fields); RECS[fname] = {rec}
@@ -21,13 +23,14 @@ N = lambda n, l: (n, l, 'S', 0)
 class Scr:
     def __init__(s, name):
         s.name = name; s.fl = set(); s.rc = set()
-        s.L = ['     A* %s - OfficeVibes/400 screens' % name, K('DSPSIZ(24 80 *DS3)'), K("CA03(03 'Exit')"), K("CA12(12 'Cancel')")]
+        s.L = ['     A* %s - 5250BBS screens' % name, K('DSPSIZ(24 80 *DS3)'), K("CA03(03 'Exit')"), K("CA12(12 'Cancel')")]
         for k in range(4, 12): s.L.append(K('CF%02d(%02d)' % (k, k)))
         s.L += [K('HELP'), K('ALTHELP')]; s.idx = {}; s.last = None
     def occupy(s, line, pos, ln):
         line, pos = int(line), int(pos)
         a, b = pos - 1, pos + ln - 1
-        assert a >= 1 and b <= 80, (s.name, s.last, line, pos, ln)
+        # 3270/5250 rule for this project: nothing may go past column 79
+        assert a >= 1 and b <= 79, (s.name, s.last, line, pos, ln)
         for (l2, a2, b2) in s.occ:
             assert l2 != line or b < a2 or a > b2, (s.name, s.last, 'overlap at row', line, 'col', pos)
         s.occ.append((line, a, b))
@@ -118,7 +121,8 @@ def arrds(allname, arr, elen, names):
     L = [D('', 'DS'), D(allname, '', elen * len(names), 'A'), D(' ' + arr, '', elen, 'A', kw='DIM(%d) OVERLAY(%s)' % (len(names), allname))]
     for i, n in enumerate(names): L.append(D(' ' + n, '', elen, 'A', kw='OVERLAY(%s:%d)' % (allname, i * elen + 1)))
     return L
-def listds(P, lw=70): return arrds(P + 'LNA', P + 'LN', lw, [P + 'LN%02d' % i for i in range(1, 11)]) + arrds(P + 'OPA', P + 'OP', 2, [P + 'OP%02d' % i for i in range(1, 11)])
+# n is the number of list rows on one page; most lists have 10
+def listds(P, lw=70, n=10): return arrds(P + 'LNA', P + 'LN', lw, [P + 'LN%02d' % i for i in range(1, n + 1)]) + arrds(P + 'OPA', P + 'OP', 2, [P + 'OP%02d' % i for i in range(1, n + 1)])
 def wrap(ext, width=45):
     toks, cur, q = [], '', False
     for ch in ext:
@@ -191,7 +195,7 @@ EVAL HW8 = %SUBST(HSTMP:1:4) + %SUBST(HSTMP:6:2) + %SUBST(HSTMP:9:2)
 EVAL HDT = %CHAR(%DIV(%REM(HN8:10000):100)) + '/' + %CHAR(%REM(HN8:100)) + '/' + %SUBST(HSTMP:1:4)
 EVAL HDRLN = *BLANKS
 EVAL %SUBST(HDRLN:2:10) = HDRID
-EVAL %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+EVAL %SUBST(HDRLN:37:7) = '5250BBS'
 EVAL NLEN = %LEN(%TRIMR(HDT))
 EVAL %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
  | ENDSR
@@ -204,7 +208,12 @@ EVAL CSRCOL = %REM(CSRLOC:256)
  | ENDSR
 NEWTS | BEGSR
  | TIME | | TS
+* SEQ adds a few milliseconds so that two stamps in a row differ; it
+* starts again at 1 so stamps never drift far ahead of the clock
 EVAL SEQ = SEQ + 1
+IF SEQ > 999
+EVAL SEQ = 1
+ENDIF
  | ADDDUR | SEQ:*MS | TS
  | ENDSR
 RUNCMD | BEGSR
@@ -317,16 +326,19 @@ ENDIF
  | ENDSR
 """
 INDOFF = "EVAL *IN03 = *OFF\nEVAL *IN12 = *OFF\n"
-SHOWN = """
+def shown(n=10):
+    # NSHOW = rows on this page, given NMATCH matches and the page start BASE
+    return """
 EVAL NSHOW = NMATCH - BASE
-IF NSHOW > 10
-EVAL NSHOW = 10
+IF NSHOW > %d
+EVAL NSHOW = %d
 ENDIF
 IF NSHOW < 0
 EVAL NSHOW = 0
 ENDIF
-"""
-def listmain(P, fmt, hid, pre='', keys='', acts='', find=False, deflt='', r0=6, lcol=8, sel=None):
+""" % (n, n)
+SHOWN = shown()
+def listmain(P, fmt, hid, pre='', keys='', acts='', find=False, deflt='', r0=6, lcol=8, sel=None, n=10):
     t = """
 DOW *IN03 = *OFF AND *IN12 = *OFF
 EXSR LOAD
@@ -359,7 +371,7 @@ ENDIF
 ITER
 ENDIF
 IF *IN08 = *ON
-IF BASE + 10 < NMATCH
+IF BASE + @N@ < NMATCH
 EVAL PGNO = PGNO + 1
 ENDIF
 ITER
@@ -381,7 +393,7 @@ EVAL @P@OP(CSRSEL) = '@D@'
 ENDIF
 """.replace('@D@', deflt) if deflt else ''
     sc = sel or ("EVAL CSRSEL = CSRROW - %d\nIF CSRSEL < 1 OR CSRSEL > NSHOW OR CSRCOL < %d\nEVAL CSRSEL = 0\nENDIF\n" % (r0 - 1, lcol))
-    return t.replace('@SEL@', sc).replace('@FIND@', fd).replace('@DEF@', df).replace('@PRE@', pre).replace('@KEYS@', keys).replace('@ACTS@', acts).replace('@HID@', hid).replace('@FMT@', fmt).replace('@P@', P)
+    return t.replace('@N@', str(n)).replace('@SEL@', sc).replace('@FIND@', fd).replace('@DEF@', df).replace('@PRE@', pre).replace('@KEYS@', keys).replace('@ACTS@', acts).replace('@HID@', hid).replace('@FMT@', fmt).replace('@P@', P)
 OPC = set('EVAL IF ELSE ENDIF DOW ENDDO DO SELECT WHEN OTHER ENDSL EXSR LEAVE ITER AND OR NOT BEGSR ENDSR EXFMT WRITE READ READE READP CHAIN SETLL SETGT UPDATE DELETE UNLOCK MOVE TIME CALL PARM PLIST KLIST KFLD XLATE CLEAR RETURN OPEN CLOSE ADDDUR SUBDUR TEST DSPLY N D MS M H'.split())
 def check(name, lines, files):
     known = set(OPC)
@@ -430,11 +442,11 @@ def prog(name, files, dsp, dspecs, body, hx='', dspkw='', allow=()):
     if not dsp:
         cd = [l for l in COMD if not (l.startswith('     DDSPINF') or l.startswith('     D DSPSTS') or l.startswith('     D CSRLOC'))]
         cd += [S('DSPSTS', 5, 0), S('CSRLOC', 5, 0)]
-    L = ['     H DFTACTGRP(*YES)' + hx, '      * %s - OfficeVibes/400' % name] + fs + cd + dspecs + rpg(body) + rpg(COMSR)
+    L = ['     H DFTACTGRP(*YES)' + hx, '      * %s - 5250BBS' % name] + fs + cd + dspecs + rpg(body) + rpg(COMSR)
     check(name, L, [f for f, m in files] + ([dsp] if dsp else []))
     SRC[name + '.RPGLE'] = L
 def small(name, fs, dspecs, body, files):
-    L = ['     H DFTACTGRP(*YES)', '      * %s - OfficeVibes/400' % name] + fs + dspecs + rpg(body)
+    L = ['     H DFTACTGRP(*YES)', '      * %s - 5250BBS' % name] + fs + dspecs + rpg(body)
     check(name, L, files); SRC[name + '.RPGLE'] = L
 CLRIND = "1 | DO | 20 | I\nEVAL *IN(60 + I) = *OFF\n | ENDDO\n"
 def flush():

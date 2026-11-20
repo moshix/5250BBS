@@ -1,6 +1,6 @@
 # User guide
 
-Start OfficeVibes/400 with `GO OFFICE/OFFICE`, or sign on if it has been made your first screen.
+Start 5250BBS with `GO OFFICE/BBS`, or sign on if it has been made your first screen.
 
 ## Things that work everywhere
 
@@ -15,50 +15,39 @@ Start OfficeVibes/400 with `GO OFFICE/OFFICE`, or sign on if it has been made yo
 
 | Option | Opens |
 |---|---|
-| 1 | Calendar |
-| 2 | Mail, messages and chat (a menu) |
-| 3 | Notes, tasks and phone book (a menu) |
-| 4 | Documents, spreadsheets and printed output (a menu) |
-| 5 | Search everything |
-| 6 | Office directory |
+| 1 | Conferences |
+| 2 | Group chat |
+| 3 | Mail and messages (a menu) |
+| 4 | Notes, tasks and phone book (a menu) |
+| 5 | Search posts |
+| 6 | User directory: everyone enrolled, with department and karma |
 | 7 | Games and the office cat (a menu) |
 | 8 | Printed output |
 | 9 | My profile |
 | 10 | Administration (administrators only) |
 | 90 | Sign off the menu |
 
-The counts beside the options show appointments today, new mail and messages, and open tasks.
+The counts beside the options show the topics with new posts since your last visit, how many people are in the group chat, new mail and messages, open tasks, and your karma. The top right corner shows when you last visited.
 
-## Calendar
+## Conferences
 
-The calendar opens on **Process Calendars**. Type a number and press Enter:
+A conference is a place for one subject. It holds **topics**, and each topic holds **posts**, the first one written by whoever started the topic.
 
-| Option | Does |
-|---|---|
-| 1 | Work with the schedule for the chosen day |
-| 2 | View several days (type how many, up to 31) |
-| 3 | Conference rooms and what is booked in them |
-| 4, 5 | The next day, the day before |
-| 6 | The month, as boxes |
-| 7 | Schedule a meeting |
-| 8 | Print several days |
-| 9 | The business week, Monday to Friday by the hour |
-| 10 | Six months at a glance |
-| 11 | Who may look at or change your calendar |
-| 12 | Search the calendar |
-| 13 | Company holidays |
+- **The conference list**: `5` or the cursor opens a conference. Administrators also add one with **F6**, change one with `2` and delete one with `4`. Deleting a conference deletes everything in it, so you are asked to type `YES` first.
+- **The topic list**: newest topics first, with how many posts each has and when the latest was written. `5` or the cursor reads a topic. **F6** starts a new one: type the subject, then write the opening post. The topic only exists once its opening post is posted. `4` deletes a topic you started, as long as nobody has replied yet. Administrators can delete any topic.
+- **Reading**: the topic reads as one text, the opening post first. Each post starts with a bright line giving its number, **FIRST POST** or **LAST POST**, the author and their karma, the date, and its likes and dislikes. Line 3 says **MORE BELOW** while there is more to read. **Enter**, **F8** or **Roll Up** reads on; **F7** or **Roll Down** goes back.
+- **Replying and changing**: **F6** writes a reply, which is added at the end of the topic. To change a post you wrote, put the cursor on it and press **F9**. Administrators can change any post.
+- **Likes and karma**: put the cursor on a post, then **F10** likes it and **F11** dislikes it. Press the same key again to take your vote back, or the other key to change it. **F4** gives the post's author a karma point, once for each post. You cannot vote on or give karma to your own posts. Karma adds up across every conference. Without the cursor on a post, these keys act on the first post on the screen.
 
-- **Calendar for**: type another user's ID to open their calendar, if they allow it. Room calendars start with `#`, such as `#ROOM1`.
-- **Date**: type a date such as `3/15` or `3/15/2027`, or put the cursor on a day in the small calendar and press Enter.
-- **F10 and F11** move a month at a time. **F6** adds an appointment. **F5** changes the character beside the calendar.
+### The post editor
 
-**Appointments.** Leave the time blank for something that lasts all day; `00:00` means midnight. Fill in **Last day** to repeat an appointment over several days, up to 31. Each day is then marked with its number, such as `(2/5)`.
+You type on seventeen lines at a time, and a post can have up to 200 lines. **Roll Up and Roll Down**, or **F8 and F7**, page through it. **F6** inserts a line at the cursor and **F9** deletes the line at the cursor. **F10** posts it; an empty post cannot be posted. **F3** or **F12** warns you once if you have typed something, and throws it away if you press it again.
 
-**In the day schedule**, `2` changes an appointment and `4` deletes it. F7 and F8 go to the previous and next day.
+## Group chat
 
-**In the month**, each box has a line of dots for the hours from 8 to 4. A letter in place of a dot is the first letter of an appointment in that hour. `<` means something before 8, `>` something after 4, `*` an all-day appointment, and `Hol` a company holiday.
+One room for everyone on the board. Line 2, `Online:`, lists who is in the room now. The newest 19 lines refresh by themselves every two seconds. Type a line and press Enter to send it. Everyone sees a line when someone joins or leaves.
 
-**Meetings.** Give a subject, date, time, up to six people and, if you like, a room. Clashes in the same hour are listed in red; F10 books the meeting anyway. It goes on every calendar, and each person gets a message.
+**F7** scrolls up through the history, 19 lines at a time, all the way to the first line ever written. **F8** scrolls down again. While you look back, the lines stay still; only the `Online:` line keeps refreshing. **F5** jumps back to the newest lines.
 
 ## Messages
 
@@ -66,11 +55,13 @@ Short, one-line messages. **F6** sends one, **F9** sends to everyone, and **F10*
 
 ## Mail
 
-Memos with a subject and up to eight lines. **F6** writes one, and option `5` opens one. While reading, **F6** replies, **F9** forwards and **F10** prints.
+Memos to other users, with a subject and up to eight lines. **F6** writes one, and option `5` opens one. While reading, **F6** replies, **F9** forwards and **F10** prints. You can send to a user, a distribution group, or `ALL`.
 
-## Live chat
+**F10** switches between your **mailbox** (mail sent to you) and your **sent mail**.
 
-Type a user ID, or `EVERYONE` for the office room. The latest 14 lines are shown and refresh every two seconds. Type a line and press Enter to send it. The first time you write to someone, they get a message telling them you are waiting.
+**Deleting** with `4` takes a memo out of your own folder only. The other person keeps their copy until they delete it too, and only then is the memo gone for good.
+
+**Cleaning up**: **F11** deletes your copies of all mail sent before a date you type, such as `1/31/2026`. Choose `B` for both folders, `M` for your mailbox only or `S` for your sent mail only. Unread mail in your mailbox is deleted too. As with `4`, the other person keeps theirs.
 
 ## Notes, tasks and phone book
 
@@ -78,25 +69,9 @@ Type a user ID, or `EVERYONE` for the office room. The latest 14 lines are shown
 - **Tasks**: a to-do list with a progress bar. Each task can have a due date and a priority (H, M or L). Finished tasks are blue and overdue ones red. `2` marks a task done, `9` reopens it and `4` deletes it. **F11** clears every finished task.
 - **Phone book**: your own contacts. Put the cursor on a letter of the A to Z line and press Enter to jump to it. `5` shows a contact card, `2` changes an entry and `4` deletes it.
 
-## Documents
+## Search posts
 
-Each document is shown as a card, ten to a page. `2` or the cursor opens the editor, `6` prints the document and `4` deletes it.
-
-In the editor you type on fifteen lines at a time. **F7 and F8** move through the document, **F6** inserts a line at the cursor, **F9** deletes the line at the cursor, **F10** saves and **F11** prints. F3 warns you once if there are unsaved changes.
-
-## Spreadsheets
-
-Each sheet has columns A to H and rows 1 to 99. Type straight into the cells.
-
-- **Tab and Backtab** move across, and the arrow keys work too. **Field Exit** clears the rest of a cell and moves on, the quick way to type over a number.
-- **Enter** stores what you typed and moves down one cell, or right after **F10**.
-- A cell holds text, a number or a **formula** starting with `=`: `=B2*C2+10`, `=SUM(B2:B9)`, `=AVG(...)`, `=MIN(...)`, `=MAX(...)`, `=COUNT(...)`. Multiplying and dividing come before adding and subtracting; there are no brackets.
-- The line below the grid shows the current cell's formula. Use **Contents** for anything longer than eight characters.
-- **F6** empties the cell, **F9** prints and **F11** draws a bar chart of the current column.
-
-## Search everything
-
-Type a word and press Enter. Search looks through your messages, mail, calendar, notes, tasks, phone book and documents, and the office directory. `5` or the cursor shows the whole item.
+Type a word, or part of one, and press Enter. Every post in every conference is searched, but not mail, messages or your own notes. Capitals don't matter. Each matching post is listed once, showing its conference, topic, number and the first line that matches, fifteen to a page. `5` or the cursor opens the topic at that post.
 
 ## Games and the cat
 
@@ -107,4 +82,4 @@ Type a word and press Enter. Search looks through your messages, mail, calendar,
 
 ## My profile
 
-Your name, department and phone number, as others see them. **Pop-up messages**: Y makes reminders, mail notices and chat requests appear the moment they arrive; N lets them wait in your message queue.
+Your name, department and phone number, as others see them. **Pop-up messages**: Y makes mail and message notices appear the moment they arrive; N lets them wait in your message queue.

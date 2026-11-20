@@ -1,5 +1,5 @@
      H DFTACTGRP(*YES)
-      * OVPRT - OfficeVibes/400
+      * OVPRT - 5250BBS
      FOVPRTF    O    E             PRINTER OFLIND(*IN90) USROPN
      DPA1              S              1A
      DPA2              S            100A

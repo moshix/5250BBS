@@ -1,4 +1,4 @@
-     A* OVADM - OfficeVibes/400 screens
+     A* OVADM - 5250BBS screens
      A                                      DSPSIZ(24 80 *DS3)
      A                                      CA03(03 'Exit')
      A                                      CA12(12 'Cancel')
@@ -30,8 +30,7 @@
      A                                 14  6' 9. Disk status'
      A                                 15  6'10. All printed output'
      A                                 16  6'11. System operator messages'
-     A                                 17  6'12. Start the reminder service'
-     A                                 18  6'13. Stop the reminder service'
+     A                                 17  6'12. Conferences'
      A                                 20  3'===>'
      A            ASEL           3A  B 20  8DSPATR(UL)
      A            AMSG          74A  O 22  3DSPATR(HI)
@@ -82,14 +81,8 @@
      A                                      ry display.'
      A                                 11  3' 7 to 11  Operating system display-
      A                                      s.  These need system authority.'
-     A                                 13  3'12  Start the reminder service.  T-
-     A                                      his runs as a batch job called OVRE-
-     A                                      MIND'
-     A                                 14  3'    and sends each user a message -
-     A                                      15 minutes before every timed'
-     A                                 15  3'    appointment.  Start it once; i-
-     A                                      t keeps running until you stop it.'
-     A                                 16  3'13  Stop the reminder service.'
+     A                                 13  3'12  Conferences: add, change and d-
+     A                                      elete the conferences of the board.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)
      A          R HAPURGE

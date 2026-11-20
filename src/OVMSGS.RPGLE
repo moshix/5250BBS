@@ -1,5 +1,5 @@
      H DFTACTGRP(*YES)
-      * OVMSGS - OfficeVibes/400
+      * OVMSGS - 5250BBS
      FOVMSGP    UF A E           K DISK
      FOVUSERP   IF   E           K DISK
      FOVGRPP    IF   E           K DISK
@@ -409,7 +409,7 @@
      C                   EVAL      MGFROM = PGMUSR
      C                   EVAL      MGSTAT = 'N'
      C                   EVAL      MGTEXT = %TRIML(STEXT)
-     C                   EVAL      NTFY = 'OfficeVibes message from ' +
+     C                   EVAL      NTFY = '5250BBS message from ' +
      C                             %TRIM(PGMUSR) + ': ' + MGTEXT
      C                   EXSR      SENDTO
      C                   IF        NSENT = 0
@@ -443,7 +443,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -459,7 +459,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

@@ -1,0 +1,91 @@
+     A* OVTOPC - 5250BBS screens
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                      CF04(04)
+     A                                      CF05(05)
+     A                                      CF06(06)
+     A                                      CF07(07)
+     A                                      CF08(08)
+     A                                      CF09(09)
+     A                                      CF10(10)
+     A                                      CF11(11)
+     A                                      HELP
+     A                                      ALTHELP
+     A          R TPLIST
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HTPLIST)
+     A            THDR          78A  O  1  2DSPATR(HI)
+     A            TTTL          50A  O  4  3DSPATR(HI)
+     A            TCOL          74A  O  5  3COLOR(BLU)
+     A            TOP01          2A  I  6  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN01         72A  O  6  7
+     A            TOP02          2A  I  7  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN02         72A  O  7  7
+     A            TOP03          2A  I  8  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN03         72A  O  8  7
+     A            TOP04          2A  I  9  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN04         72A  O  9  7
+     A            TOP05          2A  I 10  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN05         72A  O 10  7
+     A            TOP06          2A  I 11  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN06         72A  O 11  7
+     A            TOP07          2A  I 12  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN07         72A  O 12  7
+     A            TOP08          2A  I 13  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN08         72A  O 13  7
+     A            TOP09          2A  I 14  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN09         72A  O 14  7
+     A            TOP10          2A  I 15  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN10         72A  O 15  7
+     A            TOP11          2A  I 16  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN11         72A  O 16  7
+     A            TOP12          2A  I 17  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN12         72A  O 17  7
+     A            TOP13          2A  I 18  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN13         72A  O 18  7
+     A            TOP14          2A  I 19  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN14         72A  O 19  7
+     A            TOP15          2A  I 20  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            TLN15         72A  O 20  7
+     A            TMSG          74A  O 21  3DSPATR(HI)
+     A            TFK1          78A  O 22  2COLOR(BLU)
+     A            TFK2          78A  O 23  2COLOR(BLU)
+     A            TCNF          74A  O  2  3DSPATR(HI)
+     A            TDSC          74A  O  3  3COLOR(TRQ)
+     A          R HTPLIST
+     A                                  1  2'Help - Topics'
+     A                                      DSPATR(HI)
+     A                                  3  3'The topics of this conference, the-
+     A                                       newest first.'
+     A                                  5  3'Type 5 beside a topic, or put the -
+     A                                      cursor on it, and press Enter to re-
+     A                                      ad it.'
+     A                                  6  3'F6 starts a new topic: you give it-
+     A                                       a subject and write the opening po-
+     A                                      st.'
+     A                                  8  3'4 deletes a topic.  You can delete-
+     A                                       a topic you started until somebody'
+     A                                  9  3'replies to it.  Administrators can-
+     A                                       delete any topic.'
+     A                                 11  3'Posts counts every post in the top-
+     A                                      ic, the opening post included.'
+     A                                 12  3'F7 and F8 page backward and forwar-
+     A                                      d through a long list.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)

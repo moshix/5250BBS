@@ -1,4 +1,4 @@
-     A* OVMAIL - OfficeVibes/400 screens
+     A* OVMAIL - 5250BBS screens
      A                                      DSPSIZ(24 80 *DS3)
      A                                      CA03(03 'Exit')
      A                                      CA12(12 'Cancel')
@@ -73,11 +73,11 @@
      A                                      COLOR(YLW)
      A                                  2 24'M A I L B O X'
      A                                      DSPATR(HI)
-     A            LTB1          10A  O  4 24COLOR(WHT)
+     A            LTB1          20A  O  4 24COLOR(WHT)
      A N41                                  DSPATR(RI)
-     A            LTB2           8A  O  4 36COLOR(WHT)
+     A            LTB2           8A  O  4 46COLOR(WHT)
      A  41                                  DSPATR(RI)
-     A                                  4 46'F10 switches folders'
+     A                                  4 56'F10 switches folders'
      A                                      COLOR(BLU)
      A                                  5 24'F6 writes a new memo.  Unread mail-
      A                                       is bright.'
@@ -130,6 +130,26 @@
      A            RB6           72A  O 12  3
      A            RB7           72A  O 13  3
      A            RB8           72A  O 14  3
+     A          R LCLEAN
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HLCLEAN)
+     A            YHDR          78A  O  1  2DSPATR(HI)
+     A            YMSG          74A  O 21  3DSPATR(HI)
+     A            YFK           78A  O 23  2COLOR(BLU)
+     A                                  3  3'Delete your own copies of old mail-
+     A                                      .  The other person keeps theirs.'
+     A                                      COLOR(BLU)
+     A                                  5  3'Delete mail before'
+     A            YDATE         10A  B  5 24DSPATR(UL)
+     A                                  5 37'a date such as 1/31/2026'
+     A                                      COLOR(BLU)
+     A                                  7  3'From which folder'
+     A            YBOX           1A  B  7 24DSPATR(UL)
+     A                                  7 37'B = both, M = mailbox, S = sent'
+     A                                      COLOR(BLU)
+     A                                  9  3'Unread mail in your mailbox is del-
+     A                                      eted too.'
+     A                                      COLOR(RED)
      A          R HLLIST
      A                                  1  2'Help - Mailbox'
      A                                      DSPATR(HI)
@@ -142,9 +162,16 @@
      A                                      mo.'
      A                                  7  3'You can also put the cursor on a l-
      A                                      ine and press Enter to pick it.'
-     A                                  9  3'F6 writes a new memo.  F4 searches-
-     A                                       all of your office items.'
-     A                                 10  3'F7 and F8 page backward and forwar-
+     A                                  9  3'Deleting takes the memo out of you-
+     A                                      r own folder only.  The other perso-
+     A                                      n'
+     A                                 10  3'keeps their copy until they delete-
+     A                                       it too.'
+     A                                 12  3'F11 cleans up: it deletes your cop-
+     A                                      ies of all mail older than a date.'
+     A                                 13  3'F6 writes a new memo.  F4 searches-
+     A                                       all of your items.'
+     A                                 14  3'F7 and F8 page backward and forwar-
      A                                      d through a long list.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)
@@ -172,5 +199,22 @@
      A                                      r Printed output on the main menu.'
      A                                  6  3'Enter or F12 goes back to the list-
      A                                      .'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HLCLEAN
+     A                                  1  2'Help - Clean up mail'
+     A                                      DSPATR(HI)
+     A                                  3  3'Type a date and press Enter.  Ever-
+     A                                      y memo sent before that day is dele-
+     A                                      ted'
+     A                                  4  3'from your folders: B for both, M f-
+     A                                      or your mailbox only, S for your se-
+     A                                      nt'
+     A                                  5  3'mail only.  Unread memos in your m-
+     A                                      ailbox are deleted too.'
+     A                                  7  3'Only your copies go.  Whoever sent-
+     A                                       or received a memo keeps it until'
+     A                                  8  3'they delete it themselves.  F12 le-
+     A                                      aves without deleting anything.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

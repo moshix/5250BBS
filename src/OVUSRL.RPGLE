@@ -1,6 +1,7 @@
      H DFTACTGRP(*YES)
-      * OVUSRL - OfficeVibes/400
+      * OVUSRL - 5250BBS
      FOVUSERP   IF   E           K DISK
+     FOVKARMP   IF   E           K DISK
      FOVUSRL    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -69,21 +70,26 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DLKLA                          380A
-     D LKL                           38A   DIM(10) OVERLAY(LKLA)
-     D LKL01                         38A   OVERLAY(LKLA:1)
-     D LKL02                         38A   OVERLAY(LKLA:39)
-     D LKL03                         38A   OVERLAY(LKLA:77)
-     D LKL04                         38A   OVERLAY(LKLA:115)
-     D LKL05                         38A   OVERLAY(LKLA:153)
-     D LKL06                         38A   OVERLAY(LKLA:191)
-     D LKL07                         38A   OVERLAY(LKLA:229)
-     D LKL08                         38A   OVERLAY(LKLA:267)
-     D LKL09                         38A   OVERLAY(LKLA:305)
-     D LKL10                         38A   OVERLAY(LKLA:343)
+     DLKLA                         1080A
+     D LKL                           72A   DIM(15) OVERLAY(LKLA)
+     D LKL01                         72A   OVERLAY(LKLA:1)
+     D LKL02                         72A   OVERLAY(LKLA:73)
+     D LKL03                         72A   OVERLAY(LKLA:145)
+     D LKL04                         72A   OVERLAY(LKLA:217)
+     D LKL05                         72A   OVERLAY(LKLA:289)
+     D LKL06                         72A   OVERLAY(LKLA:361)
+     D LKL07                         72A   OVERLAY(LKLA:433)
+     D LKL08                         72A   OVERLAY(LKLA:505)
+     D LKL09                         72A   OVERLAY(LKLA:577)
+     D LKL10                         72A   OVERLAY(LKLA:649)
+     D LKL11                         72A   OVERLAY(LKLA:721)
+     D LKL12                         72A   OVERLAY(LKLA:793)
+     D LKL13                         72A   OVERLAY(LKLA:865)
+     D LKL14                         72A   OVERLAY(LKLA:937)
+     D LKL15                         72A   OVERLAY(LKLA:1009)
      D                 DS
-     DLKOA                           10A
-     D LKO                            1A   DIM(10) OVERLAY(LKOA)
+     DLKOA                           15A
+     D LKO                            1A   DIM(15) OVERLAY(LKOA)
      D LKO01                          1A   OVERLAY(LKOA:1)
      D LKO02                          1A   OVERLAY(LKOA:2)
      D LKO03                          1A   OVERLAY(LKOA:3)
@@ -94,9 +100,15 @@
      D LKO08                          1A   OVERLAY(LKOA:8)
      D LKO09                          1A   OVERLAY(LKOA:9)
      D LKO10                          1A   OVERLAY(LKOA:10)
-     DKU               S             10A   DIM(10)
+     D LKO11                          1A   OVERLAY(LKOA:11)
+     D LKO12                          1A   OVERLAY(LKOA:12)
+     D LKO13                          1A   OVERLAY(LKOA:13)
+     D LKO14                          1A   OVERLAY(LKOA:14)
+     D LKO15                          1A   OVERLAY(LKOA:15)
+     DKU               S             10A   DIM(15)
      DPSEL             S             10A
      DULINE            S             60A
+     DWKARM            S              7A
      C     *ENTRY        PLIST
      C                   PARM                    PSEL
      C                   EVAL      PSEL = *BLANKS
@@ -106,9 +118,13 @@
      C                   EVAL      PGNO = 0
      C                   EXSR      LOAD
      C                   ENDIF
+     C                   EVAL      HDRID = 'BBSUSERS'
+     C                   EXSR      HDR
+     C                   EVAL      LKHDR = HDRLN
+     C                   EVAL      LKTTL = %CHAR(NMATCH) + ' user(s)'
      C                   EVAL      LKMSG = MSG
      C                   EVAL      MSG = *BLANKS
-     C                   EXFMT     LKWIN
+     C                   EXFMT     LKSCR
      C                   EXSR      CSR
      C                   EVAL      UNEED = %TRIML(LKFND)
      C     LCASE:UCASE   XLATE     UNEED         UNEED
@@ -122,12 +138,13 @@
      C                   ITER
      C                   ENDIF
      C                   IF        *IN08 = *ON
-     C                   IF        BASE + 10 < NMATCH
+     C                   IF        BASE + 15 < NMATCH
      C                   EVAL      PGNO = PGNO + 1
      C                   ENDIF
      C                   ITER
      C                   ENDIF
-     C                   EVAL      CSRSEL = CSRROW - 6
+      * the list starts on row 6; the cursor picks a user when it is on a line
+     C                   EVAL      CSRSEL = CSRROW - 5
      C                   IF        CSRSEL < 1 OR CSRSEL > NSHOW
      C                   EVAL      CSRSEL = 0
      C                   ENDIF
@@ -146,8 +163,9 @@
      C                   EVAL      *INLR = *ON
      C     LOAD          BEGSR
      C                   EVAL      LKLA = *BLANKS
+     C                   EVAL      LKOA = *BLANKS
      C                   EVAL      NMATCH = 0
-     C                   EVAL      BASE = PGNO * 10
+     C                   EVAL      BASE = PGNO * 15
      C     *LOVAL        SETLL     USERREC
      C                   READ      USERREC
      C                   DOW       NOT %EOF(OVUSERP)
@@ -156,17 +174,23 @@
      C                   IF        USSTAT = 'A' AND (UNEED = *BLANKS OR
      C                             %SCAN(%TRIMR(UNEED):ULINE) > 0)
      C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
+     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 15
      C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      LKL(ROW) = USUSER + ' ' + USNAME
+     C                   EVAL      WKARM = '0'
+     C     USUSER        CHAIN     KARMREC
+     C                   IF        %FOUND(OVKARMP)
+     C                   EVAL      WKARM = %CHAR(KAPTS)
+     C                   ENDIF
+     C                   EVAL      LKL(ROW) = USUSER + ' ' + USNAME + ' ' +
+     C                             USDEPT + ' ' + WKARM
      C                   EVAL      KU(ROW) = USUSER
      C                   ENDIF
      C                   ENDIF
      C                   READ      USERREC
      C                   ENDDO
      C                   EVAL      NSHOW = NMATCH - BASE
-     C                   IF        NSHOW > 10
-     C                   EVAL      NSHOW = 10
+     C                   IF        NSHOW > 15
+     C                   EVAL      NSHOW = 15
      C                   ENDIF
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0
@@ -193,7 +217,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -209,7 +233,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

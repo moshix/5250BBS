@@ -1,4 +1,4 @@
-# Installing OfficeVibes/400
+# Installing 5250BBS
 
 ## Before you start
 
@@ -72,13 +72,13 @@ CALL OFFICE/BLDOFF
 
 `BLDOFF` copies the source into source files, creates the data files that don't exist yet, compiles every screen file and program, sets authorities and creates the `OFFICE` menu. It keeps going past a failure and reports everything that failed at the end:
 
-- **OfficeVibes/400 built.  Type GO OFFICE/OFFICE**: done.
+- **5250BBS built.  Type GO OFFICE/BBS**: done.
 - **Build FAILED for: ...**: see [TROUBLESHOOTING.md](TROUBLESHOOTING.md). The message may be cut off at the edge of the screen. Put the cursor on it and press **F1** to read it all.
 
 ## 4. Start it
 
 ```
-GO OFFICE/OFFICE
+GO OFFICE/BBS
 ```
 
 The first person to open it becomes an office **administrator**, and so does QSECOFR when it enrolls. Everyone else is enrolled as an ordinary user the first time they open it.
@@ -86,7 +86,7 @@ The first person to open it becomes an office **administrator**, and so does QSE
 ### Making it the first screen users see
 
 ```
-CHGUSRPRF USRPRF(JSMITH) INLMNU(OFFICE/OFFICE)
+CHGUSRPRF USRPRF(JSMITH) INLMNU(OFFICE/BBS)
 ```
 
 Administrators can also create sign-ons from inside the suite (**Administration**, then **Users**, then F6), with the office menu already set as their first screen.
@@ -94,7 +94,7 @@ Administrators can also create sign-ons from inside the suite (**Administration*
 ## Upgrading
 
 1. Upload the new `src/` files to `/home/office`, replacing the old ones.
-2. Make sure **nobody has OfficeVibes open**. A screen file that is in use cannot be replaced; the build reports it as `NAME(IN-USE)`.
+2. Make sure **nobody has 5250BBS open**. A screen file that is in use cannot be replaced; the build reports it as `NAME(IN-USE)`.
 3. Run the three build commands again.
 
 Your data is kept. Data files are only created when they don't exist, so a rebuild never empties them.
@@ -107,4 +107,4 @@ Your data is kept. Data files are only created when they don't exist, so a rebui
 DLTLIB LIB(OFFICE)
 ```
 
-Then delete `/home/office` with `WRKLNK '/home/office'`, if you want the source gone too. If the reminder service is running, stop it first (**Administration**, option 13).
+Then delete `/home/office` with `WRKLNK '/home/office'`, if you want the source gone too.

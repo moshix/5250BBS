@@ -1,6 +1,7 @@
      H DFTACTGRP(*YES)
-      * OVLOGV - OfficeVibes/400
+      * OVLOGV - 5250BBS
      FOVLOGP    IF   E           K DISK
+     FOVUSERP   IF   E           K DISK
      FOVLOGV    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -102,6 +103,12 @@
      D                                     ction in Find and press Enter'
      DFK2              C                   'F1=Help  F3=Exit  F7/F8=Page  -
      D                                     F9=Print what is listed'
+     C     PGMUSR        CHAIN(N)  USERREC
+     C                   IF        NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT
+     C                             <> 'A'
+     C                   EVAL      *INLR = *ON
+     C                   RETURN
+     C                   ENDIF
      C                   DOW       *IN03 = *OFF AND *IN12 = *OFF
      C                   EXSR      LOAD
      C                   IF        PGNO > 0 AND BASE >= NMATCH
@@ -182,7 +189,7 @@
      C                   ENDSR
      C     PRINTV        BEGSR
      C                   EVAL      PACT = 'O'
-     C                   EVAL      PTXT = 'OfficeVibes activity log'
+     C                   EVAL      PTXT = '5250BBS activity log'
      C                   EXSR      PRT
      C     *HIVAL        SETGT     LOGREC
      C                   READP     LOGREC
@@ -228,7 +235,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -244,7 +251,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

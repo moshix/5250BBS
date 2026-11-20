@@ -4,16 +4,37 @@ pf('OVLOGP', 'LOGREC', [Z('LGSTMP'), A('LGUSER', 10), A('LGAPP', 10), A('LGACT',
 pf('OVGRPP', 'GRPREC', [A('GRNAME', 10), A('GRUSER', 10)], ['GRNAME', 'GRUSER'])
 pf('OVMSGP', 'MSGREC', [Z('MGSTMP'), A('MGTO', 10), A('MGFROM', 10), A('MGSTAT', 1), A('MGTEXT', 72)], ['MGSTMP', 'MGTO'])
 pf('OVMAILP', 'MAILREC', [Z('MMSTMP'), A('MMTO', 10), A('MMFROM', 10), A('MMSTAT', 1), A('MMSUBJ', 50)] + [A('MMB%d' % i, 72) for i in range(1, 9)], ['MMSTMP', 'MMTO'])
+# a memo is one OVMAILP record per recipient.  When the sender (DXWHO = S)
+# or the recipient (R) deletes their copy, a mark goes here and the memo is
+# hidden from them only; the memo itself goes when both have deleted it.
+pf('OVMDELP', 'MDELREC', [Z('DXSTMP'), A('DXTO', 10), A('DXWHO', 1), Z('DXWHEN')], ['DXSTMP', 'DXTO', 'DXWHO'], unique=True)
 pf('OVNOTEP', 'NOTEREC', [A('NTUSER', 10), Z('NTSTMP'), A('NTTEXT', 72)], ['NTUSER', 'NTSTMP'])
 pf('OVTASKP', 'TASKREC', [A('TKUSER', 10), Z('TKSTMP'), A('TKSTAT', 1), A('TKPRI', 1), N('TKDUE', 8), A('TKTEXT', 72)], ['TKUSER', 'TKSTMP'])
 pf('OVPHONP', 'PHONREC', [A('PHUSER', 10), A('PHUNAM', 30), Z('PHSTMP'), A('PHNAME', 30), A('PHPHON', 20), A('PHMAIL', 40), A('PHNOTE', 40)], ['PHUSER', 'PHUNAM', 'PHSTMP'])
-pf('OVCALP', 'CALREC', [A('CLUSER', 10), N('CLDATE', 8), N('CLTIME', 4), Z('CLSTMP'), A('CLTEXT', 60)], ['CLUSER', 'CLDATE', 'CLTIME', 'CLSTMP'])
-pf('OVDOCP', 'DOCREC', [A('DCUSER', 10), A('DCNAME', 10), A('DCTITL', 40), Z('DCSTMP'), N('DCLINE', 5)], ['DCUSER', 'DCNAME'])
-pf('OVDOCLP', 'DOCLREC', [A('DLUSER', 10), A('DLNAME', 10), N('DLSEQ', 5), A('DLTEXT', 76)], ['DLUSER', 'DLNAME', 'DLSEQ'])
+# ---- bulletin board: conferences hold topics, topics hold posts ----
+# CFNTOP and CFLAST (and TPNPST, TPLAST) are kept up to date by the programs
+# that add and delete, so the lists never have to count anything.
+pf('OVCONFP', 'CONFREC', [N('CFID', 5), A('CFNAME', 30), A('CFDESC', 60), A('CFBY', 10), Z('CFSTMP'), N('CFNTOP', 5), Z('CFLAST')], ['CFID'], unique=True)
+pf('OVTOPP', 'TOPREC', [N('TPCONF', 5), N('TPID', 5), A('TPSUBJ', 50), A('TPBY', 10), Z('TPSTMP'), Z('TPLAST'), A('TPLBY', 10), N('TPNPST', 5)],
+   ['TPCONF', 'TPID'], unique=True)
+pf('OVPOSTP', 'POSTREC', [N('PSCONF', 5), N('PSTOP', 5), N('PSID', 5), A('PSBY', 10), Z('PSSTMP'), Z('PSEDTS'), N('PSNLIN', 5),
+   N('PSLIKE', 5), N('PSDISL', 5)], ['PSCONF', 'PSTOP', 'PSID'], unique=True)
+pf('OVPSTLP', 'PSTLREC', [N('PLCONF', 5), N('PLTOP', 5), N('PLPOST', 5), N('PLSEQ', 5), A('PLTEXT', 76)], ['PLCONF', 'PLTOP', 'PLPOST', 'PLSEQ'], unique=True)
+# one record per reader per post: VTVOTE is L, D or blank; VTKARM is Y once
+# the reader has given the author a karma point for that post
+pf('OVVOTEP', 'VOTEREC', [N('VTCONF', 5), N('VTTOP', 5), N('VTPOST', 5), A('VTUSER', 10), A('VTVOTE', 1), A('VTKARM', 1), Z('VTSTMP')],
+   ['VTCONF', 'VTTOP', 'VTPOST', 'VTUSER'], unique=True)
+# one record per giver and post: a reader gives the author of a post at
+# most one karma point for that post
+pf('OVKGIVP', 'KGIVREC', [A('KGFROM', 10), N('KGCONF', 5), N('KGTOP', 5), N('KGPOST', 5), A('KGTO', 10), Z('KGSTMP')],
+   ['KGFROM', 'KGCONF', 'KGTOP', 'KGPOST'], unique=True)
+pf('OVKARMP', 'KARMREC', [A('KAUSER', 10), N('KAPTS', 7), Z('KALAST')], ['KAUSER'], unique=True)
+# who is in the group chat: each chat screen stamps ONSTMP every refresh
+pf('OVONLP', 'ONLREC', [A('ONUSER', 10), Z('ONSTMP')], ['ONUSER'], unique=True)
 pf('OVCATP', 'CATREC', [A('CTUSER', 10), A('CTNAME', 12), N('CTFOOD', 3), N('CTJOY', 3), Z('CTSTMP')], ['CTUSER'])
 pf('OVSCORP', 'SCORREC', [A('SCUSER', 10), A('SCGAME', 10), N('SCWIN', 5), N('SCLOSS', 5), N('SCDRAW', 5), N('SCBEST', 5)], ['SCUSER', 'SCGAME'])
 # printer file
-SRC['OVPRTF.DDS'] = ['     A* OVPRTF - OfficeVibes/400 report printer file',
+SRC['OVPRTF.DDS'] = ['     A* OVPRTF - 5250BBS report printer file',
   dds(typ='R', name='PHEAD', kw='SKIPB(3)'), K('SPACEA(2)'),
   dds(name='PTITLE', length=60, dtype='A', pos=1), dds(pos=70, kw='DATE EDTCDE(Y)'), dds(pos=82, kw='TIME'),
   dds(pos=95, kw="'Page'"), dds(pos=100, kw='PAGNBR EDTCDE(Z)'),
@@ -26,10 +47,10 @@ def log(act, txt): return "EVAL LACT = '%s'\nEVAL LTXT = %s\nEXSR LOGIT\n" % (ac
 def pl(expr): return "EVAL PACT = 'L'\nEVAL PTXT = %s\nEXSR PRT\n" % expr
 def popen(expr): return "EVAL PACT = 'O'\nEVAL PTXT = %s\nEXSR PRT\n" % expr
 PCLOSE = "EVAL PACT = 'C'\nEXSR PRT\nEVAL MSG = 'Printed.  See Printed output on the main menu.'\n"
-PAGED = """
-IF NMATCH > BASE AND NMATCH <= BASE + 10
-EVAL ROW = NMATCH - BASE
-"""
+def paged(n=10):
+    # opens an IF that is true when match NMATCH falls on this page; ROW is its row
+    return "\nIF NMATCH > BASE AND NMATCH <= BASE + %d\nEVAL ROW = NMATCH - BASE\n" % n
+PAGED = paged()
 # ---------------- helpers: OVLOG, OVPRT ----------------
 MIN = [D('PSDS', 'SDS'), D(' PGMUSR', '', 263, frm=254)]
 small('OVLOG', [F('OVLOGP', 'U', 'A', True, 'DISK')], MIN + [S('PA1', 10), S('PA2', 10), S('PA3', 60)], """
@@ -70,16 +91,24 @@ ENDIF
 ENDSL
  | RETURN
 """, ['OVPRTF'])
-# ---------------- OVUSRL: user lookup window ----------------
-s = Scr('OVUSRL')
-s.rec('DUMMY', 'ASSUME'); s.t(1, 3, ' ')
-s.rec('LKWIN', 'WINDOW(3 18 17 44)', 'WDWBORDER((*COLOR BLU))')
-s.t(1, 2, 'Select a user', 'DSPATR(HI)'); s.t(2, 2, 'Find'); s.f('LKFND', 10, 'B', 2, 8, 'CHECK(LC)', 'DSPATR(UL)')
-for i in range(1, 11): s.f('LKO%02d' % i, 1, 'I', 3 + i, 2, 'DSPATR(UL)'); s.f('LKL%02d' % i, 38, 'O', 3 + i, 5)
-s.f('LKMSG', 40, 'O', 15, 2, 'DSPATR(HI)'); s.t(16, 2, 'Enter=Select  F7/F8=Page  F12=Cancel', 'COLOR(BLU)'); s.save()
-prog('OVUSRL', [('OVUSERP', 'I')], 'OVUSRL',
- arrds('LKLA', 'LKL', 38, ['LKL%02d' % i for i in range(1, 11)]) + arrds('LKOA', 'LKO', 1, ['LKO%02d' % i for i in range(1, 11)]) +
- [S('KU', 10, kw='DIM(10)'), S('PSEL', 10), S('ULINE', 60)], """
+# ---------------- OVUSRL: the user directory ----------------
+# A full screen, not a window: some emulators draw a window's border as
+# blanks and do not clear the screen under it.  Main menu option 6 shows it,
+# and F4 on any To field opens it to pick a user (returned in PSEL).
+NUSR = 15
+s = Scr('OVUSRL'); s.rec('LKSCR')
+s.f('LKHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.ctr(2, 'U S E R   D I R E C T O R Y', 'DSPATR(HI)')
+s.t(3, 3, 'Find . . .'); s.f('LKFND', 30, 'B', 3, 14, 'CHECK(LC)', 'DSPATR(UL)')
+s.t(3, 47, 'part of a user ID or name', 'COLOR(BLU)')
+s.f('LKTTL', 50, 'O', 4, 3, 'DSPATR(HI)')
+s.t(5, 3, 'Opt ' + 'User ID'.ljust(11) + 'Name'.ljust(31) + 'Department'.ljust(21) + 'Karma', 'COLOR(BLU)')
+for i in range(1, NUSR + 1): s.f('LKO%02d' % i, 1, 'I', 5 + i, 3, 'DSPATR(UL)'); s.f('LKL%02d' % i, 72, 'O', 5 + i, 7)
+s.f('LKMSG', 74, 'O', 21, 3, 'DSPATR(HI)')
+s.t(22, 2, 'Any letter beside a user, or the cursor on one, and Enter picks the user.', 'COLOR(BLU)')
+s.t(23, 2, 'F1=Help  F3=Exit  F7/F8=Page  F12=Cancel', 'COLOR(BLU)'); s.save()
+prog('OVUSRL', [('OVUSERP', 'I'), ('OVKARMP', 'I')], 'OVUSRL',
+ arrds('LKLA', 'LKL', 72, ['LKL%02d' % i for i in range(1, NUSR + 1)]) + arrds('LKOA', 'LKO', 1, ['LKO%02d' % i for i in range(1, NUSR + 1)]) +
+ [S('KU', 10, kw='DIM(%d)' % NUSR), S('PSEL', 10), S('ULINE', 60), S('WKARM', 7)], """
 *ENTRY | PLIST
  | PARM | | PSEL
 EVAL PSEL = *BLANKS
@@ -89,9 +118,13 @@ IF PGNO > 0 AND BASE >= NMATCH
 EVAL PGNO = 0
 EXSR LOAD
 ENDIF
+EVAL HDRID = 'BBSUSERS'
+EXSR HDR
+EVAL LKHDR = HDRLN
+EVAL LKTTL = %CHAR(NMATCH) + ' user(s)'
 EVAL LKMSG = MSG
 EVAL MSG = *BLANKS
- | EXFMT | LKWIN
+ | EXFMT | LKSCR
 EXSR CSR
 EVAL UNEED = %TRIML(LKFND)
 LCASE:UCASE | XLATE | UNEED | UNEED
@@ -105,12 +138,13 @@ ENDIF
 ITER
 ENDIF
 IF *IN08 = *ON
-IF BASE + 10 < NMATCH
+IF BASE + """ + str(NUSR) + """ < NMATCH
 EVAL PGNO = PGNO + 1
 ENDIF
 ITER
 ENDIF
-EVAL CSRSEL = CSRROW - 6
+* the list starts on row 6; the cursor picks a user when it is on a line
+EVAL CSRSEL = CSRROW - 5
 IF CSRSEL < 1 OR CSRSEL > NSHOW
 EVAL CSRSEL = 0
 ENDIF
@@ -129,8 +163,9 @@ ENDDO
 EVAL *INLR = *ON
 LOAD | BEGSR
 EVAL LKLA = *BLANKS
+EVAL LKOA = *BLANKS
 EVAL NMATCH = 0
-EVAL BASE = PGNO * 10
+EVAL BASE = PGNO * """ + str(NUSR) + """
 *LOVAL | SETLL | USERREC
  | READ | USERREC
 DOW NOT %EOF(OVUSERP)
@@ -138,33 +173,38 @@ EVAL ULINE = USUSER + ' ' + USNAME
 LCASE:UCASE | XLATE | ULINE | ULINE
 IF USSTAT = 'A' AND (UNEED = *BLANKS OR %SCAN(%TRIMR(UNEED):ULINE) > 0)
 EVAL NMATCH = NMATCH + 1
-""" + PAGED + """
-EVAL LKL(ROW) = USUSER + ' ' + USNAME
+""" + paged(NUSR) + """
+EVAL WKARM = '0'
+USUSER | CHAIN | KARMREC
+IF %FOUND(OVKARMP)
+EVAL WKARM = %CHAR(KAPTS)
+ENDIF
+EVAL LKL(ROW) = USUSER + ' ' + USNAME + ' ' + USDEPT + ' ' + WKARM
 EVAL KU(ROW) = USUSER
 ENDIF
 ENDIF
  | READ | USERREC
 ENDDO
-""" + SHOWN + """
+""" + shown(NUSR) + """
  | ENDSR
 """)
 # ---------------- OFFMENU ----------------
-MNAMES = 'January  February March    April    May      June     July     August   SeptemberOctober  November December '
+# The main menu of the board.  The counts beside the options are worked out
+# again each time the menu is shown (COUNTS).
+MOPTS = [' 1. Conferences', ' 2. Group chat', ' 3. Mail and messages', ' 4. Notes, tasks and phone book',
+    ' 5. Search posts', ' 6. User directory', ' 7. Games and the office cat', ' 8. Printed output',
+    ' 9. My profile', '10. Administration']
 s = Scr('OFFMNU'); s.rec('MNUREC')
 s.f('MHDR', 78, 'O', 1, 2, 'DSPATR(HI)')
-s.t(2, 26, 'O F F I C E V I B E S / 4 0 0', 'DSPATR(HI)'); s.t(3, 29, 'Office Suite for OS/400')
-s.t(4, 3, 'Select one of the following:')
-for i, tx in enumerate([' 1. Calendar', ' 2. Mail, messages and chat', ' 3. Notes, tasks and phone book', ' 4. Documents and spreadsheets',
-    ' 5. Search everything', ' 6. Office directory', ' 7. Games and the office cat', ' 8. Printed output', ' 9. My profile',
-    '10. Administration']): s.t(6 + i, 8, tx)
-for n, ln in (('MI01', 6), ('MI02', 7), ('MI03', 8)): s.f(n, 12, 'O', ln, 41, 'DSPATR(HI)')
-s.t(17, 8, '90. Sign off')
-s.f('MCT', 20, 'O', 5, 56, 'DSPATR(HI)'); s.t(6, 56, 'Su Mo Tu We Th Fr Sa')
-for i in range(1, 7): s.f('MC%d' % i, 21, 'O', 6 + i, 55)
-for i in range(1, 7): s.f('MA%d' % i, 12, 'O', 13 + i, 60)
+s.ctr(2, '5 2 5 0 B B S', 'DSPATR(HI)'); s.ctr(3, 'Bulletin Board System for OS/400')
+s.t(4, 3, 'Select one of the following:'); s.f('MLAST', 33, 'O', 4, 46, 'COLOR(BLU)')
+for i, tx in enumerate(MOPTS): s.t(6 + i, 8, tx)
+# what is waiting: beside Conferences, Group chat, Mail, Notes and My profile
+for n, ln in (('MI01', 6), ('MI02', 7), ('MI03', 8), ('MI04', 9), ('MI05', 14)): s.f(n, 20, 'O', ln, 41, 'DSPATR(HI)')
+s.t(18, 8, '90. Sign off')
 s.f('MSGN', 52, 'O', 21, 27); s.t(21, 3, 'Selection . . .'); s.f('MSEL', 3, 'B', 21, 20, 'DSPATR(UL)')
 s.f('MMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('MFKEY', 78, 'O', 23, 2, 'COLOR(BLU)')
-s.edit('PROF', 'P'); s.t(3, 3, 'This is how other people see you in the office directory.', 'COLOR(BLU)')
+s.edit('PROF', 'P'); s.t(3, 3, 'This is how other people see you in the user directory.', 'COLOR(BLU)')
 s.inp('Your name', 'PNAME', 30, 5); s.inp('Department', 'PDEPT', 20, 7); s.inp('Phone', 'PPHON', 20, 9)
 s.inp('Pop-up messages', 'PPOP', 1, 11, lc=False); s.t(11, 37, 'Y = show at once, N = wait quietly', 'COLOR(BLU)')
 s.rec('SUBM'); s.f('SBHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.f('SBTTL', 40, 'O', 3, 21, 'DSPATR(HI)')
@@ -173,35 +213,13 @@ for i in range(1, 7): s.f('SO%d' % i, 36, 'O', 6 + i, 8); s.f('SC%d' % i, 16, 'O
 s.t(20, 3, 'Selection . . .'); s.f('SSEL', 2, 'B', 20, 20, 'DSPATR(UL)')
 s.f('SBMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('SBFK', 78, 'O', 23, 2, 'COLOR(BLU)')
 s.save()
-def cnt(setll, read, pfn, cond, fld, word):
-    return """
-EVAL CNT = 0
-%s
-%s
-DOW NOT %%EOF(%s)
-IF %s
-EVAL CNT = CNT + 1
-ENDIF
-%s
-ENDDO
-EVAL %s = *BLANKS
-IF CNT > 0
-EVAL %s = %%CHAR(CNT) + ' %s'
-ENDIF
-""" % (setll, read, pfn, cond, read, fld, fld, word)
-prog('OFFMENU', [('OVUSERP', 'U'), ('OVMSGP', 'I'), ('OVMAILP', 'I'), ('OVTASKP', 'I'), ('OVCALP', 'I'), ('OVPREFP', 'I')], 'OFFMNU',
- arrds('MCA', 'MC', 21, ['MC%d' % i for i in range(1, 7)]) + arrds('MAA', 'MA', 12, ['MA%d' % i for i in range(1, 7)]) + DC('MNAMES', MNAMES) + artdc(False) +
+prog('OFFMENU', [('OVUSERP', 'U'), ('OVMSGP', 'I'), ('OVMAILP', 'I'), ('OVTASKP', 'I'), ('OVTOPP', 'I'), ('OVONLP', 'I'), ('OVKARMP', 'I')], 'OFFMNU',
  arrds('SOA', 'SO', 36, ['SO%d' % i for i in range(1, 7)]) + arrds('SCA', 'SC', 16, ['SC%d' % i for i in range(1, 7)]) +
- [S('SP', 10, kw='DIM(6)'), S('SUBK', 5, 0), S('NOPT', 5, 0), S('WTITL', 40), S('NMSGN', 5, 0), S('NMAILN', 5, 0), S('NTASKN', 5, 0), S('NTODAY', 5, 0), S('K', 5, 0)] +
- [S('ART', 72), S('MIDX', 5, 0)] +
- [S('SEL', 3), S('SELN', 5, 0), S('PGMNAM', 10), S('ISADM', 1), S('WADM', 1), S('DMSG', 52), S('CNT', 5, 0), S('KDATE', 8, 0),
-  S('TODD', 'D'), S('F1', 'D'), S('NXT', 'D'), S('BASEDT', 'D', kw="INZ(D'2000-01-02')"), S('NDAYS', 7, 0), S('FDOW', 5, 0), S('MDAYS', 5, 0),
-  S('TODN', 8, 0), S('FIRSTN', 8, 0), S('DY', 5, 0), S('DAY2', 2, 0), S('CELL', 5, 0), S('RW', 5, 0), S('CC', 5, 0), S('MARK', 1), S('ACC', 14)], """
-EXSR MINCAL
-KEYD | KLIST
- | KFLD | | KUSER
- | KFLD | | KDATE
+ [S('SP', 10, kw='DIM(6)'), S('SUBK', 5, 0), S('NOPT', 5, 0), S('WTITL', 40), S('NMSGN', 5, 0), S('NMAILN', 5, 0), S('NTASKN', 5, 0),
+  S('NNEWT', 5, 0), S('NHERE', 5, 0), S('MYKARM', 7, 0), S('K', 5, 0), S('LASTV', 'Z'), S('CUTOFF', 'Z'), S('FIRST', 1),
+  S('SEL', 3), S('SELN', 5, 0), S('PGMNAM', 10), S('ISADM', 1), S('WADM', 1), S('DMSG', 52), S('ACC', 14)], """
 EVAL LAPP = 'MENU'
+EVAL FIRST = '0'
 PGMUSR | CHAIN | USERREC
 IF NOT %FOUND(OVUSERP)
 *LOVAL | SETLL | USERREC
@@ -218,24 +236,35 @@ EVAL USADM = WADM
 EVAL USSTAT = 'A'
  | TIME | | USCRT
  | TIME | | USLAST
+EVAL LASTV = USLAST
+EVAL FIRST = '1'
  | WRITE | USERREC
 """ + log('ENROLL', "'Enrolled at first use'") + """
 ELSE
 IF USSTAT = 'D'
  | UNLOCK | OVUSERP
-EVAL DMSG = 'Your office access has been disabled.'
+EVAL DMSG = 'Your access to the board has been disabled.'
 DMSG | DSPLY
 EVAL *INLR = *ON
  | RETURN
 ENDIF
+* remember the previous visit before stamping this one, so the menu can
+* count the topics that have new posts since then
+EVAL LASTV = USLAST
  | TIME | | USLAST
  | UPDATE | USERREC
 ENDIF
 EVAL ISADM = USADM
-""" + log('SIGNON', "'Opened the office menu'") + """
+EVAL MLAST = 'Welcome!  This is your first visit.'
+IF FIRST = '0'
+ | MOVE | LASTV | WSTMP
+EXSR FMTDT
+EVAL MLAST = 'Your last visit: ' + WDT
+ENDIF
+""" + log('SIGNON', "'Opened the main menu'") + """
 DOW *IN03 = *OFF
 EXSR COUNTS
-EVAL HDRID = 'OFCMAIN'
+EVAL HDRID = 'BBSMAIN'
 EXSR HDR
 EVAL MHDR = HDRLN
 EVAL ACC = 'user'
@@ -257,12 +286,13 @@ LCASE:UCASE | XLATE | SEL | SEL
 IF SEL = 'X'
 LEAVE
 ENDIF
+* a number typed, or else the line the cursor is on (options on rows 6-15)
 EVAL SELN = 0
 IF SEL = *BLANKS
 IF CSRROW >= 6 AND CSRROW <= 15
 EVAL SELN = CSRROW - 5
 ENDIF
-IF CSRROW = 17
+IF CSRROW = 18
 EVAL SELN = 90
 ENDIF
 ELSE
@@ -279,8 +309,10 @@ SELECT
 WHEN SELN = 0
 ITER
 WHEN SELN = 1
-EVAL PGMNAM = 'OVCAL'
-WHEN SELN = 2 OR SELN = 3 OR SELN = 4 OR SELN = 7
+EVAL PGMNAM = 'OVCONF'
+WHEN SELN = 2
+EVAL PGMNAM = 'OVCHAT'
+WHEN SELN = 3 OR SELN = 4 OR SELN = 7
 EVAL SUBK = SELN
 EXSR SUBMNU
 WHEN SELN = 5
@@ -297,7 +329,7 @@ WHEN SELN = 10
 IF ISADM = 'Y'
 EVAL PGMNAM = 'OVADM'
 ELSE
-EVAL MSG = 'Administration is for office administrators only.'
+EVAL MSG = 'Administration is for administrators only.'
 ENDIF
 WHEN SELN = 90
 LEAVE
@@ -312,7 +344,7 @@ EVAL *IN50 = *OFF
 ENDIF
 ENDIF
 ENDDO
-""" + log('SIGNOFF', "'Left the office menu'") + """
+""" + log('SIGNOFF', "'Left the main menu'") + """
 EVAL *INLR = *ON
 * ---- counts shown beside the menu lines ----
 COUNTS | BEGSR
@@ -343,30 +375,50 @@ EVAL NTASKN = NTASKN + 1
 ENDIF
 KUSER | READE | TASKREC
 ENDDO
-
-EVAL KDATE = TODN
-EVAL NTODAY = 0
-KEYD | SETLL | CALREC
-KEYD | READE | CALREC
-DOW NOT %EOF(OVCALP)
-IF CLDATE = KDATE
-EVAL NTODAY = NTODAY + 1
+* topics where someone else has posted since the last visit
+EVAL NNEWT = 0
+*LOVAL | SETLL | TOPREC
+ | READ | TOPREC
+DOW NOT %EOF(OVTOPP)
+IF TPLAST > LASTV AND TPLBY <> PGMUSR
+EVAL NNEWT = NNEWT + 1
 ENDIF
-KEYD | READE | CALREC
+ | READ | TOPREC
 ENDDO
-""" + GETPREF + artsel('MA', False) + """
+* people whose chat screen refreshed in the last 30 seconds
+EVAL NHERE = 0
+ | TIME | | CUTOFF
+ | SUBDUR | 30:*S | CUTOFF
+*LOVAL | SETLL | ONLREC
+ | READ | ONLREC
+DOW NOT %EOF(OVONLP)
+IF ONSTMP >= CUTOFF
+EVAL NHERE = NHERE + 1
+ENDIF
+ | READ | ONLREC
+ENDDO
+EVAL MYKARM = 0
+PGMUSR | CHAIN | KARMREC
+IF %FOUND(OVKARMP)
+EVAL MYKARM = KAPTS
+ENDIF
 EVAL MI01 = *BLANKS
 EVAL MI02 = *BLANKS
 EVAL MI03 = *BLANKS
-IF NTODAY > 0
-EVAL MI01 = %CHAR(NTODAY) + ' today'
+EVAL MI04 = *BLANKS
+IF NNEWT > 0
+EVAL MI01 = %CHAR(NNEWT) + ' with new posts'
+ENDIF
+IF NHERE > 0
+EVAL MI02 = %CHAR(NHERE) + ' chatting now'
 ENDIF
 IF NMSGN + NMAILN > 0
-EVAL MI02 = %CHAR(NMSGN + NMAILN) + ' new'
+EVAL MI03 = %CHAR(NMSGN + NMAILN) + ' new'
 ENDIF
 IF NTASKN > 0
-EVAL MI03 = %CHAR(NTASKN) + ' open'
+EVAL MI04 = %CHAR(NTASKN) + ' open tasks'
 ENDIF
+EVAL MI05 = 'Karma ' + %CHAR(MYKARM)
  | ENDSR
 * ---- a submenu: SUBK is the main menu option ----
 SUBMNU | BEGSR
@@ -376,22 +428,20 @@ EVAL SOA = *BLANKS
 EVAL SCA = *BLANKS
 EVAL SP = *BLANKS
 SELECT
-WHEN SUBK = 2
-EVAL WTITL = 'Mail, messages and chat'
+WHEN SUBK = 3
+EVAL WTITL = 'Mail and messages'
 EVAL SO(1) = ' 1. Messages'
 EVAL SP(1) = 'OVMSGS'
 EVAL SO(2) = ' 2. Mail'
 EVAL SP(2) = 'OVMAIL'
-EVAL SO(3) = ' 3. Live chat'
-EVAL SP(3) = 'OVCHAT'
-EVAL NOPT = 3
+EVAL NOPT = 2
 IF NMSGN > 0
 EVAL SC(1) = %CHAR(NMSGN) + ' new'
 ENDIF
 IF NMAILN > 0
 EVAL SC(2) = %CHAR(NMAILN) + ' new'
 ENDIF
-WHEN SUBK = 3
+WHEN SUBK = 4
 EVAL WTITL = 'Notes, tasks and phone book'
 EVAL SO(1) = ' 1. Notes'
 EVAL SP(1) = 'OVNOTE'
@@ -403,15 +453,6 @@ EVAL NOPT = 3
 IF NTASKN > 0
 EVAL SC(2) = %CHAR(NTASKN) + ' open'
 ENDIF
-WHEN SUBK = 4
-EVAL WTITL = 'Documents and spreadsheets'
-EVAL SO(1) = ' 1. Documents'
-EVAL SP(1) = 'OVDOC'
-EVAL SO(2) = ' 2. Spreadsheets'
-EVAL SP(2) = 'OVSHEET'
-EVAL SO(3) = ' 3. Printed output'
-EVAL SP(3) = '*SPLF'
-EVAL NOPT = 3
 OTHER
 EVAL WTITL = 'Games and the office cat'
 EVAL SO(1) = ' 1. Games'
@@ -423,13 +464,13 @@ ENDSL
 EVAL NLEN = %LEN(%TRIM(WTITL))
 EVAL SBTTL = *BLANKS
 EVAL %SUBST(SBTTL:%DIV(40 - NLEN:2) + 1:NLEN) = %TRIM(WTITL)
-EVAL HDRID = 'OFCSUB'
+EVAL HDRID = 'BBSSUB'
 EXSR HDR
 EVAL SBHDR = HDRLN
 EVAL SSEL = *BLANKS
 EVAL SBMSG = MSG
 EVAL MSG = *BLANKS
-EVAL SBFK = 'F1=Help   F3=Exit   F12=Back to the main menu'
+EVAL SBFK = 'F1=Help   F3 or F12=Back to the main menu'
  | EXFMT | SUBM
 EXSR CSR
 IF *IN03 = *ON OR *IN12 = *ON
@@ -470,34 +511,6 @@ ENDIF
 ENDDO
 """ + INDOFF + """
  | ENDSR
-* ---- the small month calendar ----
-MINCAL | BEGSR
- | TIME | | TS
- | MOVE | TS | TODD
-*ISO | MOVE | TODD | TODN
- | MOVE | TODN | W8
-EVAL W8 = %SUBST(W8:1:6) + '01'
- | MOVE | W8 | FIRSTN
-*ISO | MOVE | FIRSTN | F1
-F1 | ADDDUR | 1:*M | NXT
-NXT | SUBDUR | F1 | MDAYS:*D
-F1 | SUBDUR | BASEDT | NDAYS:*D
-EVAL FDOW = %REM(%REM(NDAYS:7) + 7:7)
-EVAL MCA = *BLANKS
-1 | DO | MDAYS | DY
-EVAL CELL = FDOW + DY
-EVAL RW = %DIV(CELL - 1:7) + 1
-EVAL CC = %REM(CELL - 1:7)
-EVAL DAY2 = DY
-EVAL MARK = ' '
-IF FIRSTN + DY - 1 = TODN
-EVAL MARK = '>'
-ENDIF
-EVAL %SUBST(MC(RW):CC*3+1:3) = MARK + %EDITC(DAY2:'Z')
- | ENDDO
-EVAL MM = %DIV(%REM(FIRSTN:10000):100)
-EVAL MCT = %TRIMR(%SUBST(MNAMES:(MM-1)*9+1:9)) + ' ' + %SUBST(W8:1:4)
- | ENDSR
 * ---- my profile ----
 PROFIL | BEGSR
 PGMUSR | CHAIN(N) | USERREC
@@ -528,7 +541,8 @@ ENDIF
 ENDIF
 """ + INDOFF + """
  | ENDSR
-""", hx=' DATFMT(*ISO)')
+"""
+)
 TABS = """
 EVAL *IN41 = (SENT = '1')
 EVAL @T1@ = ' @IN@ '
@@ -542,6 +556,7 @@ BOX = """
 KEY2 | KLIST
  | KFLD | | KSTMP
  | KFLD | | KTO
+@KL@
 EVAL LAPP = '@APP@'
 @MAIN@
 EVAL *INLR = *ON
@@ -555,7 +570,8 @@ EVAL BASE = PGNO * 10
 *HIVAL | SETGT | @REC@
  | READP(N) | @REC@
 DOW NOT %EOF(@PF@)
-IF (SENT = '1' AND @p@FROM = PGMUSR) OR (SENT = '0' AND @p@TO = PGMUSR)
+@VISCHK@
+IF @VCOND@
 EVAL NMATCH = NMATCH + 1
 EVAL FLAG = ' '
 IF SENT = '0' AND @p@STAT = 'N'
@@ -675,11 +691,7 @@ EVAL KSTMP = KS(ROW)
 EVAL KTO = KT(ROW)
 SELECT
 WHEN OP = '4'
-KEY2 | CHAIN | @REC@
-IF %FOUND(@PF@)
- | DELETE | @REC@
-EVAL DCNT = DCNT + 1
-ENDIF
+@DEL4@
 @XACT@
 ENDSL
 ENDIF
@@ -720,11 +732,19 @@ ENDIF
 LEAVE
 ENDDO
 """ + INDOFF
-def box(name, pfile, rec, p, P, fmt, hid, app, ts, ti, colhs, colhi, fk1, fk2, txt, clr, xkeys, xact, pre, extraD, tail, r0=5):
+# DEL4 is what option 4 does; the default deletes the item for both people.
+# VISCHK runs before each item is listed and VISAND can then hide it.
+DEL4 = "KEY2 | CHAIN | @REC@\nIF %FOUND(@PF@)\n | DELETE | @REC@\nEVAL DCNT = DCNT + 1\nENDIF\n"
+def box(name, pfile, rec, p, P, fmt, hid, app, ts, ti, colhs, colhi, fk1, fk2, txt, clr, xkeys, xact, pre, extraD, tail, r0=5,
+        files=(), del4=DEL4, vischk='', visand='', klist=''):
+    # the item belongs in the folder shown; with VISAND it must also be visible
+    vcond = "(SENT = '1' AND @p@FROM = PGMUSR) OR (SENT = '0' AND @p@TO = PGMUSR)"
+    if visand: vcond = '(' + vcond + ')' + visand
     rp = lambda t: t.replace('@REC@', rec).replace('@PF@', pfile).replace('@p@', p).replace('@P@', P)
-    main = listmain(P, fmt, hid, pre=pre, keys=BKEYS.replace('@CLR@', clr).replace('@XKEYS@', xkeys), acts=rp(BACTS.replace('@XACT@', xact)), deflt='5', r0=r0, lcol=7)
-    body = rp(BOX.replace('@MAIN@', main).replace('@TAIL@', tail).replace('@APP@', app).replace('@TS@', ts).replace('@TI@', ti).replace('@TXT@', txt))
-    prog(name, [(pfile, 'U'), ('OVUSERP', 'I'), ('OVGRPP', 'I')], name,
+    main = listmain(P, fmt, hid, pre=pre, keys=BKEYS.replace('@CLR@', clr).replace('@XKEYS@', xkeys), acts=rp(BACTS.replace('@DEL4@', del4).replace('@XACT@', xact)), deflt='5', r0=r0, lcol=7)
+    body = rp(BOX.replace('@MAIN@', main).replace('@TAIL@', tail).replace('@APP@', app).replace('@TS@', ts).replace('@TI@', ti).replace('@TXT@', txt)
+              .replace('@VISCHK@', vischk).replace('@VCOND@', vcond).replace('@KL@', klist))
+    prog(name, [(pfile, 'U'), ('OVUSERP', 'I'), ('OVGRPP', 'I')] + list(files), name,
       listds(P, 72) + [S('SENT', 1, kw="INZ('0')"), S('NEWC', 5, 0), S('FLAG', 1), S('WHO', 10), S('TOU', 10), S('PREFTO', 10), S('RCPT', 10),
         S('NSENT', 5, 0), S('KT', 10, kw='DIM(10)'), S('KTO', 10), S('NTFY', 100), S('COLH', 74)] + extraD +
       DC('COLHS', colhs) + DC('COLHI', colhi) + DC('FK1', fk1) + DC('FK2', fk2), body)
@@ -778,7 +798,7 @@ EVAL SMSG = 'Type a user, a group or ALL, then the message.'
 EVAL MGFROM = PGMUSR
 EVAL MGSTAT = 'N'
 EVAL MGTEXT = %TRIML(STEXT)
-EVAL NTFY = 'OfficeVibes message from ' + %TRIM(PGMUSR) + ': ' + MGTEXT
+EVAL NTFY = '5250BBS message from ' + %TRIM(PGMUSR) + ': ' + MGTEXT
 """) + """
  | ENDSR
 """)
@@ -788,14 +808,19 @@ s.inp('Subject', 'CSUBJ', 50, 4, pos=27); s.t(6, 3, 'Text', 'COLOR(BLU)')
 for i in range(1, 9): s.f('CB%d' % i, 72, 'B', 6 + i, 3, 'CHECK(LC)', 'DSPATR(UL)')
 s.edit('LREAD', 'R'); s.f('RINF1', 74, 'O', 3, 3); s.f('RINF2', 74, 'O', 4, 3); s.f('RSUBJ', 74, 'O', 5, 3, 'DSPATR(HI)')
 for i in range(1, 9): s.f('RB%d' % i, 72, 'O', 6 + i, 3)
+s.edit('LCLEAN', 'Y'); s.t(3, 3, 'Delete your own copies of old mail.  The other person keeps theirs.', 'COLOR(BLU)')
+s.inp('Delete mail before', 'YDATE', 10, 5, lc=False); s.t(5, 37, 'a date such as 1/31/2026', 'COLOR(BLU)')
+s.inp('From which folder', 'YBOX', 1, 7, lc=False); s.t(7, 37, 'B = both, M = mailbox, S = sent', 'COLOR(BLU)')
+s.t(9, 3, 'Unread mail in your mailbox is deleted too.', 'COLOR(RED)')
 s.save()
 box('OVMAIL', 'OVMAILP', 'MAILREC', 'MM', 'L', 'LLIST', 'OFCMAIL', 'MAIL', 'Mail I have sent', 'Mailbox',
  'Opt  To         Date/time         Subject', 'Opt  From       Date/time         Subject',
  '4=Delete  5=Read   or put the cursor on a memo and press Enter',
- 'F1=Help  F3=Exit  F4=Search  F6=Compose  F7/F8=Page  F10=Mailbox/Sent', 'MMSUBJ',
- "EVAL PSUBJ = *BLANKS\nEVAL PB = *BLANKS\n", '', "WHEN OP = '5'\nEXSR SHOW\n", TABS.replace('@T1@', 'LTB1').replace('@T2@', 'LTB2').replace('@IN@', 'Mailbox'),
+ 'F1=Help F3=Exit F4=Search F6=Compose F7/F8=Page F10=Mailbox/Sent F11=Clean up', 'MMSUBJ',
+ "EVAL PSUBJ = *BLANKS\nEVAL PB = *BLANKS\n", "IF *IN11 = *ON\nEXSR CLEAN\nITER\nENDIF\n", "WHEN OP = '5'\nEXSR SHOW\n", TABS.replace('@T1@', 'LTB1').replace('@T2@', 'LTB2').replace('@IN@', 'Mailbox'),
  arrds('MBA', 'MB', 72, ['MMB%d' % i for i in range(1, 9)]) + arrds('RBA', 'RB', 72, ['RB%d' % i for i in range(1, 9)]) +
- arrds('CBA', 'CB', 72, ['CB%d' % i for i in range(1, 9)]) + [S('PB', 72, kw='DIM(8)'), S('PSUBJ', 50), S('WFROM', 10), S('WSUBJ', 50)], """
+ arrds('CBA', 'CB', 72, ['CB%d' % i for i in range(1, 9)]) + [S('PB', 72, kw='DIM(8)'), S('PSUBJ', 50), S('WFROM', 10), S('WSUBJ', 50),
+  S('KDSTMP', 'Z'), S('KDTO', 10), S('KDWHO', 1), S('MYSIDE', 1), S('OTHSDE', 1), S('VIS', 1), S('GONE', 1), S('SAVSNT', 1)], """
 SHOW | BEGSR
 KEY2 | CHAIN | MAILREC
 IF %FOUND(OVMAILP)
@@ -857,7 +882,132 @@ EVAL MMFROM = PGMUSR
 EVAL MMSTAT = 'N'
 EVAL MMSUBJ = %TRIML(CSUBJ)
 EVAL MB = CB
-EVAL NTFY = 'You have OfficeVibes mail from ' + %TRIM(PGMUSR) + ': ' + MMSUBJ
+EVAL NTFY = 'You have 5250BBS mail from ' + %TRIM(PGMUSR) + ': ' + MMSUBJ
 """) + """
  | ENDSR
-""", r0=9)
+* ---- VIS = 0 when the memo in MAILREC was deleted from this folder ----
+VISCHK | BEGSR
+EVAL VIS = '1'
+EVAL KDSTMP = MMSTMP
+EVAL KDTO = MMTO
+EVAL KDWHO = 'R'
+IF SENT = '1'
+EVAL KDWHO = 'S'
+ENDIF
+KEY3D | CHAIN(N) | MDELREC
+IF %FOUND(OVMDELP)
+EVAL VIS = '0'
+ENDIF
+ | ENDSR
+* ---- delete my copy of memo KSTMP/KTO from the folder SENT says ----
+* If the other person already deleted theirs, the memo goes for good,
+* with both marks.  Otherwise only a mark is written, and the memo stays
+* for them.  GONE = 1 when the memo itself was deleted.
+DELMINE | BEGSR
+EVAL GONE = '0'
+EVAL MYSIDE = 'R'
+EVAL OTHSDE = 'S'
+IF SENT = '1'
+EVAL MYSIDE = 'S'
+EVAL OTHSDE = 'R'
+ENDIF
+KEY2 | CHAIN | MAILREC
+IF %FOUND(OVMAILP)
+EVAL KDSTMP = KSTMP
+EVAL KDTO = KTO
+EVAL KDWHO = OTHSDE
+KEY3D | CHAIN(N) | MDELREC
+IF %FOUND(OVMDELP)
+ | DELETE | MAILREC
+EVAL GONE = '1'
+KEY2D | SETLL | MDELREC
+KEY2D | READE | MDELREC
+DOW NOT %EOF(OVMDELP)
+ | DELETE | MDELREC
+KEY2D | READE | MDELREC
+ENDDO
+ELSE
+* the mark is written while the memo is still locked, so if both people
+* delete at the same moment the second one is sure to see the first mark
+EVAL DXSTMP = KSTMP
+EVAL DXTO = KTO
+EVAL DXWHO = MYSIDE
+ | TIME | | DXWHEN
+* a mark that is already there (WRITE fails on the UNIQUE key) is fine
+ | WRITE | MDELREC | | 50
+EVAL *IN50 = *OFF
+* a memo the recipient threw away no longer counts as new mail
+IF MYSIDE = 'R' AND MMSTAT = 'N'
+EVAL MMSTAT = 'Y'
+ | UPDATE | MAILREC
+ELSE
+ | UNLOCK | OVMAILP
+ENDIF
+ENDIF
+EVAL DCNT = DCNT + 1
+ENDIF
+ | ENDSR
+* ---- F11: delete my copies of mail older than a date ----
+CLEAN | BEGSR
+EVAL YDATE = *BLANKS
+EVAL YBOX = 'B'
+EVAL YMSG = 'Mail from before this day is deleted from your folders.'
+DOW 1 = 1
+""" + hdr('Y', 'BBSMAILCLN', 'Enter=Delete   F12=Cancel') + """
+ | EXFMT | LCLEAN
+EVAL YMSG = *BLANKS
+IF *IN03 = *ON OR *IN12 = *ON
+LEAVE
+ENDIF
+EVAL DUE = YDATE
+EXSR PARSED
+IF NERR = '1' OR DUEVAL = 0
+EVAL YMSG = 'Type the date as month/day/year, such as 1/31/2026.'
+ITER
+ENDIF
+IF YBOX <> 'B' AND YBOX <> 'M' AND YBOX <> 'S'
+EVAL YMSG = 'Folder must be B (both), M (mailbox) or S (sent).'
+ITER
+ENDIF
+EVAL SAVSNT = SENT
+EVAL DCNT = 0
+*LOVAL | SETLL | MAILREC
+ | READ(N) | MAILREC
+DOW NOT %EOF(OVMAILP)
+* the day the memo was sent, as YYYYMMDD
+ | MOVE | MMSTMP | WSTMP
+EVAL W8 = %SUBST(WSTMP:1:4) + %SUBST(WSTMP:6:2) + %SUBST(WSTMP:9:2)
+ | MOVE | W8 | N8
+IF N8 < DUEVAL
+EVAL KSTMP = MMSTMP
+EVAL KTO = MMTO
+EVAL GONE = '0'
+* my copy in my mailbox
+IF MMTO = PGMUSR AND YBOX <> 'S'
+EVAL SENT = '0'
+EXSR VISCHK
+IF VIS = '1'
+EXSR DELMINE
+ENDIF
+ENDIF
+* my copy in my sent mail, unless the memo is gone already
+IF GONE = '0' AND MMFROM = PGMUSR AND YBOX <> 'M'
+EVAL SENT = '1'
+EXSR VISCHK
+IF VIS = '1'
+EXSR DELMINE
+ENDIF
+ENDIF
+ENDIF
+ | READ(N) | MAILREC
+ENDDO
+EVAL SENT = SAVSNT
+EVAL PGNO = 0
+EVAL MSG = %CHAR(DCNT) + ' memo(s) deleted from your folders.'
+""" + log('MAILCLEAN', "%CHAR(DCNT) + ' memo(s) before ' + YDATE") + """
+LEAVE
+ENDDO
+""" + INDOFF + """
+ | ENDSR
+""", r0=9, files=[('OVMDELP', 'U')], del4="EXSR DELMINE\n", vischk="EXSR VISCHK\n", visand=" AND VIS = '1'",
+ klist="KEY2D | KLIST\n | KFLD | | KDSTMP\n | KFLD | | KDTO\nKEY3D | KLIST\n | KFLD | | KDSTMP\n | KFLD | | KDTO\n | KFLD | | KDWHO\n")

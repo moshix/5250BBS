@@ -8,7 +8,7 @@ Each name in the list is one of these:
 
 | Shown as | Means | What to do |
 |---|---|---|
-| `NAME(IN-USE)` | Someone had that screen open, so it could not be replaced | Leave OfficeVibes on every terminal, then build again. `WRKOBJLCK OBJ(OFFICE/NAME) OBJTYPE(*FILE)` shows who has it open |
+| `NAME(IN-USE)` | Someone had that screen open, so it could not be replaced | Leave 5250BBS on every terminal, then build again. `WRKOBJLCK OBJ(OFFICE/NAME) OBJTYPE(*FILE)` shows who has it open |
 | `NAME screens` | A screen file (DDS) did not compile | Read its listing, as below |
 | `NAME` | A program did not compile | Read its listing. If its screen file also failed, fix that first; the program often fails only because of it |
 | `NAME.DDS`, `.RPGLE`, `.CLLE` | That file could not be copied from `/home/office` | Check that it was uploaded, with that exact name |
@@ -34,16 +34,10 @@ A data file has an older layout than the program expects. This only happens if a
 
 The source must be uploaded in **ASCII mode**, and the source files expect code page 37 (US English). If your system uses another language, add `DBFCCSID(37)` to the `CPYFRMSTMF` commands in `BLDOFF`. Never edit the source with a word processor: curly quotes and other non-ASCII characters break the DDS.
 
-## The calendar character, chat or Tetris does not move by itself
+## The chat or Tetris does not move by itself
 
 These use timed reads, which need the screen file to be built with a wait time. The build does this. If your display cannot do it, the program says so and falls back to moving only when you press a key. In Tetris, press Enter to let time pass.
 
 ## "Program ... could not be run"
 
 That program did not build. Run the build again and check its listing.
-
-## The reminder service does not send anything
-
-- Check that it is running: `WRKACTJOB` and look for **OVREMIND**.
-- It only reminds about appointments that have a **time**, 15 minutes before.
-- The message goes to the user's message queue. With **Pop-up messages** set to N, it waits there quietly.

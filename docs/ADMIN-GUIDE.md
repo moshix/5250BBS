@@ -2,7 +2,7 @@
 
 ## Who is an administrator
 
-The first person to open OfficeVibes/400 becomes an administrator, and QSECOFR is made one when it enrolls. Administrators can make others administrators under **Users**.
+The first person to open 5250BBS becomes an administrator, and QSECOFR is made one when it enrolls. Administrators can make others administrators under **Users**.
 
 **Administration** is option 10 on the main menu.
 
@@ -15,11 +15,11 @@ The first person to open OfficeVibes/400 becomes an administrator, and QSECOFR i
 | 5 | **Clean up**: delete old *read* messages, mail and log entries |
 | 6 | **Notice**: a break message to every display |
 | 7 to 11 | System status, active jobs, disk status, all spooled files, and QSYSOPR messages |
-| 12, 13 | Start and stop the **reminder service** |
+| 12 | **Conferences**: the same list as option 1 on the main menu |
 
 ## Users
 
-Everyone is enrolled automatically the first time they open the suite. To add someone in advance, press **F6**. If you also set **Create sign-on** to Y and type a password, the OS/400 user profile is created too, with `OFFICE/OFFICE` as its first menu. Creating sign-ons needs `*SECADM` special authority. The password is never logged.
+Everyone is enrolled automatically the first time they open the suite. To add someone in advance, press **F6**. If you also set **Create sign-on** to Y and type a password, the OS/400 user profile is created too, with `OFFICE/BBS` as its first menu. Creating sign-ons needs `*SECADM` special authority. The password is never logged.
 
 **Disabling** a user (option 5) keeps their data but stops them opening the suite. You cannot disable or remove yourself.
 
@@ -27,22 +27,15 @@ Everyone is enrolled automatically the first time they open the suite. To add so
 
 A group is a name, such as `SALES`, with members. Mail or a message sent to the group name goes to every member. Group names cannot be `ALL`.
 
-## Conference rooms and holidays
+## Conferences
 
-On the calendar's Process Calendars menu:
+Only administrators add, change and delete conferences. Open **Conferences** (option 1 on the main menu, or option 12 here) and:
 
-- **Option 3, Conference rooms**: administrators add rooms with **F6**, giving a code (such as `ROOM1`), a name and seats. Each room gets a shared calendar, `#ROOM1`, that anyone can book.
-- **Option 13, Company holidays**: administrators add holidays with **F6**. They appear on every calendar.
+- **F6** adds a conference: a name and a line saying what it is about.
+- `2` changes the name or description.
+- `4` deletes a conference with every topic, post and vote in it, after you type `YES`. Karma points already given are kept.
 
-## The reminder service
-
-Option 12 submits a batch job, **OVREMIND**, that sends each user a message 15 minutes before every appointment that has a time. Start it once; it runs until you stop it with option 13, or the system is ended.
-
-- It is submitted to job queue **QSYSNOMAX** if that exists, otherwise to your default job queue. If that queue allows only one active job, as **QBATCH** often does, the service will hold it, so a queue like QSYSNOMAX is better.
-- `WRKACTJOB` shows it as `OVREMIND`.
-- Restart it after an IPL.
-
-Whether a reminder pops up or waits in the user's message queue depends on their **Pop-up messages** setting under My profile.
+Administrators can also delete any topic, whether or not it has replies, and change any post with **F9** while reading it.
 
 ## Authority
 
@@ -62,13 +55,16 @@ All data is in library `OFFICE`:
 |---|---|
 | OVUSERP | Enrolled users |
 | OVMSGP, OVMAILP | Messages and mail |
+| OVMDELP | Which person has deleted their copy of a memo |
 | OVCHATP | Chat lines (never purged) |
-| OVCALP | Appointments; room calendars use owners starting with `#` |
-| OVCAUTP, OVROOMP, OVHOLP | Calendar sharing, rooms and holidays |
+| OVONLP | Who is in the group chat |
+| OVCONFP, OVTOPP | Conferences and their topics |
+| OVPOSTP, OVPSTLP | Posts and their lines |
+| OVVOTEP, OVKARMP | Likes, dislikes and karma given for each post, and each user's karma |
 | OVNOTEP, OVTASKP, OVPHONP | Notes, tasks and contacts |
-| OVDOCP, OVDOCLP | Documents and their lines |
-| OVSHTP, OVSHCP | Spreadsheets and their cells |
 | OVGRPP, OVLOGP | Groups and the activity log |
-| OVCATP, OVSCORP, OVPREFP | Cats, game scores and preferences |
+| OVCATP, OVSCORP | Cats and game scores |
 
 Back them up with the library: `SAVLIB LIB(OFFICE)`.
+
+An installation upgraded from an older version still has the data files of the calendar (`OVCALP`, `OVCAUTP`, `OVROOMP`, `OVHOLP`, `OVPREFP`), documents (`OVDOCP`, `OVDOCLP`) and spreadsheets (`OVSHTP`, `OVSHCP`). Nothing uses them any more. The build leaves them alone, so save anything you want and delete them with `DLTF`.

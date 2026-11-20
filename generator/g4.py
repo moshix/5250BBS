@@ -15,12 +15,22 @@ EVAL SELN = 999
 ENDIF
 ENDIF
 """
+# Every administration program checks that its caller is an active
+# administrator.  The menu checks too, but anyone with a command line could
+# otherwise CALL a program such as OVUSRM directly.
+ADMCHK = """
+PGMUSR | CHAIN(N) | USERREC
+IF NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT <> 'A'
+EVAL *INLR = *ON
+ | RETURN
+ENDIF
+"""
 # ---------------- OVADM ----------------
 s = Scr('OVADM'); s.rec('AMENU'); s.f('AHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.f('ABAR', 78, 'O', 2, 2, 'DSPATR(RI)', 'COLOR(RED)')
 s.f('AINF1', 74, 'O', 4, 3, 'COLOR(TRQ)')
 for i, tx in enumerate([' 1. Users', ' 2. Groups', ' 3. Activity log', ' 4. Statistics', ' 5. Clean up old items',
     ' 6. Send a notice to every display', ' 7. System status', ' 8. Active jobs', ' 9. Disk status', '10. All printed output',
-    '11. System operator messages', '12. Start the reminder service', '13. Stop the reminder service']): s.t(6 + i, 6, tx)
+    '11. System operator messages', '12. Conferences']): s.t(6 + i, 6, tx)
 s.t(20, 3, '===>'); s.f('ASEL', 3, 'B', 20, 8, 'DSPATR(UL)'); s.f('AMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('AFK', 78, 'O', 23, 2, 'COLOR(BLU)')
 s.edit('APURGE', 'P'); s.t(4, 3, 'Old items are deleted for every user.  This cannot be undone.', 'COLOR(RED)')
 s.inp('Delete read messages and mail older than (days)', 'PDAYS', 3, 6, lc=False, pos=56)
@@ -32,14 +42,13 @@ def purge(rec, pfn, stmp, cond):
     c2 = "ENDIF\n" if cond else ''
     return ("*LOVAL | SETLL | %s\n | READ | %s\nDOW NOT %%EOF(%s) AND %s < TS\n" % (rec, rec, pfn, stmp) + c1 +
             " | DELETE | %s\nEVAL DCNT = DCNT + 1\n" % rec + c2 + " | READ | %s\nENDDO\n | UNLOCK | %s\n" % (rec, pfn))
-prog('OVADM', [('OVUSERP', 'I'), ('OVMSGP', 'U'), ('OVMAILP', 'U'), ('OVLOGP', 'U')], 'OVADM',
+prog('OVADM', [('OVUSERP', 'I'), ('OVMSGP', 'U'), ('OVMAILP', 'U'), ('OVLOGP', 'U'), ('OVMDELP', 'U')], 'OVADM',
  [S('SEL', 3), S('SELN', 5, 0), S('PGMNAM', 10), S('DAYS1', 5, 0), S('DAYS2', 5, 0)], """
+MKEY | KLIST
+ | KFLD | | DXSTMP
+ | KFLD | | DXTO
 EVAL LAPP = 'ADMIN'
-PGMUSR | CHAIN | USERREC
-IF NOT %FOUND(OVUSERP) OR USADM <> 'Y'
-EVAL *INLR = *ON
- | RETURN
-ENDIF
+""" + ADMCHK + """
 DOW *IN03 = *OFF
 EVAL HDRID = 'OFCADM'
 EXSR HDR
@@ -59,7 +68,7 @@ EXSR CSR
 IF *IN03 = *ON OR *IN12 = *ON
 LEAVE
 ENDIF
-""" + MENUSEL.replace('@F@', 'ASEL').replace('@LAST@', '18') + """
+""" + MENUSEL.replace('@F@', 'ASEL').replace('@LAST@', '17') + """
 EVAL PGMNAM = *BLANKS
 EVAL CMD = *BLANKS
 SELECT
@@ -88,9 +97,7 @@ EVAL CMD = 'WRKSPLF SELECT(*ALL)'
 WHEN SELN = 11
 EVAL CMD = 'DSPMSG MSGQ(QSYSOPR)'
 WHEN SELN = 12
-EXSR REMON
-WHEN SELN = 13
-EXSR REMOFF
+EVAL PGMNAM = 'OVCONF'
 OTHER
 EVAL MSG = 'That is not one of the choices.'
 ENDSL
@@ -111,40 +118,6 @@ ENDIF
 ENDDO
 EVAL *INLR = *ON
 * ---- delete old items ----
-* ---- the reminder service is a batch job called OVREMIND ----
-REMON | BEGSR
-EVAL CMD = 'SBMJOB CMD(CALL PGM(OFFICE/OVREMD)) JOB(OVREMIND) JOBQ(QSYSNOMAX) INLLIBL(*CURRENT)'
-EXSR RUNCMD
-IF *IN50 = *ON
-EVAL *IN50 = *OFF
-EVAL CMD = 'SBMJOB CMD(CALL PGM(OFFICE/OVREMD)) JOB(OVREMIND) INLLIBL(*CURRENT)'
-EXSR RUNCMD
-ENDIF
-IF *IN50 = *ON
-EVAL MSG = 'The reminder service could not be submitted.  You may lack authority.'
-ELSE
-EVAL MSG = 'Reminder service submitted.  WRKACTJOB shows it as OVREMIND.'
-EVAL LACT = 'REMINDON'
-EVAL LTXT = 'Reminder service started'
-EXSR LOGIT
-ENDIF
-EVAL *IN50 = *OFF
-EVAL CMD = *BLANKS
- | ENDSR
-REMOFF | BEGSR
-EVAL CMD = 'ENDJOB JOB(OVREMIND) OPTION(*CNTRLD) DELAY(60)'
-EXSR RUNCMD
-IF *IN50 = *ON
-EVAL MSG = 'The reminder service does not seem to be running.'
-ELSE
-EVAL MSG = 'The reminder service will stop within a minute.'
-EVAL LACT = 'REMINDOFF'
-EVAL LTXT = 'Reminder service stopped'
-EXSR LOGIT
-ENDIF
-EVAL *IN50 = *OFF
-EVAL CMD = *BLANKS
- | ENDSR
 PURGE | BEGSR
 EVAL PDAYS = '30'
 EVAL LDAYS = '90'
@@ -166,6 +139,18 @@ EVAL DCNT = 0
  | TIME | | TS
  | SUBDUR | DAYS1:*D | TS
 """ + purge('MSGREC', 'OVMSGP', 'MGSTMP', "MGSTAT <> 'N'") + purge('MAILREC', 'OVMAILP', 'MMSTMP', "MMSTAT <> 'N'") + """
+* deletion marks of memos that no longer exist are not needed any more
+*LOVAL | SETLL | MDELREC
+ | READ | MDELREC
+DOW NOT %EOF(OVMDELP)
+MKEY | CHAIN(N) | MAILREC
+IF %FOUND(OVMAILP)
+ | UNLOCK | OVMDELP
+ELSE
+ | DELETE | MDELREC
+ENDIF
+ | READ | MDELREC
+ENDDO
  | TIME | | TS
  | SUBDUR | DAYS2:*D | TS
 """ + purge('LOGREC', 'OVLOGP', 'LGSTMP', '') + """
@@ -207,10 +192,10 @@ s.t(14, 3, 'For a new user you can also create the OS/400 sign-on:', 'COLOR(BLU)
 s.inp('Create sign-on (Y/N)', 'ECRT', 1, 15, lc=False); s.t(16, 3, 'Password'); s.f('EPWD', 10, 'B', 16, 24, 'DSPATR(ND)')
 s.t(16, 37, 'Not shown as you type', 'COLOR(BLU)'); s.save()
 prog('OVUSRM', [('OVUSERP', 'U')], 'OVUSRM', listds('U') + [S('KU', 10, kw='DIM(10)'), S('KUID', 10), S('EDMODE', 1), S('ULINE', 80),
-  S('ADMT', 5), S('STT', 8), S('NEWID', 10)] +
+  S('ADMT', 5), S('STT', 8), S('NEWID', 10), S('NADM', 5, 0)] +
  DC('COLH', 'Opt  User ID    Name                   Department   Admin Status   Last on') +
  DC('FK1', '2=Change  4=Remove  5=Disable or enable   or cursor on a user and Enter') + DC('FK2', 'F1=Help  F3=Exit  F6=Add a user  F7/F8=Page'),
- "EVAL LAPP = 'USERS'\n" + listmain('U', 'ULIST', 'OFCUSERS', find=True, deflt='2', keys="""
+ "EVAL LAPP = 'USERS'\n" + ADMCHK + listmain('U', 'ULIST', 'OFCUSERS', find=True, deflt='2', keys="""
 IF *IN06 = *ON
 EVAL EDMODE = 'A'
 EXSR EDITU
@@ -228,7 +213,14 @@ EXSR EDITU
 WHEN KUID = PGMUSR
 EVAL MSG = 'You cannot remove or disable yourself.'
 OTHER
+* count before the CHAIN, so that reading the file does not disturb the
+* lock the CHAIN takes on the user being changed
+EXSR CNTADM
 KUID | CHAIN | USERREC
+IF %FOUND(OVUSERP) AND USADM = 'Y' AND USSTAT = 'A' AND NADM <= 1
+ | UNLOCK | OVUSERP
+EVAL MSG = %TRIM(KUID) + ' is the last administrator and must stay.'
+ELSE
 IF %FOUND(OVUSERP)
 IF OP = '4'
  | DELETE | USERREC
@@ -241,6 +233,7 @@ EVAL USSTAT = 'A'
 ENDIF
  | UPDATE | USERREC
 """ + log('USRSTATUS', "%TRIMR(KUID) + ' is now ' + USSTAT") + """
+ENDIF
 ENDIF
 ENDIF
 ENDSL
@@ -286,6 +279,18 @@ ENDDO
 """ + SHOWN + """
 EVAL TTLW = %CHAR(NMATCH) + ' enrolled'
  | ENDSR
+* ---- NADM = how many active administrators there are ----
+CNTADM | BEGSR
+EVAL NADM = 0
+*LOVAL | SETLL | USERREC
+ | READ(N) | USERREC
+DOW NOT %EOF(OVUSERP)
+IF USADM = 'Y' AND USSTAT = 'A'
+EVAL NADM = NADM + 1
+ENDIF
+ | READ(N) | USERREC
+ENDDO
+ | ENDSR
 * ---- add or change a user ----
 EDITU | BEGSR
 EVAL EUSER = *BLANKS
@@ -319,6 +324,24 @@ LEAVE
 ENDIF
 IF EADM <> 'Y'
 EVAL EADM = 'N'
+ENDIF
+* the board must always keep an administrator: nobody takes away their
+* own rights, and the last active administrator keeps them
+IF EDMODE = 'C' AND EADM = 'N'
+EXSR CNTADM
+KUID | CHAIN(N) | USERREC
+IF %FOUND(OVUSERP) AND USADM = 'Y'
+IF KUID = PGMUSR
+EVAL EADM = 'Y'
+EVAL EMSG = 'You cannot take away your own administrator rights.'
+ITER
+ENDIF
+IF USSTAT = 'A' AND NADM <= 1
+EVAL EADM = 'Y'
+EVAL EMSG = %TRIM(KUID) + ' is the last administrator and must stay one.'
+ITER
+ENDIF
+ENDIF
 ENDIF
 IF EDMODE = 'C'
 KUID | CHAIN | USERREC
@@ -361,7 +384,7 @@ EVAL MSG = 'User ' + %TRIM(NEWID) + ' enrolled.'
 IF ECRT = 'Y'
 EVAL QSRC = USNAME
 EXSR QUOTE
-EVAL CMD = 'CRTUSRPRF USRPRF(' + %TRIM(NEWID) + ') PASSWORD(' + %TRIM(EPWD) + ') TEXT(''' + QTXT + ''') INLMNU(OFFICE/OFFICE)'
+EVAL CMD = 'CRTUSRPRF USRPRF(' + %TRIM(NEWID) + ') PASSWORD(' + %TRIM(EPWD) + ') TEXT(''' + QTXT + ''') INLMNU(OFFICE/BBS) LMTCPB(*YES)'
 EXSR RUNCMD
 IF *IN50 = *ON
 EVAL MSG = 'Enrolled, but the sign-on was not created.  Check authority and password rules.'
@@ -387,6 +410,7 @@ KEYG | KLIST
  | KFLD | | KGRP
  | KFLD | | KMBR
 EVAL LAPP = 'GROUPS'
+""" + ADMCHK + """
 """ + listmain('G', 'GLIST', 'OFCGROUPS', keys="""
 IF *IN06 = *ON
 EXSR ADDG
@@ -485,9 +509,9 @@ EVAL LINE = WDT + ' ' + LGUSER + ' ' + %SUBST(LGAPP:1:9) + ' ' + %SUBST(LGACT:1:
 EVAL ULINE = LINE
 LCASE:UCASE | XLATE | ULINE | ULINE
 """
-prog('OVLOGV', [('OVLOGP', 'I')], 'OVLOGV', listds('V', 76) + [S('LINE', 100), S('ULINE', 100)] +
+prog('OVLOGV', [('OVLOGP', 'I'), ('OVUSERP', 'I')], 'OVLOGV', listds('V', 76) + [S('LINE', 100), S('ULINE', 100)] +
  DC('COLH', 'When             User       Area      Action    Details') + DC('FK1', 'Type part of a user, area or action in Find and press Enter') +
- DC('FK2', 'F1=Help  F3=Exit  F7/F8=Page  F9=Print what is listed'), listmain('V', 'VLIST', 'OFCLOG', find=True, lcol=3, keys="""
+ DC('FK2', 'F1=Help  F3=Exit  F7/F8=Page  F9=Print what is listed'), ADMCHK + listmain('V', 'VLIST', 'OFCLOG', find=True, lcol=3, keys="""
 IF *IN09 = *ON
 EXSR PRINTV
 ITER
@@ -514,7 +538,7 @@ ENDDO
 EVAL TTLW = %CHAR(NMATCH) + ' entries, newest first'
  | ENDSR
 PRINTV | BEGSR
-""" + popen("'OfficeVibes activity log'") + """
+""" + popen("'5250BBS activity log'") + """
 *HIVAL | SETGT | LOGREC
  | READP | LOGREC
 DOW NOT %EOF(OVLOGP)
@@ -528,20 +552,20 @@ ENDDO
  | ENDSR
 """)
 # ---------------- OVSTAT ----------------
-LBL = ['Enrolled users', 'Messages', 'Mail memos', 'Notes', 'Tasks', 'Phone book entries', 'Appointments', 'Documents', 'Log entries']
+LBL = ['Enrolled users', 'Messages', 'Mail memos', 'Notes', 'Tasks', 'Phone book entries', 'Conference posts', 'Chat lines', 'Log entries']
 s = Scr('OVSTAT'); s.edit('SSTAT', 'S'); s.t(3, 3, 'What is stored in the office', 'DSPATR(HI)')
 for i, tx in enumerate(LBL): s.t(5 + i, 3, tx); s.f('SC%d' % (i + 1), 7, 'O', 5 + i, 24); s.f('SB%d' % (i + 1), 40, 'O', 5 + i, 33, 'COLOR(GRN)')
 s.t(15, 3, 'Most active users, by log entries', 'DSPATR(HI)')
 for i in range(1, 6): s.f('SU%d' % i, 28, 'O', 15 + i, 3); s.f('SV%d' % i, 40, 'O', 15 + i, 33, 'COLOR(YLW)')
 s.save()
 STF = [('OVUSERP', 'USERREC'), ('OVMSGP', 'MSGREC'), ('OVMAILP', 'MAILREC'), ('OVNOTEP', 'NOTEREC'), ('OVTASKP', 'TASKREC'),
-       ('OVPHONP', 'PHONREC'), ('OVCALP', 'CALREC'), ('OVDOCP', 'DOCREC')]
+       ('OVPHONP', 'PHONREC'), ('OVPOSTP', 'POSTREC'), ('OVCHATP', 'CHATREC')]
 cntall = ''.join("*LOVAL | SETLL | %s\n | READ | %s\nDOW NOT %%EOF(%s)\nEVAL CT(%d) = CT(%d) + 1\n | READ | %s\nENDDO\n" % (r, r, f, i + 1, i + 1, r) for i, (f, r) in enumerate(STF))
 prog('OVSTAT', [(f, 'I') for f, r in STF] + [('OVLOGP', 'I')], 'OVSTAT',
  arrds('SCA', 'SC', 7, ['SC%d' % i for i in range(1, 10)]) + arrds('SBA', 'SB', 40, ['SB%d' % i for i in range(1, 10)]) +
  arrds('SUA', 'SU', 28, ['SU%d' % i for i in range(1, 6)]) + arrds('SVA', 'SV', 40, ['SV%d' % i for i in range(1, 6)]) +
  [S('CT', 7, 0, 'DIM(9)'), S('UN', 10, kw='DIM(50)'), S('UC', 7, 0, 'DIM(50)'), S('NU', 5, 0), S('K', 5, 0), S('MX', 7, 0), S('BL', 5, 0), S('TOPC', 7, 0),
-  D('HASHES', 'C', kw="'" + '#' * 30 + "-"), D('', '', kw='#' * 10 + "'")], """
+  D('HASHES', 'C', kw="'" + '#' * 30 + "-"), D('', '', kw='#' * 10 + "'")], ADMCHK + """
 EVAL CT = 0
 EVAL UC = 0
 EVAL UN = *BLANKS
@@ -1418,10 +1442,18 @@ SRC['OFFMNUC.CLLE'] = ["/* OFFMNUC - program behind the GO OFFICE menu */", "PGM
  "  DCL        VAR(&MNU)    TYPE(*CHAR) LEN(10)", "  DCL        VAR(&MNULIB) TYPE(*CHAR) LEN(10)", "  DCL        VAR(&RTNCDE) TYPE(*CHAR) LEN(2)",
  "  ADDLIBLE   LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)", "  CALL       PGM(OFFICE/OFFMENU)", "  MONMSG     MSGID(CPF0000)",
  "  CHGVAR     VAR(&RTNCDE) VALUE(X'FFFF')", "ENDPGM"]
-PFS = ['OVUSERP', 'OVLOGP', 'OVGRPP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVTASKP', 'OVPHONP', 'OVCALP', 'OVDOCP', 'OVDOCLP', 'OVCATP', 'OVSCORP', 'OVPREFP', 'OVCHATP', 'OVSHTP', 'OVSHCP', 'OVCAUTP', 'OVROOMP', 'OVHOLP']
-DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVCAL', 'OVDOC', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT', 'OVSHEET', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET']
-PG = ['OVLOG', 'OVPRT', 'OVREMD', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVCAL', 'OVDOC', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT', 'OVSHEET', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET']
-B = ["/* BLDOFF - build OfficeVibes/400 (RPG IV).  Re-runnable.           */",
+PFS = ['OVUSERP', 'OVLOGP', 'OVGRPP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVTASKP', 'OVPHONP', 'OVCATP', 'OVSCORP', 'OVCHATP',
+       'OVCONFP', 'OVTOPP', 'OVPOSTP', 'OVPSTLP', 'OVVOTEP', 'OVKARMP', 'OVONLP', 'OVMDELP', 'OVKGIVP']
+DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT',
+       'OVCONF', 'OVTOPC', 'OVPOST']
+PG = ['OVLOG', 'OVPRT', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT',
+      'OVCONF', 'OVTOPC', 'OVPOST']
+# The calendar, documents and spreadsheets were removed.  Their programs and
+# screen files are deleted from an older installation; their data files
+# (OVCALP, OVPREFP, OVCAUTP, OVROOMP, OVHOLP, OVDOCP, OVDOCLP, OVSHTP and
+# OVSHCP) are left alone, so nothing anyone stored is lost.
+OLDCAL = ['OVCAL', 'OVREMD', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET', 'OVDOC', 'OVSHEET']
+B = ["/* BLDOFF - build 5250BBS (RPG IV).  Re-runnable.                   */",
  "/* It carries on past a failed compile and lists every failure.      */", "PGM", "",
  "  DCL        VAR(&FAIL) TYPE(*CHAR) LEN(400)", "  DCL        VAR(&MSG) TYPE(*CHAR) LEN(500)", "  DCL        VAR(&INUSE) TYPE(*CHAR) LEN(1)", "",
  "  CRTLIB     LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)", "  ADDLIBLE   LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)",
@@ -1442,6 +1474,11 @@ B += ["    CRTDTAARA  DTAARA(OFFICE/OVDBV3) TYPE(*CHAR) LEN(10) VALUE('V3')", " 
 for n in PFS:
     B += ["  CHKOBJ     OBJ(OFFICE/%s) OBJTYPE(*FILE)" % n, "  MONMSG     MSGID(CPF9801) EXEC(DO)",
           "    CRTPF      FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n)] + ['  ' + x for x in MON(n)] + ["  ENDDO"]
+B += ["", "  /* removed apps: stop the reminder job, drop their programs     */",
+      "  ENDJOB     JOB(OVREMIND) OPTION(*IMMED)", "  MONMSG     MSGID(CPF0000)"]
+for n in OLDCAL:
+    B += ["  DLTPGM     PGM(OFFICE/%s)" % n, "  MONMSG     MSGID(CPF0000)"]
+    if n != 'OVREMD': B += ["  DLTF       FILE(OFFICE/%s)" % n, "  MONMSG     MSGID(CPF0000)"]
 B += [""]
 for n in DSP:
     B += ["  /* a screen file that someone has open cannot be replaced */",
@@ -1454,17 +1491,21 @@ for n in DSP:
           "  DLCOBJ     OBJ((OFFICE/%s *FILE *EXCL))" % n,
           "  MONMSG     MSGID(CPF0000)",
           "  IF         COND(&INUSE *EQ '1') THEN(GOTO CMDLBL(S%s))" % n]
-    B += ["  CRTDSPF    FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n) + (' +' if n in ('OVCAL', 'OVCHAT', 'OVGAME') else '')]
-    if n in ('OVCAL', 'OVGAME'): B += ["               WAITRCD(1) DFRWRT(*NO)"]
+    B += ["  CRTDSPF    FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n) + (' +' if n in ('OVCHAT', 'OVGAME') else '')]
+    if n == 'OVGAME': B += ["               WAITRCD(1) DFRWRT(*NO)"]
     if n == 'OVCHAT': B += ["               WAITRCD(2) DFRWRT(*NO)"]
     B += MON(n + ' screens') + [" S%s:" % n + ' ' * (11 - len(n)) + "CHGVAR     VAR(&INUSE) VALUE('0')"]
 B += ["  CRTPRTF    FILE(OFFICE/OVPRTF) SRCFILE(OFFICE/QDDSSRC) SRCMBR(OVPRTF)"] + MON('OVPRTF') + [""]
 for n in ['OVSYSN', 'OFFMNUC']: B += ["  CRTBNDCL   PGM(OFFICE/%s) SRCFILE(OFFICE/QCLSRC) SRCMBR(%s)" % (n, n)] + MON(n)
 for n in PG: B += ["  CRTBNDRPG  PGM(OFFICE/%s) SRCFILE(OFFICE/QRPGLESRC) SRCMBR(%s)" % (n, n)] + MON(n)
 B += ["", "  GRTOBJAUT  OBJ(OFFICE/*ALL) OBJTYPE(*ALL) USER(*PUBLIC) AUT(*CHANGE)", "  MONMSG     MSGID(CPF0000)",
+ "  /* GO OFFICE/BBS opens the board; OFFICE/OFFICE is kept so that */",
+ "  /* sign-ons that already start on it keep working                 */",
+ "  DLTMNU     MENU(OFFICE/BBS)", "  MONMSG     MSGID(CPF0000)", "  CRTMNU     MENU(OFFICE/BBS) TYPE(*PGM) PGM(OFFICE/OFFMNUC)",
+ "  MONMSG     MSGID(CPF0000) EXEC(CHGVAR VAR(&FAIL) +", "               VALUE(&FAIL *BCAT 'BBS menu'))",
  "  DLTMNU     MENU(OFFICE/OFFICE)", "  MONMSG     MSGID(CPF0000)", "  CRTMNU     MENU(OFFICE/OFFICE) TYPE(*PGM) PGM(OFFICE/OFFMNUC)",
  "  MONMSG     MSGID(CPF0000) EXEC(CHGVAR VAR(&FAIL) +", "               VALUE(&FAIL *BCAT 'OFFICE menu'))", "",
- "  IF         COND(&FAIL *EQ ' ') THEN(CHGVAR VAR(&MSG) +", "               VALUE('OfficeVibes/400 built.  Type GO OFFICE/OFFICE'))",
+ "  IF         COND(&FAIL *EQ ' ') THEN(CHGVAR VAR(&MSG) +", "               VALUE('5250BBS built.  Type GO OFFICE/BBS'))",
  "  ELSE       CMD(CHGVAR VAR(&MSG) VALUE('Build FAILED for:' *BCAT &FAIL))",
  "  SNDPGMMSG  MSG(&MSG) MSGTYPE(*COMP)", "", "ENDPGM"]
 SRC['BLDOFF.CLLE'] = B

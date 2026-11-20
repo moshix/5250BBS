@@ -10,8 +10,9 @@ def lay_mail(s):
     s.lst2('LLIST', 'L', list(range(9, 19)), 7, 72, ttl=(3, 24, 50), col=(8, 3, 74), rowkw=HI(60))
     for i, tx in enumerate(['+------------+', '|\\          /|', '|  \\      /  |', '|    \\__/    |', '+------------+']): s.t(2 + i, 4, tx, 'COLOR(YLW)')
     s.t(2, 24, 'M A I L B O X', 'DSPATR(HI)')
-    s.f('LTB1', 10, 'O', 4, 24, 'COLOR(WHT)', ('N41', 'DSPATR(RI)')); s.f('LTB2', 8, 'O', 4, 36, 'COLOR(WHT)', (' 41', 'DSPATR(RI)'))
-    s.t(4, 46, 'F10 switches folders', 'COLOR(BLU)'); s.t(5, 24, 'F6 writes a new memo.  Unread mail is bright.', 'COLOR(BLU)')
+    # ' Mailbox (99 new) ' needs 18 characters
+    s.f('LTB1', 20, 'O', 4, 24, 'COLOR(WHT)', ('N41', 'DSPATR(RI)')); s.f('LTB2', 8, 'O', 4, 46, 'COLOR(WHT)', (' 41', 'DSPATR(RI)'))
+    s.t(4, 56, 'F10 switches folders', 'COLOR(BLU)'); s.t(5, 24, 'F6 writes a new memo.  Unread mail is bright.', 'COLOR(BLU)')
 def lay_notes(s):
     s.lst2('NLIST', 'N', list(range(7, 17)), 9, 66, ocol=4, find=(3, 3, 30), ttl=(3, 50, 28), col=(4, 4, 74), lnkw=('COLOR(YLW)',))
     s.ctr(2, 'N O T E P A D', 'DSPATR(HI)')
@@ -37,40 +38,6 @@ def lay_phone(s):
     s.t(11, 43, 'Note', 'COLOR(BLU)'); s.f('PCNT', 26, 'O', 11, 50)
     s.t(14, 46, 'O', 'COLOR(YLW)'); s.t(14, 72, 'O', 'COLOR(YLW)')
     s.t(16, 41, '5 or the cursor shows a card', 'COLOR(BLU)')
-DOCCARD = [(6 + 3 * (k // 2), 3 if k % 2 == 0 else 42) for k in range(10)]
-def lay_docs(s):
-    s.rec('DLIST'); s.f('DHDR', 78, 'O', 1, 2, 'DSPATR(HI)')
-    s.ctr(2, 'D O C U M E N T S', 'DSPATR(HI)'); s.f('DTTL', 50, 'O', 3, 3, 'DSPATR(HI)'); s.f('DCOL', 74, 'O', 4, 3, 'COLOR(BLU)')
-    for i, (r, c) in enumerate(DOCCARD, 1):
-        s.f('DOP%02d' % i, 2, 'I', r, c, 'CHECK(LC)', 'DSPATR(UL)'); s.f('DIC%02d' % i, 3, 'O', r, c + 3, 'COLOR(YLW)')
-        s.f('DLN%02d' % i, 30, 'O', r, c + 7, 'DSPATR(HI)'); s.f('DLB%02d' % i, 30, 'O', r + 1, c + 7); s.f('DLC%02d' % i, 30, 'O', r + 2, c + 7, 'COLOR(BLU)')
-    s.f('DMSG', 74, 'O', 21, 3, 'DSPATR(HI)'); s.f('DFK1', 78, 'O', 22, 2, 'COLOR(BLU)'); s.f('DFK2', 78, 'O', 23, 2, 'COLOR(BLU)')
-DOCSEL = """
-EVAL CSRSEL = 0
-IF CSRROW >= 6 AND CSRROW <= 20
-EVAL CSRSEL = %DIV(CSRROW - 6:3) * 2 + 1
-IF CSRCOL >= 42
-EVAL CSRSEL = CSRSEL + 1
-ENDIF
-IF CSRSEL > NSHOW
-EVAL CSRSEL = 0
-ENDIF
-ENDIF
-"""
-def lay_sheets(s):
-    rk = lambda i: ['COLOR(TRQ)' if i % 2 else 'COLOR(GRN)']
-    s.lst2('SLIST', 'S', list(range(9, 19)), 7, 72, ttl=(3, 20, 50), col=(8, 3, 74), rowkw=rk)
-    for i, tx in enumerate(['+---+---+---+', '|   | A | B |', '+---+---+---+', '| 1 | 4 |=A1|', '+---+---+---+']): s.t(2 + i, 3, tx, 'COLOR(GRN)')
-    s.t(2, 20, 'S P R E A D S H E E T S', 'DSPATR(HI)')
-    s.t(4, 20, 'Columns A to H, rows 1 to 99.  Formulas start with =', 'COLOR(BLU)')
-    s.t(5, 20, 'F6 starts a new sheet.', 'COLOR(BLU)')
-def lay_find(s):
-    s.rec('FLIST'); s.f('FHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.ctr(2, 'S E A R C H', 'DSPATR(HI)')
-    s.frame(3, 14, 5, 65, 'COLOR(BLU)'); s.t(4, 16, 'Look for'); s.f('FFND', 30, 'B', 4, 26, 'CHECK(LC)', 'DSPATR(UL)', 'DSPATR(PC)')
-    s.f('FTTL', 50, 'O', 6, 3, 'DSPATR(HI)'); s.f('FCOL', 74, 'O', 7, 3, 'COLOR(BLU)')
-    for i in range(1, 11): s.f('FOP%02d' % i, 2, 'I', 7 + i, 3, 'CHECK(LC)', 'DSPATR(UL)'); s.f('FLN%02d' % i, 72, 'O', 7 + i, 7)
-    for i, n in enumerate(['FINF', 'FIN2', 'FIN3']): s.f(n, 74, 'O', 18 + i, 3, 'COLOR(TRQ)')
-    s.f('FMSG', 74, 'O', 21, 3, 'DSPATR(HI)'); s.f('FFK1', 78, 'O', 22, 2, 'COLOR(BLU)'); s.f('FFK2', 78, 'O', 23, 2, 'COLOR(BLU)')
 def lay_users(s):
     rk = lambda i: [(' %02d' % (61 + i), 'COLOR(RED)'), (' %02d' % (71 + i), 'DSPATR(HI)')]
     s.lst2('ULIST', 'U', list(range(6, 16)), 8, 70, find=(3, 3, 30), ttl=(3, 47, 32), col=(5, 3, 74), rowkw=rk)

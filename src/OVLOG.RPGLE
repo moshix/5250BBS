@@ -1,5 +1,5 @@
      H DFTACTGRP(*YES)
-      * OVLOG - OfficeVibes/400
+      * OVLOG - 5250BBS
      FOVLOGP    UF A E           K DISK
      DPSDS            SDS
      D PGMUSR                254    263

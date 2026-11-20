@@ -1,0 +1,10 @@
+     A* OVMDELP - 5250BBS data file
+     A                                      UNIQUE
+     A          R MDELREC
+     A            DXSTMP          Z
+     A            DXTO          10A
+     A            DXWHO          1A
+     A            DXWHEN          Z
+     A          K DXSTMP
+     A          K DXTO
+     A          K DXWHO

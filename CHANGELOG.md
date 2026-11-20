@@ -1,5 +1,21 @@
 # Changes
 
+## 1.0 — 5250BBS, the bulletin board
+
+- **Renamed 5250BBS.** It opens with `GO OFFICE/BBS`; the old `GO OFFICE/OFFICE` still works. The library stays `OFFICE`.
+- **Conferences.** Administrators add, change and delete conferences. Anyone starts a topic, which is created only together with its opening post, and replies to it. A full-screen post editor of up to 200 lines. Posts are read one at a time, with Roll Up and Roll Down for long ones, and authors (and administrators) can change them.
+- **Likes, dislikes and karma.** Every user can like or dislike a post once, and change or take back the vote. Readers can give the author a karma point, once per post.
+- **Topics read as one text**: posts follow each other, each with a header line marking FIRST POST and LAST POST, and line 3 says MORE BELOW while there is more. Karma is shown beside the author and on the main menu.
+- **Group chat.** One room for everyone, with a line showing who is in it, join and leave lines, and the whole history with Roll Up and Roll Down. The one-to-one chat is gone; use messages for that.
+- The main menu is now the board's menu, without the small calendar or the animated character. It counts topics with new posts since your last visit, and people in the chat.
+- **The calendar has been removed**, with the reminder service, conference rooms, holidays, calendar sharing and meetings. **Documents and spreadsheets have been removed** too. The build deletes their old programs but keeps their data files.
+- **Mail** is deleted per person: a memo stays for the other person until they delete it too. **F11** in the mailbox deletes your mail older than a date.
+- **Search** looks only in conference posts, and opens the topic at the post it found.
+- The **user directory** is a full screen instead of a pop-up window, fifteen users to a page with department and karma.
+- Lists of conferences, topics and search results show fifteen rows, the post editor seventeen lines, and the chat nineteen, so no screen row is idle. The chat scrolls with **F7** and **F8**, and line 2 shows `Online:` users.
+- Administration programs check for an administrator themselves, and sign-ons created by 5250BBS have limited capabilities.
+- The generator refuses anything on a screen past column 79, and `test_generator.py` checks the generated source.
+
 ## 0.9 — the OfficeVision calendar
 
 - The calendar now opens on a **Process Calendars** menu, with day, N-day, business-week, boxed month and six-month views, printing, conference rooms, meetings with clash checking, shared calendars, holidays and calendar search.

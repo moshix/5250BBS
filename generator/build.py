@@ -5,7 +5,7 @@ Run from this folder:   python3 build.py
 Set OV_OUT to write somewhere else, for example:   OV_OUT=/tmp/out/ python3 build.py
 """
 import os
-ORDER = ['g1.py', 'gh.py', 'gl.py', 'g2.py', 'g3.py', 'gcal.py', 'gcal2.py', 'g4.py', 'g5.py', 'g6.py', 'g7.py']
+ORDER = ['g1.py', 'gh.py', 'gl.py', 'g2.py', 'g3.py', 'gbbs.py', 'g4.py', 'g5.py']
 here = os.path.dirname(os.path.abspath(__file__))
 os.chdir(here)
 ns = {}

@@ -1,0 +1,14 @@
+     A* OVVOTEP - 5250BBS data file
+     A                                      UNIQUE
+     A          R VOTEREC
+     A            VTCONF         5S 0
+     A            VTTOP          5S 0
+     A            VTPOST         5S 0
+     A            VTUSER        10A
+     A            VTVOTE         1A
+     A            VTKARM         1A
+     A            VTSTMP          Z
+     A          K VTCONF
+     A          K VTTOP
+     A          K VTPOST
+     A          K VTUSER

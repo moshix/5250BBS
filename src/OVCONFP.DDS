@@ -1,0 +1,11 @@
+     A* OVCONFP - 5250BBS data file
+     A                                      UNIQUE
+     A          R CONFREC
+     A            CFID           5S 0
+     A            CFNAME        30A
+     A            CFDESC        60A
+     A            CFBY          10A
+     A            CFSTMP          Z
+     A            CFNTOP         5S 0
+     A            CFLAST          Z
+     A          K CFID

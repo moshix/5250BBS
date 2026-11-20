@@ -1,0 +1,145 @@
+     A* OVCONF - 5250BBS screens
+     A                                      DSPSIZ(24 80 *DS3)
+     A                                      CA03(03 'Exit')
+     A                                      CA12(12 'Cancel')
+     A                                      CF04(04)
+     A                                      CF05(05)
+     A                                      CF06(06)
+     A                                      CF07(07)
+     A                                      CF08(08)
+     A                                      CF09(09)
+     A                                      CF10(10)
+     A                                      CF11(11)
+     A                                      HELP
+     A                                      ALTHELP
+     A          R CFLIST
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HCFLIST)
+     A            CHDR          78A  O  1  2DSPATR(HI)
+     A            CTTL          50A  O  3  3DSPATR(HI)
+     A            CCOL          74A  O  4  3COLOR(BLU)
+     A            COP01          2A  I  5  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN01         72A  O  5  7
+     A            COP02          2A  I  6  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN02         72A  O  6  7
+     A            COP03          2A  I  7  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN03         72A  O  7  7
+     A            COP04          2A  I  8  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN04         72A  O  8  7
+     A            COP05          2A  I  9  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN05         72A  O  9  7
+     A            COP06          2A  I 10  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN06         72A  O 10  7
+     A            COP07          2A  I 11  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN07         72A  O 11  7
+     A            COP08          2A  I 12  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN08         72A  O 12  7
+     A            COP09          2A  I 13  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN09         72A  O 13  7
+     A            COP10          2A  I 14  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN10         72A  O 14  7
+     A            COP11          2A  I 15  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN11         72A  O 15  7
+     A            COP12          2A  I 16  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN12         72A  O 16  7
+     A            COP13          2A  I 17  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN13         72A  O 17  7
+     A            COP14          2A  I 18  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN14         72A  O 18  7
+     A            COP15          2A  I 19  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            CLN15         72A  O 19  7
+     A            CMSG          74A  O 21  3DSPATR(HI)
+     A            CFK1          78A  O 22  2COLOR(BLU)
+     A            CFK2          78A  O 23  2COLOR(BLU)
+     A                                  2 30'C O N F E R E N C E S'
+     A                                      DSPATR(HI)
+     A            CINF          74A  O 20  3COLOR(BLU)
+     A          R CFEDIT
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HCFEDIT)
+     A            EHDR          78A  O  1  2DSPATR(HI)
+     A            EMSG          74A  O 21  3DSPATR(HI)
+     A            EFK           78A  O 23  2COLOR(BLU)
+     A                                  3  3'A conference holds topics on one s-
+     A                                      ubject.'
+     A                                      COLOR(BLU)
+     A                                  5  3'Name'
+     A            ENAME         30A  B  5 24CHECK(LC)
+     A                                      DSPATR(UL)
+     A                                  7  3'What it is about'
+     A            EDESC         60A  B  8  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A          R CFDEL
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HCFDEL)
+     A            XHDR          78A  O  1  2DSPATR(HI)
+     A            XMSG          74A  O 21  3DSPATR(HI)
+     A            XFK           78A  O 23  2COLOR(BLU)
+     A                                  3  3'Delete this conference with all of-
+     A                                       its topics and posts?'
+     A                                      COLOR(RED)
+     A            XNAME         30A  O  5  3DSPATR(HI)
+     A                                  7  3'Type YES to delete'
+     A            XYES           3A  B  7 24DSPATR(UL)
+     A          R HCFLIST
+     A                                  1  2'Help - Conferences'
+     A                                      DSPATR(HI)
+     A                                  3  3'Each conference is a place to talk-
+     A                                       about one subject.  It holds topic-
+     A                                      s,'
+     A                                  4  3'and each topic holds the posts peo-
+     A                                      ple write about it.'
+     A                                  6  3'Type 5 beside a conference, or put-
+     A                                       the cursor on it, and press Enter -
+     A                                      to'
+     A                                  7  3'see its topics.'
+     A                                  9  3'Administrators can also add a conf-
+     A                                      erence with F6, change its name or'
+     A                                 10  3'description with 2 and delete it w-
+     A                                      ith 4.  Deleting a conference delet-
+     A                                      es'
+     A                                 11  3'all of its topics and posts.'
+     A                                 13  3'The list shows how many topics eac-
+     A                                      h conference has and the date of it-
+     A                                      s'
+     A                                 14  3'latest post.'
+     A                                 15  3'F7 and F8 page backward and forwar-
+     A                                      d through a long list.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HCFEDIT
+     A                                  1  2'Help - Conference'
+     A                                      DSPATR(HI)
+     A                                  3  3'Give the conference a short name a-
+     A                                      nd a line about what belongs in it.'
+     A                                  4  3'Everyone can read it, start topics-
+     A                                       and post replies.'
+     A                                  6  3'Press Enter to save, or F12 to lea-
+     A                                      ve without saving.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HCFDEL
+     A                                  1  2'Help - Delete a conference'
+     A                                      DSPATR(HI)
+     A                                  3  3'Type YES and press Enter to delete-
+     A                                       the conference with every topic an-
+     A                                      d'
+     A                                  4  3'post in it.  This cannot be undone-
+     A                                      .  F12 keeps it.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)

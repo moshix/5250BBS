@@ -1,0 +1,13 @@
+     A* OVTOPP - 5250BBS data file
+     A                                      UNIQUE
+     A          R TOPREC
+     A            TPCONF         5S 0
+     A            TPID           5S 0
+     A            TPSUBJ        50A
+     A            TPBY          10A
+     A            TPSTMP          Z
+     A            TPLAST          Z
+     A            TPLBY         10A
+     A            TPNPST         5S 0
+     A          K TPCONF
+     A          K TPID

@@ -1,8 +1,12 @@
-     H DFTACTGRP(*YES) DATFMT(*ISO)
-      * OVHOLI - OfficeVibes/400
-     FOVHOLP    UF A E           K DISK
+     H DFTACTGRP(*YES)
+      * OVTOPC - 5250BBS
+     FOVCONFP   UF A E           K DISK
+     FOVTOPP    UF A E           K DISK
+     FOVPOSTP   UF A E           K DISK
+     FOVPSTLP   UF A E           K DISK
+     FOVVOTEP   UF A E           K DISK
      FOVUSERP   IF   E           K DISK
-     FOVHOLI    CF   E             WORKSTN INFDS(DSPINF)
+     FOVTOPC    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
      DDSPINF           DS
@@ -70,68 +74,100 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DHLNA                          720A
-     D HLN                           72A   DIM(10) OVERLAY(HLNA)
-     D HLN01                         72A   OVERLAY(HLNA:1)
-     D HLN02                         72A   OVERLAY(HLNA:73)
-     D HLN03                         72A   OVERLAY(HLNA:145)
-     D HLN04                         72A   OVERLAY(HLNA:217)
-     D HLN05                         72A   OVERLAY(HLNA:289)
-     D HLN06                         72A   OVERLAY(HLNA:361)
-     D HLN07                         72A   OVERLAY(HLNA:433)
-     D HLN08                         72A   OVERLAY(HLNA:505)
-     D HLN09                         72A   OVERLAY(HLNA:577)
-     D HLN10                         72A   OVERLAY(HLNA:649)
+     DTLNA                         1080A
+     D TLN                           72A   DIM(15) OVERLAY(TLNA)
+     D TLN01                         72A   OVERLAY(TLNA:1)
+     D TLN02                         72A   OVERLAY(TLNA:73)
+     D TLN03                         72A   OVERLAY(TLNA:145)
+     D TLN04                         72A   OVERLAY(TLNA:217)
+     D TLN05                         72A   OVERLAY(TLNA:289)
+     D TLN06                         72A   OVERLAY(TLNA:361)
+     D TLN07                         72A   OVERLAY(TLNA:433)
+     D TLN08                         72A   OVERLAY(TLNA:505)
+     D TLN09                         72A   OVERLAY(TLNA:577)
+     D TLN10                         72A   OVERLAY(TLNA:649)
+     D TLN11                         72A   OVERLAY(TLNA:721)
+     D TLN12                         72A   OVERLAY(TLNA:793)
+     D TLN13                         72A   OVERLAY(TLNA:865)
+     D TLN14                         72A   OVERLAY(TLNA:937)
+     D TLN15                         72A   OVERLAY(TLNA:1009)
      D                 DS
-     DHOPA                           20A
-     D HOP                            2A   DIM(10) OVERLAY(HOPA)
-     D HOP01                          2A   OVERLAY(HOPA:1)
-     D HOP02                          2A   OVERLAY(HOPA:3)
-     D HOP03                          2A   OVERLAY(HOPA:5)
-     D HOP04                          2A   OVERLAY(HOPA:7)
-     D HOP05                          2A   OVERLAY(HOPA:9)
-     D HOP06                          2A   OVERLAY(HOPA:11)
-     D HOP07                          2A   OVERLAY(HOPA:13)
-     D HOP08                          2A   OVERLAY(HOPA:15)
-     D HOP09                          2A   OVERLAY(HOPA:17)
-     D HOP10                          2A   OVERLAY(HOPA:19)
-     DKHD              S              8  0 DIM(10)
+     DTOPA                           30A
+     D TOP                            2A   DIM(15) OVERLAY(TOPA)
+     D TOP01                          2A   OVERLAY(TOPA:1)
+     D TOP02                          2A   OVERLAY(TOPA:3)
+     D TOP03                          2A   OVERLAY(TOPA:5)
+     D TOP04                          2A   OVERLAY(TOPA:7)
+     D TOP05                          2A   OVERLAY(TOPA:9)
+     D TOP06                          2A   OVERLAY(TOPA:11)
+     D TOP07                          2A   OVERLAY(TOPA:13)
+     D TOP08                          2A   OVERLAY(TOPA:15)
+     D TOP09                          2A   OVERLAY(TOPA:17)
+     D TOP10                          2A   OVERLAY(TOPA:19)
+     D TOP11                          2A   OVERLAY(TOPA:21)
+     D TOP12                          2A   OVERLAY(TOPA:23)
+     D TOP13                          2A   OVERLAY(TOPA:25)
+     D TOP14                          2A   OVERLAY(TOPA:27)
+     D TOP15                          2A   OVERLAY(TOPA:29)
+     DPCONF            S              5  0
+     DKCONF            S              5  0
+     DKTOP             S              5  0
+     DWTOP             S              5  0
+     DWMODE            S              1A
+     DKT               S              5  0 DIM(15)
+     DW5               S              5A
+     DWCONF            S             30A
      DISADM            S              1A
-     DDAYN             S              9A
-     DWD               S               D
-     DBASEDT           S               D   INZ(D'2000-01-02')
-     DNDAYS            S              7  0
-     DDNAMES           C                   'Sunday   Monday   Tuesday  Wed-
-     D                                     nesdayThursday Friday   Saturd-
-     D                                     ay '
-     DCOLH             C                   'Opt  Date        Day        Ho-
-     D                                     liday'
-     DFK1              C                   '4=Delete (administrators)'
-     DFK2              C                   'F1=Help  F3=Exit  F6=Add a hol-
-     D                                     iday (administrators)  F7/F8=P-
-     D                                     age'
-     C                   EVAL      LAPP = 'HOLIDAYS'
-     C     PGMUSR        CHAIN(N)  USERREC
+     DWPOST            S              5  0 INZ(0)
+     DCOLH             C                   'Opt Subject                   -
+     D                                                Started by Posts La-
+     D                                     st post'
+     DFK1              C                   '5=Read  4=Delete   or put the -
+     D                                     cursor on a topic and press En-
+     D                                     ter'
+     DFK2              C                   'F1=Help  F3=Exit  F5=Refresh  -
+     D                                     F6=New topic  F7/F8=Page  F12=-
+     D                                     Back'
+     C     *ENTRY        PLIST
+     C                   PARM                    PCONF
+     C     KEY2T         KLIST
+     C                   KFLD                    KCONF
+     C                   KFLD                    KTOP
+     C                   EVAL      LAPP = 'CONFER'
+     C                   EVAL      KCONF = PCONF
      C                   EVAL      ISADM = 'N'
+     C     PGMUSR        CHAIN     USERREC
      C                   IF        %FOUND(OVUSERP)
      C                   EVAL      ISADM = USADM
      C                   ENDIF
+     C     KCONF         CHAIN(N)  CONFREC
+     C                   IF        NOT %FOUND(OVCONFP)
+     C                   EVAL      *INLR = *ON
+     C                   RETURN
+     C                   ENDIF
+     C                   EVAL      WCONF = CFNAME
+     C                   EVAL      TDSC = CFDESC
+      * centre the conference name on line 2
+     C                   EVAL      NLEN = %LEN(%TRIM(WCONF))
+     C                   EVAL      TCNF = *BLANKS
+     C                   EVAL      %SUBST(TCNF:%DIV(74 - NLEN:2) + 1:NLEN) =
+     C                             %TRIM(WCONF)
      C                   DOW       *IN03 = *OFF AND *IN12 = *OFF
      C                   EXSR      LOAD
      C                   IF        PGNO > 0 AND BASE >= NMATCH
      C                   EVAL      PGNO = 0
      C                   EXSR      LOAD
      C                   ENDIF
-     C                   EVAL      HDRID = 'CALHOLIDAY'
+     C                   EVAL      HDRID = 'BBSTOPIC'
      C                   EXSR      HDR
-     C                   EVAL      HHDR = HDRLN
-     C                   EVAL      HTTL = TTLW
-     C                   EVAL      HCOL = COLH
-     C                   EVAL      HMSG = MSG
-     C                   EVAL      HFK1 = FK1
-     C                   EVAL      HFK2 = FK2
+     C                   EVAL      THDR = HDRLN
+     C                   EVAL      TTTL = TTLW
+     C                   EVAL      TCOL = COLH
+     C                   EVAL      TMSG = MSG
+     C                   EVAL      TFK1 = FK1
+     C                   EVAL      TFK2 = FK2
      C                   EVAL      MSG = *BLANKS
-     C                   EXFMT     HOLLIST
+     C                   EXFMT     TPLIST
      C                   EXSR      CSR
      C                   EVAL      CSRSEL = CSRROW - 5
      C                   IF        CSRSEL < 1 OR CSRSEL > NSHOW OR CSRCOL < 7
@@ -140,8 +176,14 @@
      C                   IF        *IN03 = *ON OR *IN12 = *ON
      C                   LEAVE
      C                   ENDIF
+     C                   IF        *IN05 = *ON
+     C                   ITER
+     C                   ENDIF
      C                   IF        *IN06 = *ON
-     C                   EXSR      ADDH
+     C                   EVAL      WMODE = 'N'
+     C                   EVAL      WTOP = 0
+     C                   EXSR      CALLP
+     C                   EVAL      PGNO = 0
      C                   ITER
      C                   ENDIF
      C                   IF        *IN07 = *ON
@@ -151,109 +193,134 @@
      C                   ITER
      C                   ENDIF
      C                   IF        *IN08 = *ON
-     C                   IF        BASE + 10 < NMATCH
+     C                   IF        BASE + 15 < NMATCH
      C                   EVAL      PGNO = PGNO + 1
      C                   ENDIF
      C                   ITER
      C                   ENDIF
+     C                   EVAL      ANYOP = 0
      C     1             DO        NSHOW         ROW
-     C                   IF        %TRIM(HOP(ROW)) = '4'
-     C                   IF        ISADM <> 'Y'
-     C                   EVAL      MSG = 'Only office administrators can' +
-     C                             ' do that.'
-     C                   ELSE
-     C     KHD(ROW)      CHAIN     HOLREC
-     C                   IF        %FOUND(OVHOLP)
-     C                   DELETE    HOLREC
-     C                   EVAL      MSG = 'Holiday deleted.'
-     C                   ENDIF
-     C                   ENDIF
+     C                   IF        TOP(ROW) <> *BLANKS
+     C                   EVAL      ANYOP = 1
      C                   ENDIF
      C                   ENDDO
+     C                   IF        ANYOP = 0 AND CSRSEL > 0
+     C                   EVAL      TOP(CSRSEL) = '5'
+     C                   ENDIF
+     C                   EVAL      DCNT = 0
+     C     1             DO        NSHOW         ROW
+     C                   EVAL      OP = %TRIM(TOP(ROW))
+     C                   IF        OP <> *BLANKS
+     C                   EVAL      KTOP = KT(ROW)
+     C                   SELECT
+     C                   WHEN      OP = '5'
+     C                   EVAL      WMODE = 'R'
+     C                   EVAL      WTOP = KTOP
+     C                   EXSR      CALLP
+     C                   WHEN      OP = '4'
+     C                   EXSR      DELTOP
+     C                   OTHER
+     C                   EVAL      MSG = 'Use 5 to read a topic or 4 to ' +
+     C                             'delete one.'
+     C                   ENDSL
+     C                   ENDIF
+     C                   ENDDO
+     C                   IF        DCNT > 0
+     C                   EVAL      MSG = %CHAR(DCNT) + ' topic(s) deleted.'
+     C                   EVAL      LACT = 'DELETE'
+     C                   EVAL      LTXT = %CHAR(DCNT) + ' topic(s)'
+     C                   EXSR      LOGIT
+     C                   ENDIF
      C                   ENDDO
      C                   EVAL      *INLR = *ON
-     C     LOAD          BEGSR
-     C                   EVAL      HLNA = *BLANKS
-     C                   EVAL      NMATCH = 0
-     C                   EVAL      BASE = PGNO * 10
-     C     *LOVAL        SETLL     HOLREC
-     C                   READ(N)   HOLREC
-     C                   DOW       NOT %EOF(OVHOLP)
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C     *ISO          MOVE      HLDATE        WD
-     C     WD            SUBDUR    BASEDT        NDAYS:*D
-     C                   EVAL      DAYN = %SUBST(DNAMES:%REM(%REM(NDAYS:7) +
-     C                             7:7)*9+1:9)
-     C                   MOVE      HLDATE        W8
-     C                   EVAL      HLN(ROW) = %SUBST(W8:5:2) + '/' +
-     C                             %SUBST(W8:7:2) + '/' + %SUBST(W8:1:4) + '  '
-     C                             + DAYN + '  ' + HLNAME
-     C                   EVAL      KHD(ROW) = HLDATE
+     C     CALLP         BEGSR
+     C                   CALL      'OVPOST'                             50
+     C                   PARM                    WMODE
+     C                   PARM                    KCONF
+     C                   PARM                    WTOP
+     C                   PARM                    WPOST
+     C                   IF        *IN50 = *ON
+     C                   EVAL      MSG = 'Program OVPOST could not be run.'
+     C                   EVAL      *IN50 = *OFF
      C                   ENDIF
-     C                   READ(N)   HOLREC
+     C                   ENDSR
+      * ---- one page of topics, the newest (highest number) first ----
+     C     LOAD          BEGSR
+     C                   EVAL      TLNA = *BLANKS
+     C                   EVAL      NMATCH = 0
+     C                   EVAL      BASE = PGNO * 15
+     C     KCONF         SETGT     TOPREC
+     C     KCONF         READPE(N) TOPREC
+     C                   DOW       NOT %EOF(OVTOPP)
+     C                   EVAL      NMATCH = NMATCH + 1
+     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 15
+     C                   EVAL      ROW = NMATCH - BASE
+     C                   MOVE      TPLAST        WSTMP
+     C                   EXSR      FMTDT
+     C                   EVAL      W5 = %CHAR(TPNPST)
+     C                   EVAL      TLN(ROW) = %SUBST(TPSUBJ:1:36) + ' ' + TPBY +
+     C                             ' ' + W5 + ' ' + WDT
+     C                   EVAL      KT(ROW) = TPID
+     C                   ENDIF
+     C     KCONF         READPE(N) TOPREC
      C                   ENDDO
      C                   EVAL      NSHOW = NMATCH - BASE
-     C                   IF        NSHOW > 10
-     C                   EVAL      NSHOW = 10
+     C                   IF        NSHOW > 15
+     C                   EVAL      NSHOW = 15
      C                   ENDIF
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0
      C                   ENDIF
-     C                   EVAL      TTLW = %CHAR(NMATCH) + ' company holiday(s)'
+     C                   EVAL      TTLW = %CHAR(NMATCH) +
+     C                             ' topic(s), the newest first'
+     C                   IF        NMATCH = 0
+     C                   EVAL      TTLW = 'No topics yet.  Press F6 to st' +
+     C                             'art the first one.'
+     C                   ENDIF
      C                   ENDSR
-     C     ADDH          BEGSR
-     C                   IF        ISADM <> 'Y'
-     C                   EVAL      MSG = 'Only office administrators can' +
-     C                             ' do that.'
+      * ---- delete a topic: its author may until it has replies ----
+     C     DELTOP        BEGSR
+     C     KEY2T         CHAIN     TOPREC
+     C                   IF        %FOUND(OVTOPP)
+     C                   IF        ISADM <> 'Y' AND TPBY <> PGMUSR
+     C                   UNLOCK    OVTOPP
+     C                   EVAL      MSG = 'You can only delete topics you' +
+     C                             ' started.'
      C                   ELSE
-     C                   EVAL      AHDT = *BLANKS
-     C                   EVAL      AHNM = *BLANKS
-     C                   EVAL      AMSG = *BLANKS
-     C                   DOW       1 = 1
-     C                   EVAL      HDRID = 'CALADDHOL'
-     C                   EXSR      HDR
-     C                   EVAL      AHDR = HDRLN
-     C                   EVAL      AFK = 'F1=Help   Enter=Add   F12=Cancel'
-     C                   EXFMT     HOLADD
-     C                   EVAL      AMSG = *BLANKS
-     C                   IF        *IN03 = *ON OR *IN12 = *ON
-     C                   LEAVE
-     C                   ENDIF
-     C                   EVAL      DUE = AHDT
-     C                   EXSR      CHKDT
-     C                   IF        NERR = '1' OR AHNM = *BLANKS
-     C                   EVAL      AMSG = 'Type a valid date and a name.'
-     C                   ITER
-     C                   ENDIF
-     C     DUEVAL        CHAIN     HOLREC
-     C                   IF        %FOUND(OVHOLP)
-     C                   EVAL      HLNAME = %TRIML(AHNM)
-     C                   UPDATE    HOLREC
+     C                   IF        ISADM <> 'Y' AND TPNPST > 1
+     C                   UNLOCK    OVTOPP
+     C                   EVAL      MSG = 'This topic has replies.  Only ' +
+     C                             'an administrator can delete it' + ' now.'
      C                   ELSE
-     C                   EVAL      HLDATE = DUEVAL
-     C                   EVAL      HLNAME = %TRIML(AHNM)
-     C                   WRITE     HOLREC
-     C                   ENDIF
-     C                   EVAL      MSG = 'Holiday saved.'
-     C                   LEAVE
+     C                   DELETE    TOPREC
+     C                   EVAL      DCNT = DCNT + 1
+     C     KEY2T         SETLL     POSTREC
+     C     KEY2T         READE     POSTREC
+     C                   DOW       NOT %EOF(OVPOSTP)
+     C                   DELETE    POSTREC
+     C     KEY2T         READE     POSTREC
      C                   ENDDO
-     C                   EVAL      *IN03 = *OFF
-     C                   EVAL      *IN12 = *OFF
+     C     KEY2T         SETLL     PSTLREC
+     C     KEY2T         READE     PSTLREC
+     C                   DOW       NOT %EOF(OVPSTLP)
+     C                   DELETE    PSTLREC
+     C     KEY2T         READE     PSTLREC
+     C                   ENDDO
+     C     KEY2T         SETLL     VOTEREC
+     C     KEY2T         READE     VOTEREC
+     C                   DOW       NOT %EOF(OVVOTEP)
+     C                   DELETE    VOTEREC
+     C     KEY2T         READE     VOTEREC
+     C                   ENDDO
+     C     KCONF         CHAIN     CONFREC
+     C                   IF        %FOUND(OVCONFP)
+     C                   IF        CFNTOP > 0
+     C                   EVAL      CFNTOP = CFNTOP - 1
      C                   ENDIF
-     C                   ENDSR
-     C     CHKDT         BEGSR
-     C                   EXSR      PARSED
-     C                   IF        NERR = '0' AND DUEVAL <> 0
-     C     *ISO          TEST(D)                 DUEVAL                 51
-     C                   IF        *IN51 = *ON
-     C                   EVAL      NERR = '1'
-     C                   EVAL      *IN51 = *OFF
+     C                   UPDATE    CONFREC
      C                   ENDIF
      C                   ENDIF
-     C                   IF        DUEVAL = 0
-     C                   EVAL      NERR = '1'
+     C                   ENDIF
      C                   ENDIF
      C                   ENDSR
       * ---- shared routines ----
@@ -277,7 +344,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -293,7 +360,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

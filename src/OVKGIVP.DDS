@@ -1,0 +1,13 @@
+     A* OVKGIVP - 5250BBS data file
+     A                                      UNIQUE
+     A          R KGIVREC
+     A            KGFROM        10A
+     A            KGCONF         5S 0
+     A            KGTOP          5S 0
+     A            KGPOST         5S 0
+     A            KGTO          10A
+     A            KGSTMP          Z
+     A          K KGFROM
+     A          K KGCONF
+     A          K KGTOP
+     A          K KGPOST

@@ -1,9 +1,10 @@
      H DFTACTGRP(*YES)
-      * OVADM - OfficeVibes/400
+      * OVADM - 5250BBS
      FOVUSERP   IF   E           K DISK
      FOVMSGP    UF A E           K DISK
      FOVMAILP   UF A E           K DISK
      FOVLOGP    UF A E           K DISK
+     FOVMDELP   UF A E           K DISK
      FOVADM     CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -76,9 +77,13 @@
      DPGMNAM           S             10A
      DDAYS1            S              5  0
      DDAYS2            S              5  0
+     C     MKEY          KLIST
+     C                   KFLD                    DXSTMP
+     C                   KFLD                    DXTO
      C                   EVAL      LAPP = 'ADMIN'
-     C     PGMUSR        CHAIN     USERREC
-     C                   IF        NOT %FOUND(OVUSERP) OR USADM <> 'Y'
+     C     PGMUSR        CHAIN(N)  USERREC
+     C                   IF        NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT
+     C                             <> 'A'
      C                   EVAL      *INLR = *ON
      C                   RETURN
      C                   ENDIF
@@ -108,7 +113,7 @@
      C                   EVAL      SEL = %TRIML(ASEL)
      C                   EVAL      SELN = 0
      C                   IF        SEL = *BLANKS
-     C                   IF        CSRROW >= 6 AND CSRROW <= 18
+     C                   IF        CSRROW >= 6 AND CSRROW <= 17
      C                   EVAL      SELN = CSRROW - 5
      C                   ENDIF
      C                   ELSE
@@ -148,9 +153,7 @@
      C                   WHEN      SELN = 11
      C                   EVAL      CMD = 'DSPMSG MSGQ(QSYSOPR)'
      C                   WHEN      SELN = 12
-     C                   EXSR      REMON
-     C                   WHEN      SELN = 13
-     C                   EXSR      REMOFF
+     C                   EVAL      PGMNAM = 'OVCONF'
      C                   OTHER
      C                   EVAL      MSG = 'That is not one of the choices.'
      C                   ENDSL
@@ -173,49 +176,6 @@
      C                   ENDDO
      C                   EVAL      *INLR = *ON
       * ---- delete old items ----
-      * ---- the reminder service is a batch job called OVREMIND ----
-     C     REMON         BEGSR
-     C                   EVAL      CMD = 'SBMJOB CMD(CALL PGM(OFFICE/OVR' +
-     C                             'EMD)) JOB(OVREMIND) JOBQ(QSYSN' +
-     C                             'OMAX) INLLIBL(*CURRENT)'
-     C                   EXSR      RUNCMD
-     C                   IF        *IN50 = *ON
-     C                   EVAL      *IN50 = *OFF
-     C                   EVAL      CMD = 'SBMJOB CMD(CALL PGM(OFFICE/OVR' +
-     C                             'EMD)) JOB(OVREMIND) INLLIBL(*C' + 'URRENT)'
-     C                   EXSR      RUNCMD
-     C                   ENDIF
-     C                   IF        *IN50 = *ON
-     C                   EVAL      MSG = 'The reminder service could not' +
-     C                             ' be submitted.  You may lack a' +
-     C                             'uthority.'
-     C                   ELSE
-     C                   EVAL      MSG = 'Reminder service submitted.  W' +
-     C                             'RKACTJOB shows it as OVREMIND.'
-     C                   EVAL      LACT = 'REMINDON'
-     C                   EVAL      LTXT = 'Reminder service started'
-     C                   EXSR      LOGIT
-     C                   ENDIF
-     C                   EVAL      *IN50 = *OFF
-     C                   EVAL      CMD = *BLANKS
-     C                   ENDSR
-     C     REMOFF        BEGSR
-     C                   EVAL      CMD = 'ENDJOB JOB(OVREMIND) OPTION(*C' +
-     C                             'NTRLD) DELAY(60)'
-     C                   EXSR      RUNCMD
-     C                   IF        *IN50 = *ON
-     C                   EVAL      MSG = 'The reminder service does not ' +
-     C                             'seem to be running.'
-     C                   ELSE
-     C                   EVAL      MSG = 'The reminder service will stop' +
-     C                             ' within a minute.'
-     C                   EVAL      LACT = 'REMINDOFF'
-     C                   EVAL      LTXT = 'Reminder service stopped'
-     C                   EXSR      LOGIT
-     C                   ENDIF
-     C                   EVAL      *IN50 = *OFF
-     C                   EVAL      CMD = *BLANKS
-     C                   ENDSR
      C     PURGE         BEGSR
      C                   EVAL      PDAYS = '30'
      C                   EVAL      LDAYS = '90'
@@ -261,6 +221,18 @@
      C                   READ      MAILREC
      C                   ENDDO
      C                   UNLOCK    OVMAILP
+      * deletion marks of memos that no longer exist are not needed any more
+     C     *LOVAL        SETLL     MDELREC
+     C                   READ      MDELREC
+     C                   DOW       NOT %EOF(OVMDELP)
+     C     MKEY          CHAIN(N)  MAILREC
+     C                   IF        %FOUND(OVMAILP)
+     C                   UNLOCK    OVMDELP
+     C                   ELSE
+     C                   DELETE    MDELREC
+     C                   ENDIF
+     C                   READ      MDELREC
+     C                   ENDDO
      C                   TIME                    TS
      C                   SUBDUR    DAYS2:*D      TS
      C     *LOVAL        SETLL     LOGREC
@@ -332,7 +304,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -348,7 +320,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

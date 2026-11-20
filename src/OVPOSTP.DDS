@@ -1,0 +1,15 @@
+     A* OVPOSTP - 5250BBS data file
+     A                                      UNIQUE
+     A          R POSTREC
+     A            PSCONF         5S 0
+     A            PSTOP          5S 0
+     A            PSID           5S 0
+     A            PSBY          10A
+     A            PSSTMP          Z
+     A            PSEDTS          Z
+     A            PSNLIN         5S 0
+     A            PSLIKE         5S 0
+     A            PSDISL         5S 0
+     A          K PSCONF
+     A          K PSTOP
+     A          K PSID

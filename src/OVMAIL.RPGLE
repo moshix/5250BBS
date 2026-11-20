@@ -1,8 +1,9 @@
      H DFTACTGRP(*YES)
-      * OVMAIL - OfficeVibes/400
+      * OVMAIL - 5250BBS
      FOVMAILP   UF A E           K DISK
      FOVUSERP   IF   E           K DISK
      FOVGRPP    IF   E           K DISK
+     FOVMDELP   UF A E           K DISK
      FOVMAIL    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -145,6 +146,14 @@
      DPSUBJ            S             50A
      DWFROM            S             10A
      DWSUBJ            S             50A
+     DKDSTMP           S               Z
+     DKDTO             S             10A
+     DKDWHO            S              1A
+     DMYSIDE           S              1A
+     DOTHSDE           S              1A
+     DVIS              S              1A
+     DGONE             S              1A
+     DSAVSNT           S              1A
      DCOLHS            C                   'Opt  To         Date/time     -
      D                                         Subject'
      DCOLHI            C                   'Opt  From       Date/time     -
@@ -152,12 +161,19 @@
      DFK1              C                   '4=Delete  5=Read   or put the -
      D                                     cursor on a memo and press Ent-
      D                                     er'
-     DFK2              C                   'F1=Help  F3=Exit  F4=Search  F-
-     D                                     6=Compose  F7/F8=Page  F10=Mai-
-     D                                     lbox/Sent'
+     DFK2              C                   'F1=Help F3=Exit F4=Search F6=C-
+     D                                     ompose F7/F8=Page F10=Mailbox/-
+     D                                     Sent F11=Clean up'
      C     KEY2          KLIST
      C                   KFLD                    KSTMP
      C                   KFLD                    KTO
+     C     KEY2D         KLIST
+     C                   KFLD                    KDSTMP
+     C                   KFLD                    KDTO
+     C     KEY3D         KLIST
+     C                   KFLD                    KDSTMP
+     C                   KFLD                    KDTO
+     C                   KFLD                    KDWHO
      C                   EVAL      LAPP = 'MAIL'
      C                   DOW       *IN03 = *OFF AND *IN12 = *OFF
      C                   EXSR      LOAD
@@ -213,6 +229,10 @@
      C                   EVAL      PGNO = 0
      C                   ITER
      C                   ENDIF
+     C                   IF        *IN11 = *ON
+     C                   EXSR      CLEAN
+     C                   ITER
+     C                   ENDIF
      C                   IF        *IN07 = *ON
      C                   IF        PGNO > 0
      C                   EVAL      PGNO = PGNO - 1
@@ -243,11 +263,7 @@
      C                   EVAL      KTO = KT(ROW)
      C                   SELECT
      C                   WHEN      OP = '4'
-     C     KEY2          CHAIN     MAILREC
-     C                   IF        %FOUND(OVMAILP)
-     C                   DELETE    MAILREC
-     C                   EVAL      DCNT = DCNT + 1
-     C                   ENDIF
+     C                   EXSR      DELMINE
      C                   WHEN      OP = '5'
      C                   EXSR      SHOW
      C                   ENDSL
@@ -273,8 +289,9 @@
      C     *HIVAL        SETGT     MAILREC
      C                   READP(N)  MAILREC
      C                   DOW       NOT %EOF(OVMAILP)
-     C                   IF        (SENT = '1' AND MMFROM = PGMUSR) OR (SENT =
-     C                             '0' AND MMTO = PGMUSR)
+     C                   EXSR      VISCHK
+     C                   IF        ((SENT = '1' AND MMFROM = PGMUSR) OR (SENT =
+     C                             '0' AND MMTO = PGMUSR)) AND VIS = '1'
      C                   EVAL      NMATCH = NMATCH + 1
      C                   EVAL      FLAG = ' '
      C                   IF        SENT = '0' AND MMSTAT = 'N'
@@ -482,7 +499,7 @@
      C                   EVAL      MMSTAT = 'N'
      C                   EVAL      MMSUBJ = %TRIML(CSUBJ)
      C                   EVAL      MB = CB
-     C                   EVAL      NTFY = 'You have OfficeVibes mail from ' +
+     C                   EVAL      NTFY = 'You have 5250BBS mail from ' +
      C                             %TRIM(PGMUSR) + ': ' + MMSUBJ
      C                   EXSR      SENDTO
      C                   IF        NSENT = 0
@@ -490,6 +507,144 @@
      C                   EVAL      MSG = *BLANKS
      C                   ITER
      C                   ENDIF
+     C                   LEAVE
+     C                   ENDDO
+     C                   EVAL      *IN03 = *OFF
+     C                   EVAL      *IN12 = *OFF
+     C                   ENDSR
+      * ---- VIS = 0 when the memo in MAILREC was deleted from this folder ----
+     C     VISCHK        BEGSR
+     C                   EVAL      VIS = '1'
+     C                   EVAL      KDSTMP = MMSTMP
+     C                   EVAL      KDTO = MMTO
+     C                   EVAL      KDWHO = 'R'
+     C                   IF        SENT = '1'
+     C                   EVAL      KDWHO = 'S'
+     C                   ENDIF
+     C     KEY3D         CHAIN(N)  MDELREC
+     C                   IF        %FOUND(OVMDELP)
+     C                   EVAL      VIS = '0'
+     C                   ENDIF
+     C                   ENDSR
+      * ---- delete my copy of memo KSTMP/KTO from the folder SENT says ----
+      * If the other person already deleted theirs, the memo goes for good,
+      * with both marks.  Otherwise only a mark is written, and the memo stays
+      * for them.  GONE = 1 when the memo itself was deleted.
+     C     DELMINE       BEGSR
+     C                   EVAL      GONE = '0'
+     C                   EVAL      MYSIDE = 'R'
+     C                   EVAL      OTHSDE = 'S'
+     C                   IF        SENT = '1'
+     C                   EVAL      MYSIDE = 'S'
+     C                   EVAL      OTHSDE = 'R'
+     C                   ENDIF
+     C     KEY2          CHAIN     MAILREC
+     C                   IF        %FOUND(OVMAILP)
+     C                   EVAL      KDSTMP = KSTMP
+     C                   EVAL      KDTO = KTO
+     C                   EVAL      KDWHO = OTHSDE
+     C     KEY3D         CHAIN(N)  MDELREC
+     C                   IF        %FOUND(OVMDELP)
+     C                   DELETE    MAILREC
+     C                   EVAL      GONE = '1'
+     C     KEY2D         SETLL     MDELREC
+     C     KEY2D         READE     MDELREC
+     C                   DOW       NOT %EOF(OVMDELP)
+     C                   DELETE    MDELREC
+     C     KEY2D         READE     MDELREC
+     C                   ENDDO
+     C                   ELSE
+      * the mark is written while the memo is still locked, so if both people
+      * delete at the same moment the second one is sure to see the first mark
+     C                   EVAL      DXSTMP = KSTMP
+     C                   EVAL      DXTO = KTO
+     C                   EVAL      DXWHO = MYSIDE
+     C                   TIME                    DXWHEN
+      * a mark that is already there (WRITE fails on the UNIQUE key) is fine
+     C                   WRITE     MDELREC                              50
+     C                   EVAL      *IN50 = *OFF
+      * a memo the recipient threw away no longer counts as new mail
+     C                   IF        MYSIDE = 'R' AND MMSTAT = 'N'
+     C                   EVAL      MMSTAT = 'Y'
+     C                   UPDATE    MAILREC
+     C                   ELSE
+     C                   UNLOCK    OVMAILP
+     C                   ENDIF
+     C                   ENDIF
+     C                   EVAL      DCNT = DCNT + 1
+     C                   ENDIF
+     C                   ENDSR
+      * ---- F11: delete my copies of mail older than a date ----
+     C     CLEAN         BEGSR
+     C                   EVAL      YDATE = *BLANKS
+     C                   EVAL      YBOX = 'B'
+     C                   EVAL      YMSG = 'Mail from before this day is d' +
+     C                             'eleted from your folders.'
+     C                   DOW       1 = 1
+     C                   EVAL      HDRID = 'BBSMAILCLN'
+     C                   EXSR      HDR
+     C                   EVAL      YHDR = HDRLN
+     C                   EVAL      YFK = 'F1=Help   Enter=Delete   F12=C' +
+     C                             'ancel'
+     C                   EXFMT     LCLEAN
+     C                   EVAL      YMSG = *BLANKS
+     C                   IF        *IN03 = *ON OR *IN12 = *ON
+     C                   LEAVE
+     C                   ENDIF
+     C                   EVAL      DUE = YDATE
+     C                   EXSR      PARSED
+     C                   IF        NERR = '1' OR DUEVAL = 0
+     C                   EVAL      YMSG = 'Type the date as month/day/yea' +
+     C                             'r, such as 1/31/2026.'
+     C                   ITER
+     C                   ENDIF
+     C                   IF        YBOX <> 'B' AND YBOX <> 'M' AND YBOX <> 'S'
+     C                   EVAL      YMSG = 'Folder must be B (both), M (ma' +
+     C                             'ilbox) or S (sent).'
+     C                   ITER
+     C                   ENDIF
+     C                   EVAL      SAVSNT = SENT
+     C                   EVAL      DCNT = 0
+     C     *LOVAL        SETLL     MAILREC
+     C                   READ(N)   MAILREC
+     C                   DOW       NOT %EOF(OVMAILP)
+      * the day the memo was sent, as YYYYMMDD
+     C                   MOVE      MMSTMP        WSTMP
+     C                   EVAL      W8 = %SUBST(WSTMP:1:4) + %SUBST(WSTMP:6:2) +
+     C                             %SUBST(WSTMP:9:2)
+     C                   MOVE      W8            N8
+     C                   IF        N8 < DUEVAL
+     C                   EVAL      KSTMP = MMSTMP
+     C                   EVAL      KTO = MMTO
+     C                   EVAL      GONE = '0'
+      * my copy in my mailbox
+     C                   IF        MMTO = PGMUSR AND YBOX <> 'S'
+     C                   EVAL      SENT = '0'
+     C                   EXSR      VISCHK
+     C                   IF        VIS = '1'
+     C                   EXSR      DELMINE
+     C                   ENDIF
+     C                   ENDIF
+      * my copy in my sent mail, unless the memo is gone already
+     C                   IF        GONE = '0' AND MMFROM = PGMUSR AND YBOX <>
+     C                             'M'
+     C                   EVAL      SENT = '1'
+     C                   EXSR      VISCHK
+     C                   IF        VIS = '1'
+     C                   EXSR      DELMINE
+     C                   ENDIF
+     C                   ENDIF
+     C                   ENDIF
+     C                   READ(N)   MAILREC
+     C                   ENDDO
+     C                   EVAL      SENT = SAVSNT
+     C                   EVAL      PGNO = 0
+     C                   EVAL      MSG = %CHAR(DCNT) +
+     C                             ' memo(s) deleted from your fol' + 'ders.'
+     C                   EVAL      LACT = 'MAILCLEAN'
+     C                   EVAL      LTXT = %CHAR(DCNT) + ' memo(s) before ' +
+     C                             YDATE
+     C                   EXSR      LOGIT
      C                   LEAVE
      C                   ENDDO
      C                   EVAL      *IN03 = *OFF
@@ -516,7 +671,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -532,7 +687,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

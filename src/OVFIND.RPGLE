@@ -1,14 +1,8 @@
      H DFTACTGRP(*YES)
-      * OVFIND - OfficeVibes/400
-     FOVMSGP    IF   E           K DISK
-     FOVMAILP   IF   E           K DISK
-     FOVCALP    IF   E           K DISK
-     FOVNOTEP   IF   E           K DISK
-     FOVTASKP   IF   E           K DISK
-     FOVPHONP   IF   E           K DISK
-     FOVDOCP    IF   E           K DISK
-     FOVDOCLP   IF   E           K DISK
-     FOVUSERP   IF   E           K DISK
+      * OVFIND - 5250BBS
+     FOVPSTLP   IF   E           K DISK
+     FOVCONFP   IF   E           K DISK
+     FOVTOPP    IF   E           K DISK
      FOVFIND    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -77,8 +71,8 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DFLNA                          720A
-     D FLN                           72A   DIM(10) OVERLAY(FLNA)
+     DFLNA                         1080A
+     D FLN                           72A   DIM(15) OVERLAY(FLNA)
      D FLN01                         72A   OVERLAY(FLNA:1)
      D FLN02                         72A   OVERLAY(FLNA:73)
      D FLN03                         72A   OVERLAY(FLNA:145)
@@ -89,9 +83,14 @@
      D FLN08                         72A   OVERLAY(FLNA:505)
      D FLN09                         72A   OVERLAY(FLNA:577)
      D FLN10                         72A   OVERLAY(FLNA:649)
+     D FLN11                         72A   OVERLAY(FLNA:721)
+     D FLN12                         72A   OVERLAY(FLNA:793)
+     D FLN13                         72A   OVERLAY(FLNA:865)
+     D FLN14                         72A   OVERLAY(FLNA:937)
+     D FLN15                         72A   OVERLAY(FLNA:1009)
      D                 DS
-     DFOPA                           20A
-     D FOP                            2A   DIM(10) OVERLAY(FOPA)
+     DFOPA                           30A
+     D FOP                            2A   DIM(15) OVERLAY(FOPA)
      D FOP01                          2A   OVERLAY(FOPA:1)
      D FOP02                          2A   OVERLAY(FOPA:3)
      D FOP03                          2A   OVERLAY(FOPA:5)
@@ -102,22 +101,41 @@
      D FOP08                          2A   OVERLAY(FOPA:15)
      D FOP09                          2A   OVERLAY(FOPA:17)
      D FOP10                          2A   OVERLAY(FOPA:19)
-     DDTL              S            700A
-     DULINE            S            700A
-     DDT               S            222A   DIM(10)
-     DSHOWN            S            222A
-     DCOLH             C                   'Opt  Kind     Date       What'
-     DFK1              C                   '5=Show the whole item   or put-
-     D                                      the cursor on a result and pr-
-     D                                     ess Enter'
+     D FOP11                          2A   OVERLAY(FOPA:21)
+     D FOP12                          2A   OVERLAY(FOPA:23)
+     D FOP13                          2A   OVERLAY(FOPA:25)
+     D FOP14                          2A   OVERLAY(FOPA:27)
+     D FOP15                          2A   OVERLAY(FOPA:29)
+     DULINE            S             76A
+     DKC               S              5  0 DIM(15)
+     DKT               S              5  0 DIM(15)
+     DKP               S              5  0 DIM(15)
+     DLCONF            S              5  0
+     DLTOP             S              5  0
+     DLPOST            S              5  0
+     DWMODE            S              1A
+     DWCONF            S              5  0
+     DWTOP             S              5  0
+     DWPOST            S              5  0
+     DWCNF             S             30A
+     DWSUBJ            S             50A
+     DCOLH             C                   'Opt  Conference > topic  #post-
+     D                                     : the line that matches'
+     DFK1              C                   '5=Read the topic at that post -
+     D                                       or put the cursor on a resul-
+     D                                     t and press Enter'
      DFK2              C                   'F1=Help  F3=Exit  F7/F8=Page'
+     C     KEYT          KLIST
+     C                   KFLD                    PLCONF
+     C                   KFLD                    PLTOP
+     C                   EVAL      LAPP = 'SEARCH'
      C                   DOW       *IN03 = *OFF AND *IN12 = *OFF
      C                   EXSR      LOAD
      C                   IF        PGNO > 0 AND BASE >= NMATCH
      C                   EVAL      PGNO = 0
      C                   EXSR      LOAD
      C                   ENDIF
-     C                   EVAL      HDRID = 'OFCFIND'
+     C                   EVAL      HDRID = 'BBSFIND'
      C                   EXSR      HDR
      C                   EVAL      FHDR = HDRLN
      C                   EVAL      FTTL = TTLW
@@ -125,14 +143,10 @@
      C                   EVAL      FMSG = MSG
      C                   EVAL      FFK1 = FK1
      C                   EVAL      FFK2 = FK2
-     C                   EVAL      FINF = %SUBST(SHOWN:1:74)
-     C                   EVAL      FIN2 = %SUBST(SHOWN:75:74)
-     C                   EVAL      FIN3 = %SUBST(SHOWN:149:74)
-     C                   EVAL      SHOWN = *BLANKS
      C                   EVAL      MSG = *BLANKS
      C                   EXFMT     FLIST
      C                   EXSR      CSR
-     C                   EVAL      CSRSEL = CSRROW - 7
+     C                   EVAL      CSRSEL = CSRROW - 5
      C                   IF        CSRSEL < 1 OR CSRSEL > NSHOW OR CSRCOL < 7
      C                   EVAL      CSRSEL = 0
      C                   ENDIF
@@ -148,7 +162,7 @@
      C                   ITER
      C                   ENDIF
      C                   IF        *IN08 = *ON
-     C                   IF        BASE + 10 < NMATCH
+     C                   IF        BASE + 15 < NMATCH
      C                   EVAL      PGNO = PGNO + 1
      C                   ENDIF
      C                   ITER
@@ -162,213 +176,88 @@
      C                   IF        ANYOP = 0 AND CSRSEL > 0
      C                   EVAL      FOP(CSRSEL) = '5'
      C                   ENDIF
+      * open the first result that has a 5 beside it
      C     1             DO        NSHOW         ROW
-     C                   IF        %TRIM(FOP(ROW)) = '5' AND SHOWN = *BLANKS
-     C                   EVAL      SHOWN = DT(ROW)
+     C                   IF        %TRIM(FOP(ROW)) = '5'
+     C                   EVAL      WMODE = 'R'
+     C                   EVAL      WCONF = KC(ROW)
+     C                   EVAL      WTOP = KT(ROW)
+     C                   EVAL      WPOST = KP(ROW)
+     C                   CALL      'OVPOST'                             50
+     C                   PARM                    WMODE
+     C                   PARM                    WCONF
+     C                   PARM                    WTOP
+     C                   PARM                    WPOST
+     C                   IF        *IN50 = *ON
+     C                   EVAL      MSG = 'Program OVPOST could not be run.'
+     C                   EVAL      *IN50 = *OFF
+     C                   ENDIF
+     C                   LEAVE
      C                   ENDIF
      C                   ENDDO
      C                   ENDDO
      C                   EVAL      *INLR = *ON
+      * ---- one page of matching posts ----
+      * The post lines come in key order (conference, topic, post, line), so the
+      * lines of one post are together: once a post has matched, its other
+      * lines are skipped.
      C     LOAD          BEGSR
      C                   EVAL      FLNA = *BLANKS
      C                   EVAL      NMATCH = 0
-     C                   EVAL      BASE = PGNO * 10
-     C                   EVAL      TTLW = 'Search everything.  Type what ' +
-     C                             'to look for and press Enter.'
+     C                   EVAL      BASE = PGNO * 15
+     C                   EVAL      TTLW = 'Type a word or part of one, an' +
+     C                             'd press Enter.'
      C                   IF        UNEED <> *BLANKS
-     C     *LOVAL        SETLL     MSGREC
-     C                   READ      MSGREC
-     C                   DOW       NOT %EOF(OVMSGP)
-     C                   IF        MGTO = PGMUSR OR MGFROM = PGMUSR
-     C                   MOVE      MGSTMP        WSTMP
-     C                   EXSR      FMTDT
-     C                   EVAL      DTL = 'From ' + %TRIMR(MGFROM) + ' to ' +
-     C                             %TRIMR(MGTO) + ': ' + MGTEXT
-     C                   EVAL      ULINE = DTL
+     C                   EVAL      LCONF = 0
+     C                   EVAL      LTOP = 0
+     C                   EVAL      LPOST = 0
+     C     *LOVAL        SETLL     PSTLREC
+     C                   READ      PSTLREC
+     C                   DOW       NOT %EOF(OVPSTLP)
+     C                   IF        PLCONF <> LCONF OR PLTOP <> LTOP OR PLPOST <>
+     C                             LPOST
+     C                   EVAL      ULINE = PLTEXT
      C     LCASE:UCASE   XLATE     ULINE         ULINE
      C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
+     C                   EVAL      LCONF = PLCONF
+     C                   EVAL      LTOP = PLTOP
+     C                   EVAL      LPOST = PLPOST
      C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
+     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 15
      C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Message  ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
+     C                   EXSR      NAMES
+     C                   EVAL      FLN(ROW) = %TRIMR(%SUBST(WCNF:1:16)) + ' > '
+     C                             + %TRIMR(%SUBST(WSUBJ:1:24)) + ' #' +
+     C                             %CHAR(PLPOST) + ': ' + %TRIM(PLTEXT)
+     C                   EVAL      KC(ROW) = PLCONF
+     C                   EVAL      KT(ROW) = PLTOP
+     C                   EVAL      KP(ROW) = PLPOST
      C                   ENDIF
      C                   ENDIF
      C                   ENDIF
-     C                   READ      MSGREC
+     C                   READ      PSTLREC
      C                   ENDDO
-     C     *LOVAL        SETLL     MAILREC
-     C                   READ      MAILREC
-     C                   DOW       NOT %EOF(OVMAILP)
-     C                   IF        MMTO = PGMUSR OR MMFROM = PGMUSR
-     C                   MOVE      MMSTMP        WSTMP
-     C                   EXSR      FMTDT
-     C                   EVAL      DTL = 'From ' + %TRIMR(MMFROM) + ' to ' +
-     C                             %TRIMR(MMTO) + ': ' + %TRIMR(MMSUBJ) + ' / '
-     C                             + %TRIMR(MMB1) + ' ' + %TRIMR(MMB2) + ' ' +
-     C                             %TRIMR(MMB3) + ' ' + %TRIMR(MMB4) + ' ' +
-     C                             %TRIMR(MMB5) + ' ' + %TRIMR(MMB6) + ' ' +
-     C                             %TRIMR(MMB7) + ' ' + MMB8
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Mail     ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C                   ENDIF
-     C                   READ      MAILREC
-     C                   ENDDO
-     C     KUSER         SETLL     CALREC
-     C     KUSER         READE     CALREC
-     C                   DOW       NOT %EOF(OVCALP)
-     C                   MOVE      CLDATE        W8
-     C                   EVAL      WDT = %SUBST(W8:5:2) + '/' + %SUBST(W8:7:2) +
-     C                             '/' + %SUBST(W8:1:4)
-     C                   EVAL      DTL = CLTEXT
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Event    ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     CALREC
-     C                   ENDDO
-     C     KUSER         SETLL     NOTEREC
-     C     KUSER         READE     NOTEREC
-     C                   DOW       NOT %EOF(OVNOTEP)
-     C                   MOVE      NTSTMP        WSTMP
-     C                   EXSR      FMTDT
-     C                   EVAL      DTL = NTTEXT
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Note     ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     NOTEREC
-     C                   ENDDO
-     C     KUSER         SETLL     TASKREC
-     C     KUSER         READE     TASKREC
-     C                   DOW       NOT %EOF(OVTASKP)
-     C                   MOVE      TKSTMP        WSTMP
-     C                   EXSR      FMTDT
-     C                   EVAL      DTL = TKTEXT
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Task     ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     TASKREC
-     C                   ENDDO
-     C     KUSER         SETLL     PHONREC
-     C     KUSER         READE     PHONREC
-     C                   DOW       NOT %EOF(OVPHONP)
-     C                   EVAL      WDT = *BLANKS
-     C                   EVAL      DTL = %TRIMR(PHNAME) + '  ' + %TRIMR(PHPHON)
-     C                             + '  ' + %TRIMR(PHMAIL) + '  ' + PHNOTE
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Phone    ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     PHONREC
-     C                   ENDDO
-     C     KUSER         SETLL     DOCREC
-     C     KUSER         READE     DOCREC
-     C                   DOW       NOT %EOF(OVDOCP)
-     C                   MOVE      DCSTMP        WSTMP
-     C                   EXSR      FMTDT
-     C                   EVAL      DTL = %TRIMR(DCNAME) + ': ' + DCTITL
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Document ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     DOCREC
-     C                   ENDDO
-     C     KUSER         SETLL     DOCLREC
-     C     KUSER         READE     DOCLREC
-     C                   DOW       NOT %EOF(OVDOCLP)
-     C                   EVAL      WDT = *BLANKS
-     C                   EVAL      DTL = %TRIMR(DLNAME) + ' line ' +
-     C                             %CHAR(DLSEQ) + ': ' + DLTEXT
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'Doc line ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C     KUSER         READE     DOCLREC
-     C                   ENDDO
-     C     *LOVAL        SETLL     USERREC
-     C                   READ      USERREC
-     C                   DOW       NOT %EOF(OVUSERP)
-     C                   IF        USSTAT = 'A'
-     C                   EVAL      WDT = *BLANKS
-     C                   EVAL      DTL = %TRIMR(USUSER) + '  ' + %TRIMR(USNAME)
-     C                             + '  ' + %TRIMR(USDEPT) + '  ' + USPHON
-     C                   EVAL      ULINE = DTL
-     C     LCASE:UCASE   XLATE     ULINE         ULINE
-     C                   IF        %SCAN(%TRIMR(UNEED):ULINE) > 0
-     C                   EVAL      NMATCH = NMATCH + 1
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
-     C                   EVAL      ROW = NMATCH - BASE
-     C                   EVAL      FLN(ROW) = 'User     ' + %SUBST(WDT:1:10) +
-     C                             ' ' + DTL
-     C                   EVAL      DT(ROW) = DTL
-     C                   ENDIF
-     C                   ENDIF
-     C                   ENDIF
-     C                   READ      USERREC
-     C                   ENDDO
-     C                   EVAL      TTLW = 'Search everything - ' + %CHAR(NMATCH)
-     C                             + ' found'
+     C                   EVAL      TTLW = %CHAR(NMATCH) + ' post(s) found'
      C                   ENDIF
      C                   EVAL      NSHOW = NMATCH - BASE
-     C                   IF        NSHOW > 10
-     C                   EVAL      NSHOW = 10
+     C                   IF        NSHOW > 15
+     C                   EVAL      NSHOW = 15
      C                   ENDIF
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0
+     C                   ENDIF
+     C                   ENDSR
+      * ---- the names of the conference and topic of the current post line ----
+     C     NAMES         BEGSR
+     C                   EVAL      WCNF = '?'
+     C                   EVAL      WSUBJ = '?'
+     C     PLCONF        CHAIN     CONFREC
+     C                   IF        %FOUND(OVCONFP)
+     C                   EVAL      WCNF = CFNAME
+     C                   ENDIF
+     C     KEYT          CHAIN     TOPREC
+     C                   IF        %FOUND(OVTOPP)
+     C                   EVAL      WSUBJ = TPSUBJ
      C                   ENDIF
      C                   ENDSR
       * ---- shared routines ----
@@ -392,7 +281,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -408,7 +297,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

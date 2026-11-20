@@ -3,31 +3,34 @@ PG = 'F7 and F8 page backward and forward through a long list.'
 F4U = 'F4 opens a list of enrolled users to pick from.'
 def H(rec, title, *lines): HELP[rec] = (title, list(lines))
 H('MNUREC', 'Main menu', 'Type the number of an option and press Enter.', CUR, '',
-  ' 1  Calendar: appointments, meetings, rooms, holidays and shared calendars.',
-  ' 2  Mail, messages and chat: a menu of the three ways to reach people.',
-  ' 3  Notes, tasks and phone book: a menu of your own organizer.',
-  ' 4  Documents and spreadsheets, and the printed output they make.',
-  ' 5  Search everything: one search across all of your office items.',
-  ' 6  Office directory: who is enrolled.',
+  ' 1  Conferences: topics and posts on every subject, likes and karma.',
+  ' 2  Group chat: one room shared by everyone who is in it.',
+  ' 3  Mail and messages: memos and one-line messages to other users.',
+  ' 4  Notes, tasks and phone book: a menu of your own organizer.',
+  ' 5  Search posts: find a word in every conference post.',
+  ' 6  User directory: who is enrolled.',
   ' 7  Games and the office cat.',
   ' 8  Printed output: everything you printed with a Print key.',
   ' 9  My profile: your name, phone and pop-up messages.',
-  '10  Administration: for office administrators only.', '',
-  'The counts beside the options show what is waiting for you.',
-  'F3 or 90 leaves the office.  F5 refreshes the counts.')
+  '10  Administration: for administrators only.', '',
+  'The counts show topics with new posts since your last visit, who is',
+  'chatting, new mail and messages, open tasks and your karma.',
+  'F3 or 90 signs off.  F5 refreshes the counts.')
 H('SUBM', 'Menu', 'Type the number of an option and press Enter, or put the cursor on it', 'and press Enter.', '',
   'The counts show new mail and messages, and open tasks.', 'F12 goes back to the main menu.')
-H('PROF', 'My profile', 'Your name, department and phone are shown to other users in the office',
+H('PROF', 'My profile', 'Your name, department and phone are shown to other users in the user',
   'directory and in the list that F4 opens when they address a message.', '',
-  'Pop-up messages: Y makes reminders, new mail and chat requests appear on',
+  'Pop-up messages: Y makes new mail and messages appear on',
   'your screen as soon as they arrive.  N lets them wait quietly in your',
   'message queue, with the message light on.  Leave it blank to keep the',
   'present setting.', '',
   'Change any field and press Enter to save.  F12 leaves without saving.')
-H('LKWIN', 'Select a user', 'This window lists the enrolled users.', '',
-  'Type part of a name or user ID in Find and press Enter to narrow the list.',
-  'Type any character beside a user, or put the cursor on the user, and press',
-  'Enter to choose.  F7 and F8 page.  F12 closes the window without choosing.')
+H('LKSCR', 'User directory', 'Everyone enrolled on the board, with department and karma.', '',
+  'Type part of a user ID or name in Find and press Enter to narrow the',
+  'list.  F7 and F8 page through it, fifteen users at a time.', '',
+  'When you came here with F4 from a To field: type any letter beside a',
+  'user, or put the cursor on the user, and press Enter to pick them.',
+  'F12 goes back without picking.')
 H('MLIST', 'Message Center', 'Short messages sent to you, newest first.  Unread ones are bright and',
   'marked with a star.  The tabs show whether you are looking at your inbox',
   'or the messages you have sent.  F10 switches between them.', '',
@@ -38,7 +41,15 @@ H('MSEND', 'Send a message', 'Type who it is for and one line of text, then pres
   'The person also gets a system message telling them it has arrived.')
 H('LLIST', 'Mailbox', 'Memos sent to you, newest first.  Unread ones are bright, with a star.',
   'F10 switches between your mailbox and the mail you have sent.', '', 'Options: 4 deletes, 5 opens the memo.', CUR, '',
-  'F6 writes a new memo.  F4 searches all of your office items.', PG)
+  'Deleting takes the memo out of your own folder only.  The other person',
+  'keeps their copy until they delete it too.', '',
+  'F11 cleans up: it deletes your copies of all mail older than a date.',
+  'F6 writes a new memo.  F4 searches all of your items.', PG)
+H('LCLEAN', 'Clean up mail', 'Type a date and press Enter.  Every memo sent before that day is deleted',
+  'from your folders: B for both, M for your mailbox only, S for your sent',
+  'mail only.  Unread memos in your mailbox are deleted too.', '',
+  'Only your copies go.  Whoever sent or received a memo keeps it until',
+  'they delete it themselves.  F12 leaves without deleting anything.')
 H('LCOMP', 'Compose mail', 'Fill in who it is for, a subject and up to eight lines, then press Enter.', '',
   'To can be a user ID, the name of a distribution group, or ALL for everyone.', F4U, '', 'F12 leaves without sending.')
 H('LREAD', 'Read mail', 'F6 replies to the sender.', 'F9 forwards the memo to someone else, with the text copied in.',
@@ -82,25 +93,12 @@ H('CADD', 'Add or change an appointment', 'Date: month/day, such as 3/15, or mon
   'Leave the time blank for something that lasts all day.  00:00 means',
   'midnight, not all day.', '',
   'Type what it is and press Enter to save.  F12 leaves without saving.')
-H('DLIST', 'Documents', 'Each card is one of your documents, ten to a page.  A document holds', 'up to 500 lines of text.', '',
-  'Type an option in the small field at the top left of a card:',
-  '2 opens the editor, 6 prints the document, 4 deletes it.',
-  'Or put the cursor anywhere on a card and press Enter to open it.', '', 'F6 creates a new document.', PG)
-H('DNEW', 'New document', 'Give the document a short name and a title, then press Enter.', 'The editor opens straight away.')
-H('DEDIT', 'Document editor', 'Type on any of the fifteen lines.  What you type is kept when you press',
-  'Enter or any function key, but it is only stored when you press F10.', '',
-  'F7 and F8 move up and down through the document, fifteen lines at a time.',
-  'F6 inserts an empty line where the cursor is.', 'F9 deletes the line where the cursor is.',
-  'F10 saves the document.  F11 prints it.', '', 'F3 leaves.  If there are unsaved changes you are warned once first.')
 H('AMENU', 'Administration', 'Type a number and press Enter, or put the cursor on a line and press Enter.', '',
   ' 1  Users: enroll, change, disable and remove office users.', ' 2  Groups: distribution lists for messages and mail.',
   ' 3  Activity log: who did what, and when.', ' 4  Statistics: how much is stored, and who is most active.',
   ' 5  Clean up: delete old read messages, mail and log entries.', ' 6  Notice: a break message to every display.',
   ' 7 to 11  Operating system displays.  These need system authority.', '',
-  '12  Start the reminder service.  This runs as a batch job called OVREMIND',
-  '    and sends each user a message 15 minutes before every timed',
-  '    appointment.  Start it once; it keeps running until you stop it.',
-  '13  Stop the reminder service.')
+  '12  Conferences: add, change and delete the conferences of the board.')
 H('APURGE', 'Clean up old items', 'Deletes read messages and read mail older than the first number of days,',
   'and activity log entries older than the second, for every user.', '', 'Unread items are never deleted.  This cannot be undone.')
 H('ANOTE', 'Notice to every display', 'The text is sent as a break message to every display station.', 'You need *JOBCTL special authority for this to work.')
@@ -108,7 +106,9 @@ H('ULIST', 'Users', 'Everyone enrolled in the office.', '', 'Type part of a name
   'Options: 2 changes a user, 5 disables or enables, 4 removes.', CUR, '',
   'A disabled user cannot open the office.  You cannot disable yourself.', 'F6 enrolls a new user.', PG)
 H('UEDIT', 'Enroll or change a user', 'User ID is the OS/400 user profile name.  It cannot be changed later.',
-  'Administrator: Y lets the user into the Administration menu.', '',
+  'Administrator: Y lets the user into the Administration menu.',
+  'You cannot take this away from yourself, and the last active',
+  'administrator cannot lose it, be disabled or be removed.', '',
   'For a new user, Create sign-on Y also creates the OS/400 user profile with',
   'the password you type, and makes the office menu the first thing they see.',
   'That needs *SECADM special authority.  The password is never logged.')
@@ -129,76 +129,25 @@ H('GTTT', 'Tic-tac-toe', 'You are X and move first.  Put the cursor on an empty 
   'Enter, or type the number of the square.  The computer answers as O.', '',
   'The computer plays perfectly, so the best you can do is a draw.  It will',
   'win if you make a mistake.', '', 'F5 starts a new game.  F12 goes back.')
-H('FLIST', 'Search everything', 'Type a word or part of one in Find and press Enter.', '',
-  'The search looks through your messages, mail, calendar, notes, tasks,', 'phone book and documents, and the office directory.',
-  'It only finds items that are yours, or were sent to or by you.', '',
-  'Type 5 beside a result, or put the cursor on it, and press Enter to see', 'the whole item below the list.', PG)
+H('FLIST', 'Search posts', 'Type a word or part of one after Look for and press Enter.  Capitals', 'do not matter.', '',
+  'Every post in every conference is searched; mail, messages and your',
+  'own notes are not.  Each post that matches is listed once, with its',
+  'conference, its topic, its number in the topic and the first line',
+  'that matches.', '',
+  'Type 5 beside a result, or put the cursor on it, and press Enter to read',
+  'the topic, starting at that post.', PG)
 
-pf('OVPREFP', 'PREFREC', [A('PRUSER', 10), A('PRMASC', 10)], ['PRUSER'])
 pf('OVCHATP', 'CHATREC', [A('CHROOM', 20), Z('CHSTMP'), A('CHFROM', 10), A('CHTEXT', 60)], ['CHROOM', 'CHSTMP'])
-ART = [('COF', ['  (  )  (', '   )  (  )', ' ________', '|        |__', '|        |_|', '(________)'],
-               ['   )  (  )', '  (  )  (', ' ________', '|        |__', '|        |_|', '(________)']),
-       ('CAT', ['', '  /|_/|', ' ( o.o )', '  > w <', ' /|   |__', '(_|___|__)~'],
-               ['       z', '  /|_/|', ' ( -.- )', '  > w <', ' /|   |__', '(_|___|__)_']),
-       ('DOG', ['', '   __', '  /  |____', ' ( o      )/', '  |  __  |', '  |_|  |_|'],
-               ['', '   __', '  /  |____', ' ( o      )-', '  |  __  |', '   |_| |_|']),
-       ('ROB', ['    _|_', '   [o o]', '  /[ = ]/', '   [___]', '    | |', '   _| |_'],
-               ['    _|_', '   [- -]', '  -[ = ]-', '   [___]', '    | |', '   _| |_']),
-       ('FIS', ['', '      o', '  ><(((">', '   o', '', '  ~~~~~~~~'],
-               ['     o', '', '   ><(((">', '', '  o', '  ~ ~~~~ ~~'])]
-def artdc(both=True):
-    L = []
-    for nm, fa, fb in ART:
-        for suf, fr in (('A', fa), ('B', fb)) if both else (('A', fa),):
-            for x in fr: assert len(x) <= 12, x
-            L += DC('A' + nm + suf, ''.join(x.ljust(12) for x in fr))
-    return L + DC('MNAMEL', 'COFFEE CAT    DOG    ROBOT  FISH   NONE   ')
-def artsel(arr, both=True):
-    t = "EVAL ART = *BLANKS\nSELECT\n"
-    for i, (nm, fa, fb) in enumerate(ART):
-        if both: t += "WHEN MIDX = %d AND FRAME = 0\nEVAL ART = A%sA\nWHEN MIDX = %d\nEVAL ART = A%sB\n" % (i + 1, nm, i + 1, nm)
-        else: t += "WHEN MIDX = %d\nEVAL ART = A%sA\n" % (i + 1, nm)
-    return t + "ENDSL\n1 | DO | 6 | I\nEVAL %s(I) = %%SUBST(ART:I*12-11:12)\n | ENDDO\n" % arr
-GETPREF = """
-EVAL MIDX = 1
-PGMUSR | CHAIN(N) | PREFREC
-IF %FOUND(OVPREFP)
-1 | DO | 6 | I
-IF PRMASC = %SUBST(MNAMEL:I*7-6:7)
-EVAL MIDX = I
-ENDIF
- | ENDDO
-ENDIF
-"""
-H('CHWHO', 'Live chat - who with', 'Type the user ID of the person to chat with and press Enter.', F4U, '',
-  'Type EVERYONE to join the office chat room, which all users share.')
-H('CHATSCR', 'Live chat', 'The screen shows the latest fourteen lines of the conversation and',
-  'refreshes by itself every two seconds, so you see replies as they arrive.', '',
-  'Type what you want to say and press Enter to send it.', 'F6 switches to a different person or to the EVERYONE room.',
-  'F5 refreshes at once.  F3 leaves the chat.', '',
-  'The first time you write to someone in a session they get a system',
-  'message telling them you are waiting, in case they are not in the chat.', '',
+H('CHATSCR', 'Group chat', 'One chat room shared by everyone on the board.  Online, on line 2,',
+  'lists who is in the room now.  The screen refreshes by itself every two',
+  'seconds, so new lines appear as they are written.', '',
+  'Type what you want to say and press Enter to send it.', '',
+  'F7 scrolls up to older lines, nineteen at a time, all the way back to',
+  'the first line ever written.  F8 scrolls down again.  While you look at',
+  'older lines they stay still; only the list of who is here refreshes.',
+  'F5 jumps back to the newest lines.', '',
+  'F3 leaves the chat.  Everyone sees when you join and leave.', '',
   'If the screen does not refresh by itself on your display, press Enter', 'or F5 to see new lines.')
-
-pf('OVSHTP', 'SHTREC', [A('SHUSER', 10), A('SHNAME', 10), A('SHTITL', 40), Z('SHSTMP')], ['SHUSER', 'SHNAME'])
-pf('OVSHCP', 'SHCREC', [A('SXUSER', 10), A('SXNAME', 10), N('SXROW', 3), N('SXCOL', 2), A('SXTEXT', 30)], ['SXUSER', 'SXNAME', 'SXROW', 'SXCOL'])
-H('SLIST', 'Spreadsheets', 'Your spreadsheets.  Each has columns A to H and rows 1 to 99.', '',
-  'Options: 2 opens a sheet, 6 prints it, 4 deletes it.', CUR, '', 'F6 creates a new sheet.', PG)
-H('SNEW', 'New spreadsheet', 'Give the sheet a short name and a title, then press Enter.', 'The sheet opens straight away.')
-H('SGRID', 'Spreadsheet', 'Type straight into the cells.  Each cell shows eight characters.', '',
-  'Moving around:  Tab moves to the next cell to the right, and on to the',
-  'next row.  Backtab (Shift+Tab) moves left.  The arrow keys also work.',
-  'Field Exit clears the rest of a cell and moves on, which is the quick way',
-  'to type over a number.', '',
-  'Enter stores everything you typed and moves down one cell, or right one',
-  'cell.  F10 switches between down and right.  Cursor on a cell + Enter',
-  'makes it the current cell: its row number and column letter light up.', '',
-  'Yes, it does math.  Start a cell with = for a formula: =B2*C2+10',
-  'Use + - * / with numbers and cells.  * and / come before + and -.',
-  '=SUM(B2:B9) =AVG(B2:B9) =MIN(B2:B9) =MAX(B2:B9) =COUNT(B2:B9)', '',
-  'A cell shows the result; the line below the grid shows the formula.',
-  'For text or a formula longer than eight characters, use Contents.',
-  'F6 empties the current cell, F9 prints, F11 charts the current column.')
 
 H('TETRIS', 'Tetris', 'Fit the falling pieces together.  A full row disappears and scores:',
   '100 points for one row, 300 for two, 500 for three and 800 for four.', '',
@@ -209,7 +158,4 @@ H('TETRIS', 'Tetris', 'Fit the falling pieces together.  A full row disappears a
   'Your best score is kept and shown on the games menu.', '',
   'If pieces do not fall by themselves on your display, press Enter to let',
   'time pass.')
-H('SCHART', 'Column chart', 'Each bar is one number from the current column, top to bottom, up to 15.',
-  'The label is the text in column A of that row, when there is some.', '',
-  'Bars are drawn to scale against the largest number.  Negative numbers',
-  'are drawn with - instead of #.', '', 'Press Enter to go back to the sheet.')
+HELP['SAYREC'] = HELP['CHATSCR']

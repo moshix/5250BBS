@@ -1,4 +1,4 @@
-     A* OVSTAT - OfficeVibes/400 screens
+     A* OVSTAT - 5250BBS screens
      A                                      DSPSIZ(24 80 *DS3)
      A                                      CA03(03 'Exit')
      A                                      CA12(12 'Cancel')
@@ -38,10 +38,10 @@
      A                                 10  3'Phone book entries'
      A            SC6            7A  O 10 24
      A            SB6           40A  O 10 33COLOR(GRN)
-     A                                 11  3'Appointments'
+     A                                 11  3'Conference posts'
      A            SC7            7A  O 11 24
      A            SB7           40A  O 11 33COLOR(GRN)
-     A                                 12  3'Documents'
+     A                                 12  3'Chat lines'
      A            SC8            7A  O 12 24
      A            SB8           40A  O 12 33COLOR(GRN)
      A                                 13  3'Log entries'

@@ -1,4 +1,4 @@
-     A* OVFIND - OfficeVibes/400 screens
+     A* OVFIND - 5250BBS screens
      A                                      DSPSIZ(24 80 *DS3)
      A                                      CA03(03 'Exit')
      A                                      CA12(12 'Cancel')
@@ -16,76 +16,82 @@
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HFLIST)
      A            FHDR          78A  O  1  2DSPATR(HI)
-     A                                  2 35'S E A R C H'
+     A                                  2 29'S E A R C H   P O S T S'
      A                                      DSPATR(HI)
-     A                                  3 14'+----------------------------------
-     A                                      -----------------+'
-     A                                      COLOR(BLU)
-     A                                  5 14'+----------------------------------
-     A                                      -----------------+'
-     A                                      COLOR(BLU)
-     A                                  4 14'|'
-     A                                      COLOR(BLU)
-     A                                  4 65'|'
-     A                                      COLOR(BLU)
-     A                                  4 16'Look for'
-     A            FFND          30A  B  4 26CHECK(LC)
+     A                                  3  3'Look for . . .'
+     A            FFND          30A  B  3 19CHECK(LC)
      A                                      DSPATR(UL)
      A                                      DSPATR(PC)
-     A            FTTL          50A  O  6  3DSPATR(HI)
-     A            FCOL          74A  O  7  3COLOR(BLU)
-     A            FOP01          2A  I  8  3CHECK(LC)
+     A                                  3 52'in every conference'
+     A                                      COLOR(BLU)
+     A            FTTL          50A  O  4  3DSPATR(HI)
+     A            FCOL          74A  O  5  3COLOR(BLU)
+     A            FOP01          2A  I  6  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN01         72A  O  8  7
-     A            FOP02          2A  I  9  3CHECK(LC)
+     A            FLN01         72A  O  6  7
+     A            FOP02          2A  I  7  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN02         72A  O  9  7
-     A            FOP03          2A  I 10  3CHECK(LC)
+     A            FLN02         72A  O  7  7
+     A            FOP03          2A  I  8  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN03         72A  O 10  7
-     A            FOP04          2A  I 11  3CHECK(LC)
+     A            FLN03         72A  O  8  7
+     A            FOP04          2A  I  9  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN04         72A  O 11  7
-     A            FOP05          2A  I 12  3CHECK(LC)
+     A            FLN04         72A  O  9  7
+     A            FOP05          2A  I 10  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN05         72A  O 12  7
-     A            FOP06          2A  I 13  3CHECK(LC)
+     A            FLN05         72A  O 10  7
+     A            FOP06          2A  I 11  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN06         72A  O 13  7
-     A            FOP07          2A  I 14  3CHECK(LC)
+     A            FLN06         72A  O 11  7
+     A            FOP07          2A  I 12  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN07         72A  O 14  7
-     A            FOP08          2A  I 15  3CHECK(LC)
+     A            FLN07         72A  O 12  7
+     A            FOP08          2A  I 13  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN08         72A  O 15  7
-     A            FOP09          2A  I 16  3CHECK(LC)
+     A            FLN08         72A  O 13  7
+     A            FOP09          2A  I 14  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN09         72A  O 16  7
-     A            FOP10          2A  I 17  3CHECK(LC)
+     A            FLN09         72A  O 14  7
+     A            FOP10          2A  I 15  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            FLN10         72A  O 17  7
-     A            FINF          74A  O 18  3COLOR(TRQ)
-     A            FIN2          74A  O 19  3COLOR(TRQ)
-     A            FIN3          74A  O 20  3COLOR(TRQ)
+     A            FLN10         72A  O 15  7
+     A            FOP11          2A  I 16  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            FLN11         72A  O 16  7
+     A            FOP12          2A  I 17  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            FLN12         72A  O 17  7
+     A            FOP13          2A  I 18  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            FLN13         72A  O 18  7
+     A            FOP14          2A  I 19  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            FLN14         72A  O 19  7
+     A            FOP15          2A  I 20  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            FLN15         72A  O 20  7
      A            FMSG          74A  O 21  3DSPATR(HI)
      A            FFK1          78A  O 22  2COLOR(BLU)
      A            FFK2          78A  O 23  2COLOR(BLU)
      A          R HFLIST
-     A                                  1  2'Help - Search everything'
+     A                                  1  2'Help - Search posts'
      A                                      DSPATR(HI)
-     A                                  3  3'Type a word or part of one in Find-
-     A                                       and press Enter.'
-     A                                  5  3'The search looks through your mess-
-     A                                      ages, mail, calendar, notes, tasks,'
-     A                                  6  3'phone book and documents, and the -
-     A                                      office directory.'
-     A                                  7  3'It only finds items that are yours-
-     A                                      , or were sent to or by you.'
-     A                                  9  3'Type 5 beside a result, or put the-
-     A                                       cursor on it, and press Enter to s-
-     A                                      ee'
-     A                                 10  3'the whole item below the list.'
-     A                                 11  3'F7 and F8 page backward and forwar-
+     A                                  3  3'Type a word or part of one after L-
+     A                                      ook for and press Enter.  Capitals'
+     A                                  4  3'do not matter.'
+     A                                  6  3'Every post in every conference is -
+     A                                      searched; mail, messages and your'
+     A                                  7  3'own notes are not.  Each post that-
+     A                                       matches is listed once, with its'
+     A                                  8  3'conference, its topic, its number -
+     A                                      in the topic and the first line'
+     A                                  9  3'that matches.'
+     A                                 11  3'Type 5 beside a result, or put the-
+     A                                       cursor on it, and press Enter to r-
+     A                                      ead'
+     A                                 12  3'the topic, starting at that post.'
+     A                                 13  3'F7 and F8 page backward and forwar-
      A                                      d through a long list.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

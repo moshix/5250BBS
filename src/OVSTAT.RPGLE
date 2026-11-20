@@ -1,13 +1,13 @@
      H DFTACTGRP(*YES)
-      * OVSTAT - OfficeVibes/400
+      * OVSTAT - 5250BBS
      FOVUSERP   IF   E           K DISK
      FOVMSGP    IF   E           K DISK
      FOVMAILP   IF   E           K DISK
      FOVNOTEP   IF   E           K DISK
      FOVTASKP   IF   E           K DISK
      FOVPHONP   IF   E           K DISK
-     FOVCALP    IF   E           K DISK
-     FOVDOCP    IF   E           K DISK
+     FOVPOSTP   IF   E           K DISK
+     FOVCHATP   IF   E           K DISK
      FOVLOGP    IF   E           K DISK
      FOVSTAT    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
@@ -126,6 +126,12 @@
      DTOPC             S              7  0
      DHASHES           C                   '##############################-
      D                                     ##########'
+     C     PGMUSR        CHAIN(N)  USERREC
+     C                   IF        NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT
+     C                             <> 'A'
+     C                   EVAL      *INLR = *ON
+     C                   RETURN
+     C                   ENDIF
      C                   EVAL      CT = 0
      C                   EVAL      UC = 0
      C                   EVAL      UN = *BLANKS
@@ -166,17 +172,17 @@
      C                   EVAL      CT(6) = CT(6) + 1
      C                   READ      PHONREC
      C                   ENDDO
-     C     *LOVAL        SETLL     CALREC
-     C                   READ      CALREC
-     C                   DOW       NOT %EOF(OVCALP)
+     C     *LOVAL        SETLL     POSTREC
+     C                   READ      POSTREC
+     C                   DOW       NOT %EOF(OVPOSTP)
      C                   EVAL      CT(7) = CT(7) + 1
-     C                   READ      CALREC
+     C                   READ      POSTREC
      C                   ENDDO
-     C     *LOVAL        SETLL     DOCREC
-     C                   READ      DOCREC
-     C                   DOW       NOT %EOF(OVDOCP)
+     C     *LOVAL        SETLL     CHATREC
+     C                   READ      CHATREC
+     C                   DOW       NOT %EOF(OVCHATP)
      C                   EVAL      CT(8) = CT(8) + 1
-     C                   READ      DOCREC
+     C                   READ      CHATREC
      C                   ENDDO
      C     *LOVAL        SETLL     LOGREC
      C                   READ      LOGREC
@@ -268,7 +274,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -284,7 +290,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR

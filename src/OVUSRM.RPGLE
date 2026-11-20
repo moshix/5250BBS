@@ -1,5 +1,5 @@
      H DFTACTGRP(*YES)
-      * OVUSRM - OfficeVibes/400
+      * OVUSRM - 5250BBS
      FOVUSERP   UF A E           K DISK
      FOVUSRM    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
@@ -101,6 +101,7 @@
      DADMT             S              5A
      DSTT              S              8A
      DNEWID            S             10A
+     DNADM             S              5  0
      DCOLH             C                   'Opt  User ID    Name          -
      D                                              Department   Admin St-
      D                                     atus   Last on'
@@ -110,6 +111,12 @@
      DFK2              C                   'F1=Help  F3=Exit  F6=Add a use-
      D                                     r  F7/F8=Page'
      C                   EVAL      LAPP = 'USERS'
+     C     PGMUSR        CHAIN(N)  USERREC
+     C                   IF        NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT
+     C                             <> 'A'
+     C                   EVAL      *INLR = *ON
+     C                   RETURN
+     C                   ENDIF
      C                   DOW       *IN03 = *OFF AND *IN12 = *OFF
      C                   EXSR      LOAD
      C                   IF        PGNO > 0 AND BASE >= NMATCH
@@ -174,7 +181,17 @@
      C                   EVAL      MSG = 'You cannot remove or disable y' +
      C                             'ourself.'
      C                   OTHER
+      * count before the CHAIN, so that reading the file does not disturb the
+      * lock the CHAIN takes on the user being changed
+     C                   EXSR      CNTADM
      C     KUID          CHAIN     USERREC
+     C                   IF        %FOUND(OVUSERP) AND USADM = 'Y' AND USSTAT =
+     C                             'A' AND NADM <= 1
+     C                   UNLOCK    OVUSERP
+     C                   EVAL      MSG = %TRIM(KUID) +
+     C                             ' is the last administrator and' +
+     C                             ' must stay.'
+     C                   ELSE
      C                   IF        %FOUND(OVUSERP)
      C                   IF        OP = '4'
      C                   DELETE    USERREC
@@ -191,6 +208,7 @@
      C                   EVAL      LACT = 'USRSTATUS'
      C                   EVAL      LTXT = %TRIMR(KUID) + ' is now ' + USSTAT
      C                   EXSR      LOGIT
+     C                   ENDIF
      C                   ENDIF
      C                   ENDIF
      C                   ENDSL
@@ -248,6 +266,18 @@
      C                   ENDIF
      C                   EVAL      TTLW = %CHAR(NMATCH) + ' enrolled'
      C                   ENDSR
+      * ---- NADM = how many active administrators there are ----
+     C     CNTADM        BEGSR
+     C                   EVAL      NADM = 0
+     C     *LOVAL        SETLL     USERREC
+     C                   READ(N)   USERREC
+     C                   DOW       NOT %EOF(OVUSERP)
+     C                   IF        USADM = 'Y' AND USSTAT = 'A'
+     C                   EVAL      NADM = NADM + 1
+     C                   ENDIF
+     C                   READ(N)   USERREC
+     C                   ENDDO
+     C                   ENDSR
       * ---- add or change a user ----
      C     EDITU         BEGSR
      C                   EVAL      EUSER = *BLANKS
@@ -281,6 +311,27 @@
      C                   ENDIF
      C                   IF        EADM <> 'Y'
      C                   EVAL      EADM = 'N'
+     C                   ENDIF
+      * the board must always keep an administrator: nobody takes away their
+      * own rights, and the last active administrator keeps them
+     C                   IF        EDMODE = 'C' AND EADM = 'N'
+     C                   EXSR      CNTADM
+     C     KUID          CHAIN(N)  USERREC
+     C                   IF        %FOUND(OVUSERP) AND USADM = 'Y'
+     C                   IF        KUID = PGMUSR
+     C                   EVAL      EADM = 'Y'
+     C                   EVAL      EMSG = 'You cannot take away your own ' +
+     C                             'administrator rights.'
+     C                   ITER
+     C                   ENDIF
+     C                   IF        USSTAT = 'A' AND NADM <= 1
+     C                   EVAL      EADM = 'Y'
+     C                   EVAL      EMSG = %TRIM(KUID) +
+     C                             ' is the last administrator and' +
+     C                             ' must stay one.'
+     C                   ITER
+     C                   ENDIF
+     C                   ENDIF
      C                   ENDIF
      C                   IF        EDMODE = 'C'
      C     KUID          CHAIN     USERREC
@@ -331,7 +382,7 @@
      C                   EXSR      QUOTE
      C                   EVAL      CMD = 'CRTUSRPRF USRPRF(' + %TRIM(NEWID) +
      C                             ') PASSWORD(' + %TRIM(EPWD) + ') TEXT(''' +
-     C                             QTXT + ''') INLMNU(OFFICE/OFFICE)'
+     C                             QTXT + ''') INLMNU(OFFICE/BBS) LMTCPB(*YES)'
      C                   EXSR      RUNCMD
      C                   IF        *IN50 = *ON
      C                   EVAL      MSG = 'Enrolled, but the sign-on was ' +
@@ -374,7 +425,7 @@
      C                             %SUBST(HSTMP:1:4)
      C                   EVAL      HDRLN = *BLANKS
      C                   EVAL      %SUBST(HDRLN:2:10) = HDRID
-     C                   EVAL      %SUBST(HDRLN:33:15) = 'OfficeVibes/400'
+     C                   EVAL      %SUBST(HDRLN:37:7) = '5250BBS'
      C                   EVAL      NLEN = %LEN(%TRIMR(HDT))
      C                   EVAL      %SUBST(HDRLN:79-NLEN:NLEN) = %TRIMR(HDT)
      C                   ENDSR
@@ -390,7 +441,12 @@
      C                   ENDSR
      C     NEWTS         BEGSR
      C                   TIME                    TS
+      * SEQ adds a few milliseconds so that two stamps in a row differ; it
+      * starts again at 1 so stamps never drift far ahead of the clock
      C                   EVAL      SEQ = SEQ + 1
+     C                   IF        SEQ > 999
+     C                   EVAL      SEQ = 1
+     C                   ENDIF
      C                   ADDDUR    SEQ:*MS       TS
      C                   ENDSR
      C     RUNCMD        BEGSR
