@@ -80,7 +80,7 @@ Long expressions are wrapped onto continuation lines automatically.
 - Programs are compiled with `DFTACTGRP(*YES)`, so there are no subprocedures; shared logic is in subroutines.
 - Indicators: 03 and 12 exit and cancel; 04 to 11 are function keys; 27 and 28 are Roll Up and Roll Down; 40 to 46 control screens; 50 to 52 are call, read and timeout errors; 61 to 90 colour individual list rows.
 - Every data file is created only if missing. **Changing an existing data file's layout** stops existing installations at level check CPF4131, so add a new file instead where you can.
-- The chat refreshes itself with a timed read: `OVCHAT` is built with `WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)`, its one record is written with `INVITE`, `OVERLAY` and `PUTOVR`, and only fields with `OVRDTA` are sent on a refresh. The Say field has `OVRDTA` only under indicator 48, which is on just after a line was sent, so what the user is typing is never overwritten.
+- The chat can refresh itself with a timed read. That is switched off for now (`CHATAUTO = False` in `g2.py`): `OVCHAT` is built with `WAITRCD(*NOMAX)`, so the screen changes only when the user presses a key, and the online window is 15 minutes instead of 30 seconds. With `CHATAUTO = True` it is built with `WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)`, its one record is written with `INVITE`, `OVERLAY` and `PUTOVR`, and only fields with `OVRDTA` are sent on a refresh. The Say field has `OVRDTA` only under indicator 48, which is on just after a line was sent, so what the user is typing is never overwritten.
 
 ## Adding an application
 

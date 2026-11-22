@@ -27,7 +27,15 @@ pf('OVVOTEP', 'VOTEREC', [N('VTCONF', 5), N('VTTOP', 5), N('VTPOST', 5), A('VTUS
 pf('OVKGIVP', 'KGIVREC', [A('KGFROM', 10), N('KGCONF', 5), N('KGTOP', 5), N('KGPOST', 5), A('KGTO', 10), Z('KGSTMP')],
    ['KGFROM', 'KGCONF', 'KGTOP', 'KGPOST'], unique=True)
 pf('OVKARMP', 'KARMREC', [A('KAUSER', 10), N('KAPTS', 7), Z('KALAST')], ['KAUSER'], unique=True)
-# who is in the group chat: each chat screen stamps ONSTMP every refresh
+# CHATAUTO: True makes the group chat refresh itself every two seconds (a
+# timed READ, WAITRCD(2)).  For now it is False: every timed refresh rewrote
+# the screen and put the cursor back at the start of the Say field, so the
+# chat waits for a key instead (WAITRCD(*NOMAX)) and shows new lines when
+# the user presses Enter, F5, F7 or F8.
+CHATAUTO = False
+# who is in the group chat: each chat screen stamps ONSTMP when it is shown.
+# Without the timer that happens only on a key, so the window is longer.
+ONLSEC = 30 if CHATAUTO else 900
 pf('OVONLP', 'ONLREC', [A('ONUSER', 10), Z('ONSTMP')], ['ONUSER'], unique=True)
 # printer file
 SRC['OVPRTF.DDS'] = ['     A* OVPRTF - 5250BBS report printer file',
@@ -375,10 +383,11 @@ EVAL NNEWT = NNEWT + 1
 ENDIF
  | READ | TOPREC
 ENDDO
-* people in the group chat: their screen refreshed in the last 30 seconds
+* people in the group chat: their screen was shown in the last
+* """ + str(ONLSEC) + """ seconds
 EVAL NHERE = 0
  | TIME | | CUTOFF
- | SUBDUR | 30:*S | CUTOFF
+ | SUBDUR | """ + str(ONLSEC) + """:*S | CUTOFF
 *LOVAL | SETLL | ONLREC
  | READ | ONLREC
 DOW NOT %EOF(OVONLP)

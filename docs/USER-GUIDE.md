@@ -46,7 +46,7 @@ You type on seventeen lines at a time, and a post can have up to 200 lines. **Ro
 
 One room for everyone on the board. Line 2, `Online:`, lists who is in the room. Type a line and press Enter to send it. The lines other people wrote show up when you press Enter (or F5); press Enter with an empty `Say` field to look for new lines without sending anything.
 
-**F7** scrolls up through the history, 19 lines at a time, all the way to the first line ever written. **F8** scrolls down again. The `Online:` line keeps refreshing by itself. **F5** jumps back to the newest lines.
+**F7** scrolls up through the history, 19 lines at a time, all the way to the first line ever written. **F8** scrolls down again. The screen never changes by itself, so the cursor stays where you are typing; `Online:` lists everyone who has used the chat in the last 15 minutes and has not left it with F3. **F5** jumps back to the newest lines.
 
 ## Messages
 

@@ -111,11 +111,9 @@ ENDIF
 #    write fails; that input is read and handled first, so nothing is lost.
 # F7 scrolls up through the history and F8 down; while scrolled back the
 # history holds still (KEEP) and only the Online line refreshes.
-# CHATAUTO: with True the history also follows new lines on every timed
-# refresh.  For now it is False: the history is read again only when the
-# user presses a key (Enter, F5, F7, F8).  The two-second timer still runs,
-# so the user stays on the Online line and that line stays current.
-CHATAUTO = False
+# CHATAUTO (set in g2.py): with True the screen refreshes every two seconds.
+# For now it is False: READ waits for a key, and the history is read again
+# only then (Enter, F5, F7, F8).  The timed-refresh code below is kept.
 NCH = 19
 s = Scr('OVCHAT'); s.rec('BLANK'); s.t(1, 2, ' ')
 s.rec('CHATSCR', 'INVITE', 'OVERLAY', 'PUTOVR')
@@ -236,7 +234,7 @@ ELSE
 EVAL *IN50 = *OFF
 ENDIF
  | TIME | | CUTOFF
- | SUBDUR | 30:*S | CUTOFF
+ | SUBDUR | @ONL@:*S | CUTOFF
 EVAL NHERE = 0
 EVAL WHOL = *BLANKS
 *LOVAL | SETLL | ONLREC
@@ -296,4 +294,4 @@ IF SHOWM <> *BLANKS
 EVAL CHFK = SHOWM
 ENDIF
  | ENDSR
-""".replace('@NCH@', str(NCH)), dspkw='MAXDEV(*FILE)')
+""".replace('@NCH@', str(NCH)).replace('@ONL@', str(ONLSEC)), dspkw='MAXDEV(*FILE)')

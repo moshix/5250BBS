@@ -207,7 +207,7 @@
      C                   EVAL      *IN50 = *OFF
      C                   ENDIF
      C                   TIME                    CUTOFF
-     C                   SUBDUR    30:*S         CUTOFF
+     C                   SUBDUR    900:*S        CUTOFF
      C                   EVAL      NHERE = 0
      C                   EVAL      WHOL = *BLANKS
      C     *LOVAL        SETLL     ONLREC

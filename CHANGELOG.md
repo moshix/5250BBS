@@ -15,7 +15,7 @@
 - Lists of conferences, topics and search results show fifteen rows, the post editor seventeen lines, and the chat nineteen, so no screen row is idle. The chat scrolls with **F7** and **F8**, and line 2 shows `Online:` users.
 - Administration programs check for an administrator themselves, and sign-ons created by 5250BBS have limited capabilities.
 - **Plain OS/400 screens** for notes, messages and mail: *Work with Notes*, *Work with Messages* and *Work with Mail*, without frames, drawings or spaced-out titles. Messages and mail list 15 rows; option `5` on a message opens a *Display Message* screen.
-- **Group chat** shows new lines when you press Enter (or F5, F7, F8) instead of every two seconds; the `Online:` line still keeps itself current.
+- **Group chat** no longer refreshes itself: it shows new lines when you press Enter (or F5, F7, F8), so the cursor stays where you type. `Online:` lists who used the chat in the last 15 minutes.
 - The build script is now **`BLDBBS`** (it was `BLDOFF`); it deletes the old `BLDOFF` program.
 - The generator refuses anything on a screen past column 79, and `test_generator.py` checks the generated source.
 

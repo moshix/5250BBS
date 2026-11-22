@@ -700,8 +700,10 @@ for n in DSP:
           "  MONMSG     MSGID(CPF0000)",
           "  IF         COND(&INUSE *EQ '1') THEN(GOTO CMDLBL(S%s))" % n]
     B += ["  CRTDSPF    FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n) + (' +' if n == 'OVCHAT' else '')]
-    # OVCHAT's READ waits two seconds (WAITRCD) so the chat can refresh itself
-    if n == 'OVCHAT': B += ["               WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)"]
+    # with CHATAUTO OVCHAT's READ waits two seconds (WAITRCD) so the chat can
+    # refresh itself; without it the READ waits for a key (*NOMAX, never the
+    # default *IMMED, which would make the chat loop without pausing)
+    if n == 'OVCHAT': B += ["               WAITRCD(%s) DFRWRT(*NO) RSTDSP(*YES)" % ('2' if CHATAUTO else '*NOMAX')]
     B += MON(n + ' screens') + [" S%s:" % n + ' ' * (11 - len(n)) + "CHGVAR     VAR(&INUSE) VALUE('0')"]
 B += ["  CRTPRTF    FILE(OFFICE/OVPRTF) SRCFILE(OFFICE/QDDSSRC) SRCMBR(OVPRTF)"] + MON('OVPRTF') + [""]
 for n in ['OVSYSN', 'OFFMNUC']: B += ["  CRTBNDCL   PGM(OFFICE/%s) SRCFILE(OFFICE/QCLSRC) SRCMBR(%s)" % (n, n)] + MON(n)

@@ -36,7 +36,7 @@ The source must be uploaded in **ASCII mode**, and the source files expect code 
 
 ## The chat does not refresh by itself
 
-The chat waits two seconds for a key and then refreshes, which needs its screen file to be created with `WAITRCD(2)`. The build does this. If the chat leaves at once or never shows new lines, build again while nobody is in the chat (the build reports `OVCHAT(IN-USE)` otherwise), so that the screen file is created afresh.
+The chat waits for a key, which needs its screen file to be created with `WAITRCD(*NOMAX)`. The build does this. If the chat leaves at once, flickers, or the cursor jumps back to the start of `Say`, build again while nobody is in the chat (the build reports `OVCHAT(IN-USE)` otherwise), so that the screen file is created afresh.
 
 ## "Program ... could not be run"
 

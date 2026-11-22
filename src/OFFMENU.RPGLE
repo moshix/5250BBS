@@ -285,10 +285,11 @@
      C                   ENDIF
      C                   READ      TOPREC
      C                   ENDDO
-      * people in the group chat: their screen refreshed in the last 30 seconds
+      * people in the group chat: their screen was shown in the last
+      * 900 seconds
      C                   EVAL      NHERE = 0
      C                   TIME                    CUTOFF
-     C                   SUBDUR    30:*S         CUTOFF
+     C                   SUBDUR    900:*S        CUTOFF
      C     *LOVAL        SETLL     ONLREC
      C                   READ      ONLREC
      C                   DOW       NOT %EOF(OVONLP)

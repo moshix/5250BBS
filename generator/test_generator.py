@@ -344,7 +344,10 @@ class Generated(unittest.TestCase):
         self.assertRegex(body, r"READ\(E\)\s+OVCHAT")
         t = text('OVCHAT')
         self.assertIn("CLEAR = '1' CHSAY = *BLANKS *IN48 = *ON", t)
-        self.assertIn('WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)', '\n'.join(SRC['BLDBBS.CLLE']))
+        # the chat waits for a key while CHATAUTO is off: no timed rewrite
+        # moves the cursor back to the start of the Say field
+        wr = 'WAITRCD(2)' if ns['CHATAUTO'] else 'WAITRCD(*NOMAX)'
+        self.assertIn(wr + ' DFRWRT(*NO) RSTDSP(*YES)', '\n'.join(SRC['BLDBBS.CLLE']))
         self.assertRegex(t, r"\*IN07 = \*ON MORE = '1' OFFS = OFFS \+ 19")
         self.assertRegex(t, r"\*IN08 = \*ON OFFS = OFFS - 19")
         self.assertIn("CHWHO = 'Online: ' + WHOL", t)
