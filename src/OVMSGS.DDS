@@ -17,7 +17,7 @@
      A                                      HLPRCD(HMLIST)
      A            MHDR          78A  O  1  2DSPATR(HI)
      A            MTTL          42A  O  3 36DSPATR(HI)
-     A            MCOL          74A  O  4  3COLOR(BLU)
+     A            MCOL          74A  O  4  3COLOR(WHT)
      A            MOP01          2A  I  5  3CHECK(LC)
      A                                      DSPATR(UL)
      A            MLN01         72A  O  5  7
@@ -58,35 +58,35 @@
      A                                      DSPATR(UL)
      A            MLN10         72A  O 14  7
      A  70                                  DSPATR(HI)
+     A            MOP11          2A  I 15  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            MLN11         72A  O 15  7
+     A  71                                  DSPATR(HI)
+     A            MOP12          2A  I 16  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            MLN12         72A  O 16  7
+     A  72                                  DSPATR(HI)
+     A            MOP13          2A  I 17  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            MLN13         72A  O 17  7
+     A  73                                  DSPATR(HI)
+     A            MOP14          2A  I 18  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            MLN14         72A  O 18  7
+     A  74                                  DSPATR(HI)
+     A            MOP15          2A  I 19  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            MLN15         72A  O 19  7
+     A  75                                  DSPATR(HI)
      A            MMSG          74A  O 21  3DSPATR(HI)
      A            MFK1          78A  O 22  2COLOR(BLU)
      A            MFK2          78A  O 23  2COLOR(BLU)
-     A                                  2 27'M E S S A G E   C E N T E R'
+     A                                  2 32'Work with Messages'
      A                                      DSPATR(HI)
      A            MTB1          18A  O  3  3COLOR(WHT)
      A N41                                  DSPATR(RI)
      A            MTB2          10A  O  3 23COLOR(WHT)
      A  41                                  DSPATR(RI)
-     A                                 15  3'+----------------------------------
-     A                                      ------------------------------------
-     A                                      ------+'
-     A                                      COLOR(BLU)
-     A                                 18  3'+----------------------------------
-     A                                      ------------------------------------
-     A                                      ------+'
-     A                                      COLOR(BLU)
-     A                                 16  3'|'
-     A                                      COLOR(BLU)
-     A                                 16 78'|'
-     A                                      COLOR(BLU)
-     A                                 17  3'|'
-     A                                      COLOR(BLU)
-     A                                 17 78'|'
-     A                                      COLOR(BLU)
-     A                                 19  7'\|'
-     A                                      COLOR(BLU)
-     A            MINF          72A  O 16  5DSPATR(HI)
-     A            MIN2          72A  O 17  5
      A          R MSEND
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HMSEND)
@@ -100,6 +100,23 @@
      A                                  6  3'Message'
      A            STEXT         72A  B  7  3CHECK(LC)
      A                                      DSPATR(UL)
+     A          R MVIEW
+     A          H                           HLPARA(*RCD)
+     A                                      HLPRCD(HMVIEW)
+     A            VHDR          78A  O  1  2DSPATR(HI)
+     A            VMSG          74A  O 21  3DSPATR(HI)
+     A            VFK           78A  O 23  2COLOR(BLU)
+     A                                  2 33'Display Message'
+     A                                      DSPATR(HI)
+     A                                  4  3'From . . . . . :'
+     A            VFROM         10A  O  4 20DSPATR(HI)
+     A                                  5  3'To . . . . . . :'
+     A            VTO           10A  O  5 20DSPATR(HI)
+     A                                  6  3'Sent . . . . . :'
+     A            VWHEN         16A  O  6 20DSPATR(HI)
+     A                                  8  3'Message'
+     A                                      COLOR(WHT)
+     A            VTEXT         72A  O  9  3DSPATR(HI)
      A          R HMLIST
      A                                  1  2'Help - Message Center'
      A                                      DSPATR(HI)
@@ -110,9 +127,8 @@
      A                                      box'
      A                                  5  3'or the messages you have sent.  F1-
      A                                      0 switches between them.'
-     A                                  7  3'Options: 4 deletes, 5 shows the me-
-     A                                      ssage in the box at the bottom, R r-
-     A                                      eplies.'
+     A                                  7  3'Options: 4 deletes, 5 shows the wh-
+     A                                      ole message, R replies.'
      A                                  8  3'You can also put the cursor on a l-
      A                                      ine and press Enter to pick it.'
      A                                 10  3'F6 sends a new message.  F9 sends -
@@ -135,5 +151,15 @@
      A                                      to pick from.'
      A                                  8  3'The person also gets a system mess-
      A                                      age telling them it has arrived.'
+     A                                 23  2'Press Enter to return.'
+     A                                      COLOR(BLU)
+     A          R HMVIEW
+     A                                  1  2'Help - Display Message'
+     A                                      DSPATR(HI)
+     A                                  3  3'Who sent the message, to whom, whe-
+     A                                      n, and what it says.'
+     A                                  5  3'Showing a message marks it as read-
+     A                                      .  Enter or F12 goes back to the li-
+     A                                      st.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

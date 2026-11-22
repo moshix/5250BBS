@@ -79,9 +79,13 @@ class Generated(unittest.TestCase):
         gone = ['OVCAL', 'OVCALP', 'CALREC', 'OVREMD', 'OVPREFP', 'PREFREC', 'MINCAL', 'ARTSEL', 'MASCOT', 'MNAMES',
                 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET',
                 # documents and spreadsheets were removed too
-                'OVDOC', 'OVDOCP', 'OVDOCLP', 'DOCREC', 'OVSHEET', 'OVSHTP', 'OVSHCP', 'SHTREC']
+                'OVDOC', 'OVDOCP', 'OVDOCLP', 'DOCREC', 'OVSHEET', 'OVSHTP', 'OVSHCP', 'SHTREC',
+                # and games and the office cat
+                'OVGAME', 'OVCAT', 'OVCATP', 'OVSCORP', 'CATREC', 'SCORREC', 'TETRIS',
+                # and tasks and the phone book: only the notepad is left
+                'OVTASK', 'OVTASKP', 'TASKREC', 'NTASKN', 'OVPHON', 'OVPHONP', 'PHONREC']
         for n, L in SRC.items():
-            if n == 'BLDOFF.CLLE': continue  # deletes the old objects on purpose
+            if n == 'BLDBBS.CLLE': continue  # deletes the old objects on purpose
             text = '\n'.join(L).upper()
             for g in gone:
                 self.assertIsNone(re.search(r'\b%s\b' % g, text), (n, g))
@@ -102,21 +106,47 @@ class Generated(unittest.TestCase):
                 for a, b in zip(parms, ep):
                     if a in mine and b in theirs:
                         self.assertEqual(mine[a], theirs[b], (p, a, tgt, b))
+    def test_menu_notes_only_and_chat_kept(self):
+        # option 4 goes straight to the notepad: tasks and phone book are gone
+        menu = text('OFFMENU')
+        self.assertIn("SELN = 4 PGMNAM = 'OVNOTE'", menu)
+        dds = '\n'.join(SRC['OFFMNU.DDS'])
+        self.assertIn("' 4. Notes'", dds)
+        self.assertNotIn('tasks', dds.lower()); self.assertNotIn('phone book', dds.lower())
+        # the group chat stays on the main menu
+        self.assertIn("' 2. Group chat'", dds)
+        self.assertIn("SELN = 2 PGMNAM = 'OVCHAT'", menu)
+    def test_notes_screen_is_plain(self):
+        # Work with Notes looks like an OS/400 list: no frame, dots or colons
+        L = SRC['OVNOTE.DDS']; on = False; consts = []
+        for l in L:
+            if len(l) > 16 and l[16] == 'R': on = l[18:28].strip() == 'NLIST'; continue
+            if on and l[44:45] == "'": consts.append(l[44:].strip())
+        self.assertIn("'Work with Notes'", consts)
+        for c in consts:
+            self.assertNotIn('+---', c); self.assertNotIn(' o  o', c)
+            self.assertNotIn(c, ("'|'", "':'"))
+        self.assertNotIn('COLOR(YLW)', '\n'.join(L))
     def test_menu_programs_exist(self):
         menu = '\n'.join(rpg('OFFMENU') + rpg('OVADM'))
         for pgm in re.findall(r"PGMNAM = '(\w+)'", menu) + re.findall(r"SP\(\d\) = '(OV\w+)'", menu):
             self.assertIn(pgm, ns['PG'], pgm)
     def test_build_script_makes_everything(self):
-        b = '\n'.join(SRC['BLDOFF.CLLE'])
+        b = '\n'.join(SRC['BLDBBS.CLLE'])
         for f in ['OVCONFP', 'OVTOPP', 'OVPOSTP', 'OVPSTLP', 'OVVOTEP', 'OVKARMP', 'OVONLP']:
             self.assertIn('CRTPF      FILE(OFFICE/%s)' % f, b)
         for d in ['OVCONF', 'OVTOPC', 'OVPOST', 'OVCHAT']:
             self.assertIn('CRTDSPF    FILE(OFFICE/%s)' % d, b)
             self.assertIn('CRTBNDRPG  PGM(OFFICE/%s)' % d, b)
         self.assertIn('DLTPGM     PGM(OFFICE/OVCAL)', b)
+        self.assertIn('DLTPGM     PGM(OFFICE/OVGAME)', b); self.assertIn('DLTPGM     PGM(OFFICE/OVCAT)', b)
         self.assertIn('DLTPGM     PGM(OFFICE/OVDOC)', b); self.assertIn('DLTPGM     PGM(OFFICE/OVSHEET)', b)
         self.assertNotIn('DLTF       FILE(OFFICE/OVDOCP)', b, 'document data must be kept')
         self.assertNotIn('DLTF       FILE(OFFICE/OVCALP)', b, 'calendar data must be kept')
+        self.assertIn('DLTPGM     PGM(OFFICE/BLDOFF)', b, 'the old build program is removed')
+        self.assertIn('DLTPGM     PGM(OFFICE/OVTASK)', b); self.assertIn('DLTPGM     PGM(OFFICE/OVPHON)', b)
+        self.assertNotIn('DLTF       FILE(OFFICE/OVTASKP)', b, 'task data must be kept')
+        self.assertNotIn('DLTF       FILE(OFFICE/OVPHONP)', b, 'phone book data must be kept')
         # every data file a program opens is created by the build
         for p in ns['PG']:
             for l in rpg(p):
@@ -168,13 +198,13 @@ class Generated(unittest.TestCase):
         ed = sr('OVUSRM', 'EDITU')
         self.assertRegex(ed, r"EVAL\s+EADM = 'Y'\s+C\s+EVAL\s+EMSG = 'You cannot take away")
     def test_go_bbs_menu(self):
-        b = '\n'.join(SRC['BLDOFF.CLLE'])
+        b = '\n'.join(SRC['BLDBBS.CLLE'])
         # GO OFFICE/BBS opens the board, and the old OFFICE/OFFICE still does
         self.assertIn('CRTMNU     MENU(OFFICE/BBS) TYPE(*PGM) PGM(OFFICE/OFFMNUC)', b)
         self.assertIn('CRTMNU     MENU(OFFICE/OFFICE) TYPE(*PGM) PGM(OFFICE/OFFMNUC)', b)
         self.assertIn('Type GO OFFICE/BBS', b)
         self.assertIn('INLMNU(OFFICE/BBS)', text('OVUSRM'))
-        for l in SRC['BLDOFF.CLLE']: self.assertLessEqual(len(l), 80, l)
+        for l in SRC['BLDBBS.CLLE']: self.assertLessEqual(len(l), 80, l)
     def test_chat_uses_every_row(self):
         # rows 2 to 23 all carry something; 19 of them are chat history
         L = SRC['OVCHAT.DDS']; rows, on, hist = set(), False, 0
@@ -220,15 +250,6 @@ class Generated(unittest.TestCase):
     def test_admin_clean_up_keeps_marks_of_live_mail(self):
         body = '\n'.join(rpg('OVADM'))
         self.assertRegex(body, r'MKEY\s+CHAIN\(N\)\s+MAILREC\s+C\s+IF\s+%FOUND\(OVMAILP\)\s+C\s+UNLOCK\s+OVMDELP\s+C\s+ELSE\s+C\s+DELETE\s+MDELREC')
-    def test_chat_keys(self):
-        # F7 = up into older lines, F8 = down to newer; no roll keys
-        self.assertNotIn('ROLLUP', '\n'.join(SRC['OVCHAT.DDS']))
-        body = text('OVCHAT')
-        self.assertRegex(body, r"\*IN07 = \*ON MORE = '1' OFFS = OFFS \+ 19")
-        self.assertRegex(body, r"\*IN08 = \*ON OFFS = OFFS - 19")
-        # history keeps the user 'here' without reloading the lines
-        self.assertRegex(body, r"OFFS > 0 KEEP = '1'")
-        self.assertRegex(body, r"KEEP = '0' LOADC")
     def test_admin_programs_check_their_caller(self):
         # calling an admin program directly must not get round the menu
         for p in ['OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT']:
@@ -259,20 +280,6 @@ class Generated(unittest.TestCase):
         self.assertIn("CHWHO = 'Online: ' + WHOL", text('OVCHAT'))
         tab = [l for l in SRC['OVMAIL.DDS'] if l[18:28].strip() == 'LTB1'][0]
         self.assertGreaterEqual(int(tab[29:34]), 18)
-    def test_chat_refresh_leaves_the_say_line_alone(self):
-        # the record the timer rewrites has no input field; the Say line is
-        # its own record, written only on a full redraw
-        L = SRC['OVCHAT.DDS']; rec = None; inp = {}
-        for l in L:
-            if len(l) > 16 and l[16] == 'R': rec = l[18:28].strip(); continue
-            if rec and len(l) > 37 and l[18:28].strip() and l[37] in 'IB': inp.setdefault(rec, []).append(l[18:28].strip())
-        self.assertNotIn('CHATSCR', inp)
-        self.assertEqual(inp.get('SAYREC'), ['CHSAY'])
-        body = '\n'.join(rpg('OVCHAT'))
-        # refresh: PUTOVR + INVITE on CHATSCR, and nothing else written
-        self.assertRegex(body, r"EVAL\s+\*IN47 = \*ON\s+C\s+WRITE\s+CHATSCR\s+C\s+ENDIF")
-        # a typed line is cleared only once it has been sent
-        self.assertRegex(text('OVCHAT'), r"WRITE\s+CHATREC|CHATREC CHSAY = \*BLANKS")
     def test_karma_once_per_post(self):
         # the UNIQUE key of OVKGIVP is giver + post, and the WRITE refuses a second point
         dds = SRC['OVKGIVP.DDS']
@@ -281,5 +288,75 @@ class Generated(unittest.TestCase):
         k = sr('OVPOST', 'KARMA')
         self.assertRegex(k, r"WRITE\s+KGIVREC\s+50\s+C\s+IF\s+\*IN50 = \*ON")
         self.assertIn('OVKGIVP', ns['PFS'])
+    def test_karma_records_go_with_their_topic(self):
+        # deleting a topic or conference, and reusing a topic number, clears
+        # the who-gave-karma records, so a new topic starts clean
+        self.assertRegex(sr('OVTOPC', 'DELTOP'), r"KGCONF = KCONF AND KGTOP = KTOP\s+C\s+DELETE\s+KGIVREC")
+        self.assertRegex(sr('OVPOST', 'WRTOP'), r"KGCONF = KCONF AND KGTOP = KTOP\s+C\s+DELETE\s+KGIVREC")
+        self.assertRegex(sr('OVCONF', 'DELCNF'), r"KGCONF = KCONF\s+C\s+DELETE\s+KGIVREC")
+    def test_overlay_records_never_share_a_row(self):
+        # a record covers its first to its last row; writing an OVERLAY record
+        # deletes any record on the screen that shares one of those rows
+        for n, L in SRC.items():
+            if not n.endswith('.DDS') or n[:-4] not in ns['DSP']: continue
+            recs, rec, ov = {}, None, set()
+            for l in L:
+                if len(l) > 16 and l[16] == 'R':
+                    rec = l[18:28].strip(); recs[rec] = []
+                    if 'OVERLAY' in l: ov.add(rec)
+                    continue
+                if rec and len(l) > 43 and l[6] != '*' and l[38:41].strip(): recs[rec].append(int(l[38:41]))
+                if rec and 'OVERLAY' in l[44:]: ov.add(rec)
+            ov = [r for r in ov if recs.get(r)]
+            for i, a in enumerate(ov):
+                for b in ov[i + 1:]:
+                    ra, rb = recs[a], recs[b]
+                    self.assertTrue(max(ra) < min(rb) or max(rb) < min(ra), (n, a, b, (min(ra), max(ra)), (min(rb), max(rb))))
+    def test_chat_history_is_only_what_people_wrote(self):
+        body = text('OVCHAT')
+        # no joined/left lines are written, and old ones are skipped
+        self.assertNotIn("CHFROM = '*'  CHATREC", body)
+        self.assertNotIn('joined the chat', body); self.assertNotIn('left the chat', body)
+        l = sr('OVCHAT', 'LOADC')
+        self.assertRegex(l, r"IF\s+CHFROM <> '\*'\s+C\s+EVAL\s+SKIP = SKIP - 1")
+        self.assertRegex(l, r"IF\s+CHFROM <> '\*'\s+C\s+MOVE\s+CHSTMP")
+    def test_chat_history_moves_only_on_a_key(self):
+        # for now the timed refresh never reloads the history (CHATAUTO off):
+        # after status 1331 KEEP is set without looking at OFFS
+        body = '\n'.join(rpg('OVCHAT'))
+        m = re.search(r"IF\s+%STATUS\(OVCHAT\) = 1331(.*?)ELSE", body, re.S)
+        self.assertIsNotNone(m)
+        self.assertRegex(m.group(1), r"EVAL\s+KEEP = '1'")
+        self.assertNotIn('OFFS', m.group(1))
+        # a key still reloads it: LOADC runs whenever KEEP is off
+        self.assertRegex(body, r"IF\s+KEEP = '0'\s+C\s+EXSR\s+LOADC")
+    def test_chat_refresh_keeps_what_is_typed(self):
+        dds = SRC['OVCHAT.DDS']
+        rec = [l for l in dds if l[16] == 'R' and l[18:28].strip() == 'CHATSCR'][0]
+        i = dds.index(rec); kws = ' '.join(l[44:] for l in dds[i:i + 6])
+        for kw in ('INVITE', 'OVERLAY', 'PUTOVR'): self.assertIn(kw, kws)
+        # the Say field is sent over only under indicator 48 (after a send)
+        k = [n for n, l in enumerate(dds) if l[18:28].strip() == 'CHSAY'][0]
+        self.assertTrue(any('48' in l[7:16] and 'OVRDTA' in l for l in dds[k + 1:k + 4]))
+        self.assertFalse(any('DSPATR(PC)' in l for l in dds[k:k + 4]))
+        body = '\n'.join(rpg('OVCHAT'))
+        self.assertRegex(body, r"WRITE\(E\)\s+CHATSCR")
+        self.assertRegex(body, r"READ\(E\)\s+OVCHAT")
+        t = text('OVCHAT')
+        self.assertIn("CLEAR = '1' CHSAY = *BLANKS *IN48 = *ON", t)
+        self.assertIn('WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)', '\n'.join(SRC['BLDBBS.CLLE']))
+        self.assertRegex(t, r"\*IN07 = \*ON MORE = '1' OFFS = OFFS \+ 19")
+        self.assertRegex(t, r"\*IN08 = \*ON OFFS = OFFS - 19")
+        self.assertIn("CHWHO = 'Online: ' + WHOL", t)
+    def test_menu_cursor_rows_match_the_screen(self):
+        # the options are on rows 5-13 and Sign off on row 15
+        rows = {}
+        for l in SRC['OFFMNU.DDS']:
+            m = re.match(r"'\s*(\d+)\. ", l[44:].strip()) if len(l) > 44 else None
+            if m and l[38:41].strip(): rows[int(m.group(1))] = int(l[38:41])
+        self.assertEqual(rows, {**{k: 4 + k for k in range(1, 10)}, 90: 15})
+        t = text('OFFMENU')
+        self.assertIn('CSRROW >= 5 AND CSRROW <= 13 SELN = CSRROW - 4', t)
+        self.assertIn('CSRROW = 15 SELN = 90', t)
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -30,7 +30,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0

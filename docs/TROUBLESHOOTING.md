@@ -32,11 +32,11 @@ A data file has an older layout than the program expects. This only happens if a
 
 ## Characters look wrong, or a screen file fails for no clear reason
 
-The source must be uploaded in **ASCII mode**, and the source files expect code page 37 (US English). If your system uses another language, add `DBFCCSID(37)` to the `CPYFRMSTMF` commands in `BLDOFF`. Never edit the source with a word processor: curly quotes and other non-ASCII characters break the DDS.
+The source must be uploaded in **ASCII mode**, and the source files expect code page 37 (US English). If your system uses another language, add `DBFCCSID(37)` to the `CPYFRMSTMF` commands in `BLDBBS`. Never edit the source with a word processor: curly quotes and other non-ASCII characters break the DDS.
 
-## The chat or Tetris does not move by itself
+## The chat does not refresh by itself
 
-These use timed reads, which need the screen file to be built with a wait time. The build does this. If your display cannot do it, the program says so and falls back to moving only when you press a key. In Tetris, press Enter to let time pass.
+The chat waits two seconds for a key and then refreshes, which needs its screen file to be created with `WAITRCD(2)`. The build does this. If the chat leaves at once or never shows new lines, build again while nobody is in the chat (the build reports `OVCHAT(IN-USE)` otherwise), so that the screen file is created afresh.
 
 ## "Program ... could not be run"
 

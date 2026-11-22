@@ -32,21 +32,15 @@
      A                                  8  3'Notes'
      A            SC4            7A  O  8 24
      A            SB4           40A  O  8 33COLOR(GRN)
-     A                                  9  3'Tasks'
+     A                                  9  3'Conference posts'
      A            SC5            7A  O  9 24
      A            SB5           40A  O  9 33COLOR(GRN)
-     A                                 10  3'Phone book entries'
+     A                                 10  3'Chat lines'
      A            SC6            7A  O 10 24
      A            SB6           40A  O 10 33COLOR(GRN)
-     A                                 11  3'Conference posts'
+     A                                 11  3'Log entries'
      A            SC7            7A  O 11 24
      A            SB7           40A  O 11 33COLOR(GRN)
-     A                                 12  3'Chat lines'
-     A            SC8            7A  O 12 24
-     A            SB8           40A  O 12 33COLOR(GRN)
-     A                                 13  3'Log entries'
-     A            SC9            7A  O 13 24
-     A            SB9           40A  O 13 33COLOR(GRN)
      A                                 15  3'Most active users, by log entries'
      A                                      DSPATR(HI)
      A            SU1           28A  O 16  3

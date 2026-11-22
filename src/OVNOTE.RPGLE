@@ -29,7 +29,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -98,9 +98,8 @@
      DULINE            S             70A
      DEDMODE           S              1A
      DCOLH             C                   'Opt  When              Note'
-     DFK1              C                   '2=Change  4=Delete   or put th-
-     D                                     e cursor on a note and press E-
-     D                                     nter'
+     DFK1              C                   'Put the cursor on a note and p-
+     D                                     ress Enter to change it.'
      DFK2              C                   'F1=Help  F3=Exit  F6=Add  F7/F-
      D                                     8=Page  F9=Print'
      C     KEY1          KLIST
@@ -219,7 +218,7 @@
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0
      C                   ENDIF
-     C                   EVAL      TTLW = %CHAR(NMATCH) + ' note(s) on the pad'
+     C                   EVAL      TTLW = %CHAR(NMATCH) + ' note(s)'
      C                   ENDSR
      C     EDITN         BEGSR
      C                   EVAL      ENOTE = *BLANKS

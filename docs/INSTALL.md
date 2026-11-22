@@ -61,16 +61,16 @@ Any tool that can reach the IFS works, such as the iSeries Navigator file browse
 ## 3. Build
 
 ```
-CPYFRMSTMF FROMSTMF('/home/office/BLDOFF.CLLE') TOMBR('/QSYS.LIB/OFFICE.LIB/QCLSRC.FILE/BLDOFF.MBR') MBROPT(*REPLACE)
+CPYFRMSTMF FROMSTMF('/home/office/BLDBBS.CLLE') TOMBR('/QSYS.LIB/OFFICE.LIB/QCLSRC.FILE/BLDBBS.MBR') MBROPT(*REPLACE)
 ```
 ```
-CRTBNDCL PGM(OFFICE/BLDOFF) SRCFILE(OFFICE/QCLSRC) SRCMBR(BLDOFF)
+CRTBNDCL PGM(OFFICE/BLDBBS) SRCFILE(OFFICE/QCLSRC) SRCMBR(BLDBBS)
 ```
 ```
-CALL OFFICE/BLDOFF
+CALL OFFICE/BLDBBS
 ```
 
-`BLDOFF` copies the source into source files, creates the data files that don't exist yet, compiles every screen file and program, sets authorities and creates the `OFFICE` menu. It keeps going past a failure and reports everything that failed at the end:
+`BLDBBS` copies the source into source files, creates the data files that don't exist yet, compiles every screen file and program, sets authorities and creates the `OFFICE` menu. It keeps going past a failure and reports everything that failed at the end:
 
 - **5250BBS built.  Type GO OFFICE/BBS**: done.
 - **Build FAILED for: ...**: see [TROUBLESHOOTING.md](TROUBLESHOOTING.md). The message may be cut off at the edge of the screen. Put the cursor on it and press **F1** to read it all.

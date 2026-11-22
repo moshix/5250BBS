@@ -552,19 +552,21 @@ ENDDO
  | ENDSR
 """)
 # ---------------- OVSTAT ----------------
-LBL = ['Enrolled users', 'Messages', 'Mail memos', 'Notes', 'Tasks', 'Phone book entries', 'Conference posts', 'Chat lines', 'Log entries']
+LBL = ['Enrolled users', 'Messages', 'Mail memos', 'Notes', 'Conference posts', 'Chat lines', 'Log entries']
 s = Scr('OVSTAT'); s.edit('SSTAT', 'S'); s.t(3, 3, 'What is stored in the office', 'DSPATR(HI)')
 for i, tx in enumerate(LBL): s.t(5 + i, 3, tx); s.f('SC%d' % (i + 1), 7, 'O', 5 + i, 24); s.f('SB%d' % (i + 1), 40, 'O', 5 + i, 33, 'COLOR(GRN)')
 s.t(15, 3, 'Most active users, by log entries', 'DSPATR(HI)')
 for i in range(1, 6): s.f('SU%d' % i, 28, 'O', 15 + i, 3); s.f('SV%d' % i, 40, 'O', 15 + i, 33, 'COLOR(YLW)')
 s.save()
-STF = [('OVUSERP', 'USERREC'), ('OVMSGP', 'MSGREC'), ('OVMAILP', 'MAILREC'), ('OVNOTEP', 'NOTEREC'), ('OVTASKP', 'TASKREC'),
-       ('OVPHONP', 'PHONREC'), ('OVPOSTP', 'POSTREC'), ('OVCHATP', 'CHATREC')]
+STF = [('OVUSERP', 'USERREC'), ('OVMSGP', 'MSGREC'), ('OVMAILP', 'MAILREC'), ('OVNOTEP', 'NOTEREC'),
+       ('OVPOSTP', 'POSTREC'), ('OVCHATP', 'CHATREC')]
+NST = len(LBL)  # counters on the screen: every file in STF plus the log
+assert NST == len(STF) + 1
 cntall = ''.join("*LOVAL | SETLL | %s\n | READ | %s\nDOW NOT %%EOF(%s)\nEVAL CT(%d) = CT(%d) + 1\n | READ | %s\nENDDO\n" % (r, r, f, i + 1, i + 1, r) for i, (f, r) in enumerate(STF))
 prog('OVSTAT', [(f, 'I') for f, r in STF] + [('OVLOGP', 'I')], 'OVSTAT',
- arrds('SCA', 'SC', 7, ['SC%d' % i for i in range(1, 10)]) + arrds('SBA', 'SB', 40, ['SB%d' % i for i in range(1, 10)]) +
+ arrds('SCA', 'SC', 7, ['SC%d' % i for i in range(1, NST + 1)]) + arrds('SBA', 'SB', 40, ['SB%d' % i for i in range(1, NST + 1)]) +
  arrds('SUA', 'SU', 28, ['SU%d' % i for i in range(1, 6)]) + arrds('SVA', 'SV', 40, ['SV%d' % i for i in range(1, 6)]) +
- [S('CT', 7, 0, 'DIM(9)'), S('UN', 10, kw='DIM(50)'), S('UC', 7, 0, 'DIM(50)'), S('NU', 5, 0), S('K', 5, 0), S('MX', 7, 0), S('BL', 5, 0), S('TOPC', 7, 0),
+ [S('CT', 7, 0, 'DIM(%d)' % NST), S('UN', 10, kw='DIM(50)'), S('UC', 7, 0, 'DIM(50)'), S('NU', 5, 0), S('K', 5, 0), S('MX', 7, 0), S('BL', 5, 0), S('TOPC', 7, 0),
   D('HASHES', 'C', kw="'" + '#' * 30 + "-"), D('', '', kw='#' * 10 + "'")], ADMCHK + """
 EVAL CT = 0
 EVAL UC = 0
@@ -574,7 +576,7 @@ EVAL NU = 0
 *LOVAL | SETLL | LOGREC
  | READ | LOGREC
 DOW NOT %EOF(OVLOGP)
-EVAL CT(9) = CT(9) + 1
+EVAL CT(""" + str(NST) + """) = CT(""" + str(NST) + """) + 1
 EVAL K = 0
 1 | DO | NU | J
 IF UN(J) = LGUSER
@@ -592,13 +594,13 @@ ENDIF
  | READ | LOGREC
 ENDDO
 EVAL MX = 1
-1 | DO | 9 | I
+1 | DO | """ + str(NST) + """ | I
 IF CT(I) > MX
 EVAL MX = CT(I)
 ENDIF
  | ENDDO
 EVAL SBA = *BLANKS
-1 | DO | 9 | I
+1 | DO | """ + str(NST) + """ | I
 EVAL SC(I) = %CHAR(CT(I))
 EVAL BL = %DIV(CT(I) * 40:MX)
 IF CT(I) > 0 AND BL = 0
@@ -638,822 +640,26 @@ EVAL SMSG = *BLANKS
  | EXFMT | SSTAT
 EVAL *INLR = *ON
 """)
-# ---------------- OVCAT ----------------
-s = Scr('OVCAT'); s.rec('CATSCR'); s.f('CHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.t(3, 28, 'T H E   O F F I C E   C A T', 'DSPATR(HI)')
-for i in range(1, 6): s.f('CA%d' % i, 30, 'O', 4 + i, 26, 'COLOR(YLW)')
-s.f('CSAY', 50, 'O', 11, 15, 'DSPATR(HI)')
-s.t(13, 15, 'Name'); s.f('CNAME', 12, 'B', 13, 27, 'CHECK(LC)', 'DSPATR(UL)')
-s.t(14, 15, 'Tummy'); s.f('CFOOD', 20, 'O', 14, 27, 'COLOR(GRN)'); s.t(15, 15, 'Happiness'); s.f('CJOY', 20, 'O', 15, 27, 'COLOR(PNK)')
-s.f('CMSG', 74, 'O', 21, 3, 'DSPATR(HI)'); s.f('CFK', 78, 'O', 23, 2, 'COLOR(BLU)'); s.save()
-prog('OVCAT', [('OVCATP', 'U')], 'OVCAT', [S('HRS', 7, 0), S('FOOD', 7, 0), S('JOY', 7, 0), S('BL', 5, 0), S('SAY', 50),
-  D('HASHES', 'C', kw="'" + '#' * 20 + "'")], """
-PGMUSR | CHAIN | CATREC
-IF NOT %FOUND(OVCATP)
-EVAL CTUSER = PGMUSR
-EVAL CTNAME = 'Whiskers'
-EVAL CTFOOD = 70
-EVAL CTJOY = 70
- | TIME | | CTSTMP
- | WRITE | CATREC
-ELSE
- | UNLOCK | OVCATP
-ENDIF
-EVAL FOOD = CTFOOD
-EVAL JOY = CTJOY
- | TIME | | TS
-TS | SUBDUR | CTSTMP | HRS:*H
-IF HRS > 0
-EVAL FOOD = FOOD - HRS * 3
-EVAL JOY = JOY - HRS * 2
-ENDIF
-EVAL CNAME = CTNAME
-EVAL SAY = 'Your cat looks up as you arrive.'
-DOW *IN03 = *OFF AND *IN12 = *OFF
-IF FOOD < 0
-EVAL FOOD = 0
-ENDIF
-IF JOY < 0
-EVAL JOY = 0
-ENDIF
-IF FOOD > 100
-EVAL FOOD = 100
-ENDIF
-IF JOY > 100
-EVAL JOY = 100
-ENDIF
-EVAL CA1 = '    /|_/|'
-EVAL CA3 = '    > w <'
-EVAL CA4 = '   /|   |__'
-EVAL CA5 = '  (_|___|__)~'
-SELECT
-WHEN FOOD < 30
-EVAL CA2 = '   ( o.O )   MEOW!'
-WHEN JOY < 30
-EVAL CA2 = '   ( -.- )   zzz'
-OTHER
-EVAL CA2 = '   ( n.n )   purr'
-ENDSL
-EVAL CFOOD = *BLANKS
-EVAL BL = %DIV(FOOD:5)
-IF BL > 0
-EVAL CFOOD = %SUBST(HASHES:1:BL)
-ENDIF
-EVAL CJOY = *BLANKS
-EVAL BL = %DIV(JOY:5)
-IF BL > 0
-EVAL CJOY = %SUBST(HASHES:1:BL)
-ENDIF
-EVAL HDRID = 'OFCCAT'
-EXSR HDR
-EVAL CHDR = HDRLN
-EVAL CSAY = SAY
-EVAL CMSG = *BLANKS
-EVAL CFK = 'F1=Help   F5=Pet   F6=Feed   F7=Play   Enter=Save name   F3=Exit'
- | EXFMT | CATSCR
-SELECT
-WHEN *IN03 = *ON OR *IN12 = *ON
-LEAVE
-WHEN *IN05 = *ON
-EVAL JOY = JOY + 10
-EVAL SAY = %TRIM(CNAME) + ' purrs and leans into your hand.'
-WHEN *IN06 = *ON
-IF FOOD >= 95
-EVAL SAY = %TRIM(CNAME) + ' sniffs the bowl and walks away.  Full.'
-ELSE
-EVAL FOOD = FOOD + 25
-EVAL SAY = %TRIM(CNAME) + ' eats happily.'
-ENDIF
-WHEN *IN07 = *ON
-EVAL JOY = JOY + 15
-EVAL FOOD = FOOD - 5
-EVAL SAY = %TRIM(CNAME) + ' chases the cursor across the screen.'
-OTHER
-EVAL SAY = 'The name tag now says ' + %TRIM(CNAME) + '.'
-ENDSL
-EXSR SAVEC
-ENDDO
-EVAL *INLR = *ON
-SAVEC | BEGSR
-IF FOOD < 0
-EVAL FOOD = 0
-ENDIF
-IF FOOD > 100
-EVAL FOOD = 100
-ENDIF
-IF JOY > 100
-EVAL JOY = 100
-ENDIF
-PGMUSR | CHAIN | CATREC
-IF %FOUND(OVCATP)
-EVAL CTNAME = %TRIML(CNAME)
-EVAL CTFOOD = FOOD
-EVAL CTJOY = JOY
- | TIME | | CTSTMP
- | UPDATE | CATREC
-ENDIF
- | ENDSR
-""")
-# ---------------- OVGAME ----------------
-s = Scr('OVGAME'); s.edit('GMENU', 'G'); s.t(3, 34, 'G A M E S', 'DSPATR(HI)')
-s.t(6, 6, ' 1. Guess the number'); s.t(7, 6, ' 2. Tic-tac-toe'); s.t(8, 6, ' 3. Tetris')
-s.t(10, 3, 'Your record', 'COLOR(BLU)'); s.f('GSC1', 60, 'O', 11, 6, 'COLOR(TRQ)'); s.f('GSC2', 60, 'O', 12, 6, 'COLOR(TRQ)')
-s.f('GSC3', 60, 'O', 13, 6, 'COLOR(TRQ)')
-s.t(20, 3, '===>'); s.f('GSEL', 3, 'B', 20, 8, 'DSPATR(UL)')
-s.edit('GGUESS', 'U'); s.t(4, 3, 'I am thinking of a number from 1 to 100.', 'COLOR(BLU)'); s.f('UINF', 60, 'O', 6, 3, 'DSPATR(HI)')
-s.inp('Your guess', 'UGUESS', 3, 8, lc=False)
-s.edit('GTTT', 'T'); s.t(3, 3, 'You are X.  Put the cursor on a square and press Enter,', 'COLOR(BLU)'); s.t(4, 3, 'or type its number below.', 'COLOR(BLU)')
-for r in range(3):
-    for c in range(3): s.f('TC%d' % (r * 3 + c + 1), 1, 'O', 8 + 2 * r, 32 + 4 * c, 'DSPATR(HI)')
-    s.t(8 + 2 * r, 34, '|', 'COLOR(BLU)'); s.t(8 + 2 * r, 38, '|', 'COLOR(BLU)')
-    s.t(8 + 2 * r, 52, '%d | %d | %d' % (r * 3 + 1, r * 3 + 2, r * 3 + 3), 'COLOR(BLU)')
-    if r < 2: s.t(9 + 2 * r, 31, '---+---+---', 'COLOR(BLU)')
-s.inp('Square (1-9)', 'TMOVE', 1, 15, lc=False); s.f('TINF', 60, 'O', 17, 3, 'DSPATR(HI)')
-s.rec('BLANK'); s.t(1, 2, ' ')
-s.rec('TETRIS', 'OVERLAY'); s.reck('INVITE', ' 45'); s.reck('PUTOVR', ' 46')
-s.f('XHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.ctr(2, 'T E T R I S', 'DSPATR(HI)')
-for i in range(1, 21):
-    s.t(2 + i, 27, '<!', 'COLOR(BLU)'); s.f('XB%02d' % i, 20, 'O', 2 + i, 30, 'OVRDTA', 'COLOR(YLW)'); s.t(2 + i, 51, '!>', 'COLOR(BLU)')
-s.t(23, 27, '<!' + '=' * 22 + '!>', 'COLOR(BLU)')
-for i, tx in enumerate(['F4      Left', 'F5      Right', 'Enter   Turn', 'F6      Turn', 'F7      Down one', 'F8      Drop', '', 'F9      New game', 'F3      Quit']):
-    if tx: s.t(5 + i, 3, tx, 'COLOR(BLU)')
-s.t(4, 56, 'Score'); s.f('XSCO', 8, 'O', 4, 64, 'OVRDTA', 'DSPATR(HI)')
-s.t(5, 56, 'Lines'); s.f('XLIN', 8, 'O', 5, 64, 'OVRDTA', 'DSPATR(HI)')
-s.t(6, 56, 'Best'); s.f('XBST', 8, 'O', 6, 64, 'OVRDTA')
-s.t(8, 56, 'Next', 'COLOR(BLU)')
-for i in range(1, 5): s.f('XN%d' % i, 8, 'O', 8 + i, 58, 'OVRDTA', 'COLOR(TRQ)')
-s.f('XSTA', 22, 'O', 15, 56, 'OVRDTA', 'DSPATR(HI)'); s.f('XST2', 22, 'O', 16, 56, 'OVRDTA', 'DSPATR(HI)')
-s.save()
-prog('OVGAME', [('OVSCORP', 'U')], 'OVGAME', arrds('TCA', 'TC', 1, ['TC%d' % i for i in range(1, 10)]) +
- arrds('XBA', 'XB', 20, ['XB%02d' % i for i in range(1, 21)]) + arrds('XNA', 'XN', 8, ['XN%d' % i for i in range(1, 5)]) +
- [S('BRD', 1, kw='DIM(200)'), S('CR', 5, 0, 'DIM(4)'), S('CCL', 5, 0, 'DIM(4)'), S('TR', 5, 0, 'DIM(4)'), S('TT', 5, 0, 'DIM(4)'),
-  S('PCUR', 5, 0), S('PNXT', 5, 0), S('ROWP', 5, 0), S('COLP', 5, 0), S('NR', 5, 0), S('NC', 5, 0), S('MDR', 5, 0), S('MDC', 5, 0),
-  S('FITOK', 1), S('MOVED', 1), S('GOVER', 1), S('TPTS', 7, 0), S('LINES', 5, 0), S('NCL', 5, 0), S('LASTG', 'Z'), S('NOWT', 'Z'),
-  S('SECS', 9, 0), S('ROWX', 5, 0), S('COLX', 5, 0), S('RR2', 5, 0), S('XLINE', 20), S('XCELL', 2), S('ROWFUL', 1), S('FULLW', 1),
-  S('TANIM', 1), S('KQ', 5, 0), S('POSN', 5, 0), S('KBEST', 7, 0),
-] + DC('CORN1', '1397') + DC('CORN2', '9731') + DC('SQORD', '13792468') + DC('PCS', '10111213111221221011122111122021101121221011122210111220') + [
-  S('NTHR', 5, 0), S('TSQ', 5, 0), S('BSQ', 5, 0), S('MKC', 5, 0), S('BLC', 5, 0), S('FKN', 5, 0), S('FKSQ', 5, 0), S('S1', 5, 0), S('S2', 5, 0), S('W', 5, 0)] +
- [S('SEL', 3), S('SELN', 5, 0), S('KGAME', 10), S('SEED', 9, 0), S('W6', 6), S('SECRET', 5, 0), S('TRIES', 5, 0), S('RES', 1), S('MK', 1),
-  S('WON', 1), S('BEST', 5, 0), S('K', 5, 0), S('L', 5, 0), S('C1', 5, 0), S('C2', 5, 0), S('C3', 5, 0), S('FULL', 1), S('OVER', 1),
-  D('WINL', 'C', kw="'123456789147258369159357'")], """
-KEYS | KLIST
- | KFLD | | KUSER
- | KFLD | | KGAME
- | TIME | | TS
- | MOVE | TS | WSTMP
-EVAL W6 = %SUBST(WSTMP:12:2) + %SUBST(WSTMP:15:2) + %SUBST(WSTMP:18:2)
- | MOVE | W6 | SEED
-DOW *IN03 = *OFF
-EVAL KGAME = 'GUESS'
-EVAL GSC1 = 'Guess the number: not played yet'
-KEYS | CHAIN(N) | SCORREC
-IF %FOUND(OVSCORP)
-EVAL GSC1 = 'Guess the number: ' + %CHAR(SCWIN) + ' solved, best ' + %CHAR(SCBEST) + ' tries'
-ENDIF
-EVAL KGAME = 'TICTACTOE'
-EVAL GSC2 = 'Tic-tac-toe: not played yet'
-KEYS | CHAIN(N) | SCORREC
-IF %FOUND(OVSCORP)
-EVAL GSC2 = 'Tic-tac-toe: ' + %CHAR(SCWIN) + ' won, ' + %CHAR(SCLOSS) + ' lost, ' + %CHAR(SCDRAW) + ' drawn'
-ENDIF
-EVAL KGAME = 'TETRIS'
-EVAL GSC3 = 'Tetris: not played yet'
-KEYS | CHAIN(N) | SCORREC
-IF %FOUND(OVSCORP)
-EVAL GSC3 = 'Tetris: best ' + %CHAR(SCBEST) + ' points in ' + %CHAR(SCWIN) + ' games'
-ENDIF
-""" + hdr('G', 'OFCGAMES', 'F3=Exit   Type a number, or put the cursor on a game, and press Enter') + """
-EVAL GSEL = *BLANKS
-EVAL GMSG = MSG
-EVAL MSG = *BLANKS
- | EXFMT | GMENU
-EXSR CSR
-IF *IN03 = *ON OR *IN12 = *ON
-LEAVE
-ENDIF
-""" + MENUSEL.replace('@F@', 'GSEL').replace('@LAST@', '8') + """
-SELECT
-WHEN SELN = 1
-EXSR GUESS
-WHEN SELN = 2
-EXSR TTT
-WHEN SELN = 3
-EXSR TETRS
-WHEN SELN <> 0
-EVAL MSG = 'That is not one of the choices.'
-ENDSL
-ENDDO
-EVAL *INLR = *ON
-RAND | BEGSR
-EVAL SEED = %REM(SEED * 31 + 17:99991)
- | ENDSR
-* ---- record a result: RES is W, L or D ----
-SCORE | BEGSR
-KEYS | CHAIN | SCORREC
-IF NOT %FOUND(OVSCORP)
-EVAL SCUSER = PGMUSR
-EVAL SCGAME = KGAME
-EVAL SCWIN = 0
-EVAL SCLOSS = 0
-EVAL SCDRAW = 0
-EVAL SCBEST = 0
-ENDIF
-SELECT
-WHEN RES = 'W'
-EVAL SCWIN = SCWIN + 1
-IF KGAME = 'GUESS' AND (SCBEST = 0 OR TRIES < SCBEST)
-EVAL SCBEST = TRIES
-ENDIF
-WHEN RES = 'L'
-EVAL SCLOSS = SCLOSS + 1
-OTHER
-EVAL SCDRAW = SCDRAW + 1
-ENDSL
-IF %FOUND(OVSCORP)
- | UPDATE | SCORREC
-ELSE
- | WRITE | SCORREC
-ENDIF
- | ENDSR
-* ---- guess the number ----
-GUESS | BEGSR
-EXSR RAND
-EVAL SECRET = %REM(SEED:100) + 1
-EVAL TRIES = 0
-EVAL UINF = 'Type a number and press Enter.'
-DOW 1 = 1
-""" + hdr('U', 'OFCGUESS', 'Enter=Guess   F12=Give up') + """
-EVAL UGUESS = *BLANKS
-EVAL UMSG = *BLANKS
- | EXFMT | GGUESS
-IF *IN03 = *ON OR *IN12 = *ON
-EVAL MSG = 'The number was ' + %CHAR(SECRET) + '.'
-LEAVE
-ENDIF
-EVAL NERR = '0'
-EVAL NSTR = %TRIML(UGUESS)
-EXSR TONUM
-IF NERR = '1' OR NVAL < 1 OR NVAL > 100
-EVAL UINF = 'Please type a number from 1 to 100.'
-ITER
-ENDIF
-EVAL TRIES = TRIES + 1
-IF NVAL < SECRET
-EVAL UINF = %CHAR(NVAL) + ' is too low.  Tries so far: ' + %CHAR(TRIES)
-ITER
-ENDIF
-IF NVAL > SECRET
-EVAL UINF = %CHAR(NVAL) + ' is too high.  Tries so far: ' + %CHAR(TRIES)
-ITER
-ENDIF
-EVAL KGAME = 'GUESS'
-EVAL RES = 'W'
-EXSR SCORE
-EVAL MSG = 'Yes, it was ' + %CHAR(SECRET) + '.  You took ' + %CHAR(TRIES) + ' tries.'
-LEAVE
-ENDDO
-""" + INDOFF + """
- | ENDSR
-* ---- the computer's move: win, block, fork, block a fork, centre,
-* ---- opposite corner, corner, side.  It cannot be beaten.
-OMOVE | BEGSR
-EVAL MK = 'O'
-EXSR TRYMV
-IF BEST = 0
-EVAL MK = 'X'
-EXSR TRYMV
-ENDIF
-IF BEST = 0
-EVAL MK = 'O'
-EXSR FORKS
-EVAL BEST = FKSQ
-ENDIF
-IF BEST = 0
-EVAL MK = 'X'
-EXSR FORKS
-IF FKN = 1
-EVAL BEST = FKSQ
-ENDIF
-IF FKN >= 2
-1 | DO | 9 | S2
-IF BEST = 0 AND TC(S2) = ' '
-EVAL TC(S2) = 'O'
-EVAL MK = 'O'
-EXSR CNTTHR
-IF NTHR = 1
-EVAL W = TSQ
-EVAL TC(W) = 'X'
-EVAL MK = 'X'
-EXSR CNTTHR
-EVAL TC(W) = ' '
-IF NTHR < 2
-EVAL BEST = S2
-ENDIF
-ENDIF
-EVAL TC(S2) = ' '
-ENDIF
- | ENDDO
-ENDIF
-ENDIF
-IF BEST = 0 AND TC(5) = ' '
-EVAL BEST = 5
-ENDIF
-IF BEST = 0
-1 | DO | 4 | S2
-EVAL C1 = %SCAN(%SUBST(CORN1:S2:1):'123456789')
-EVAL C2 = %SCAN(%SUBST(CORN2:S2:1):'123456789')
-IF BEST = 0 AND TC(C1) = 'X' AND TC(C2) = ' '
-EVAL BEST = C2
-ENDIF
- | ENDDO
-ENDIF
-IF BEST = 0
-1 | DO | 8 | S2
-EVAL C1 = %SCAN(%SUBST(SQORD:S2:1):'123456789')
-IF BEST = 0 AND TC(C1) = ' '
-EVAL BEST = C1
-ENDIF
- | ENDDO
-ENDIF
- | ENDSR
-* ---- lines where MK has two and one is empty: NTHR, TSQ
-CNTTHR | BEGSR
-EVAL NTHR = 0
-1 | DO | 8 | L
-EVAL C1 = %SCAN(%SUBST(WINL:L*3-2:1):'123456789')
-EVAL C2 = %SCAN(%SUBST(WINL:L*3-1:1):'123456789')
-EVAL C3 = %SCAN(%SUBST(WINL:L*3:1):'123456789')
-EVAL MKC = 0
-EVAL BLC = 0
-IF TC(C1) = MK
-EVAL MKC = MKC + 1
-ENDIF
-IF TC(C1) = ' '
-EVAL BLC = BLC + 1
-EVAL BSQ = C1
-ENDIF
-IF TC(C2) = MK
-EVAL MKC = MKC + 1
-ENDIF
-IF TC(C2) = ' '
-EVAL BLC = BLC + 1
-EVAL BSQ = C2
-ENDIF
-IF TC(C3) = MK
-EVAL MKC = MKC + 1
-ENDIF
-IF TC(C3) = ' '
-EVAL BLC = BLC + 1
-EVAL BSQ = C3
-ENDIF
-IF MKC = 2 AND BLC = 1
-EVAL NTHR = NTHR + 1
-EVAL TSQ = BSQ
-ENDIF
- | ENDDO
- | ENDSR
-* ---- squares where MK makes two threats at once: FKN, FKSQ
-FORKS | BEGSR
-EVAL FKN = 0
-EVAL FKSQ = 0
-1 | DO | 9 | S1
-IF TC(S1) = ' '
-EVAL TC(S1) = MK
-EXSR CNTTHR
-EVAL TC(S1) = ' '
-IF NTHR >= 2
-EVAL FKN = FKN + 1
-IF FKSQ = 0
-EVAL FKSQ = S1
-ENDIF
-ENDIF
-ENDIF
- | ENDDO
- | ENDSR
-* ---- Tetris ----
-TETRS | BEGSR
-EVAL KGAME = 'TETRIS'
-EXSR NEWG
-EVAL FULLW = '1'
-EVAL TANIM = '1'
-DOW 1 = 1
- | TIME | | NOWT
-IF GOVER = '0'
-NOWT | SUBDUR | LASTG | SECS:*S
-IF SECS >= 1
-EVAL LASTG = NOWT
-EXSR GRAV
-ENDIF
-ENDIF
-EXSR DRAWT
-IF TANIM = '1'
-EVAL *IN45 = *ON
-IF FULLW = '1'
-EVAL *IN46 = *OFF
- | WRITE | BLANK
-ELSE
-EVAL *IN46 = *ON
-ENDIF
- | WRITE | TETRIS
-EVAL FULLW = '0'
- | READ | OVGAME | | 5152
-IF *IN51 = *ON
-EVAL *IN51 = *OFF
-IF DSPSTS <> 1331
-EVAL TANIM = '0'
-EVAL FULLW = '1'
-ENDIF
-ITER
-ENDIF
-ELSE
-EVAL *IN45 = *OFF
-EVAL *IN46 = *OFF
- | EXFMT | TETRIS
-ENDIF
-IF *IN03 = *ON OR *IN12 = *ON
-LEAVE
-ENDIF
-IF *IN09 = *ON
-EXSR NEWG
-ITER
-ENDIF
-IF GOVER = '1'
-ITER
-ENDIF
-SELECT
-WHEN *IN04 = *ON
-EVAL MDR = 0
-EVAL MDC = -1
-EXSR TRYMOV
-WHEN *IN05 = *ON
-EVAL MDR = 0
-EVAL MDC = 1
-EXSR TRYMOV
-WHEN *IN07 = *ON
-EXSR GRAV
-EVAL LASTG = NOWT
-WHEN *IN08 = *ON
-EVAL MDR = 1
-EVAL MDC = 0
-EVAL MOVED = '1'
-DOW MOVED = '1'
-EXSR TRYMOV
-ENDDO
-EXSR LOCK
-EVAL LASTG = NOWT
-OTHER
-EXSR ROTATE
-ENDSL
-ENDDO
-EVAL *IN45 = *OFF
-EVAL *IN46 = *OFF
-""" + INDOFF + """
- | ENDSR
-NEWG | BEGSR
-EVAL BRD = *BLANK
-EVAL TPTS = 0
-EVAL LINES = 0
-EVAL GOVER = '0'
-EVAL XSTA = *BLANKS
-EVAL XST2 = *BLANKS
-EVAL KBEST = 0
-KEYS | CHAIN(N) | SCORREC
-IF %FOUND(OVSCORP)
-EVAL KBEST = SCBEST
-ENDIF
-EVAL XBST = %CHAR(KBEST)
-EXSR RAND
-EVAL PNXT = %REM(SEED:7) + 1
-EXSR SPAWN
- | TIME | | LASTG
-EVAL HDRID = 'OFCTETRIS'
-EXSR HDR
-EVAL XHDR = HDRLN
-EVAL FULLW = '1'
- | ENDSR
-* ---- piece PCUR into CR and CCL (rows and columns 0 to 3)
-LOADP | BEGSR
-1 | DO | 4 | KQ
-EVAL POSN = (PCUR - 1) * 8 + KQ * 2 - 1
-EVAL CR(KQ) = %SCAN(%SUBST(PCS:POSN:1):'0123456789') - 1
-EVAL CCL(KQ) = %SCAN(%SUBST(PCS:POSN+1:1):'0123456789') - 1
- | ENDDO
- | ENDSR
-SPAWN | BEGSR
-EVAL PCUR = PNXT
-EXSR RAND
-EVAL PNXT = %REM(SEED:7) + 1
-EXSR LOADP
-EVAL ROWP = 0
-EVAL COLP = 4
-1 | DO | 4 | KQ
-EVAL TR(KQ) = CR(KQ)
-EVAL TT(KQ) = CCL(KQ)
- | ENDDO
-EVAL NR = ROWP
-EVAL NC = COLP
-EXSR FITS
-IF FITOK = '0'
-EVAL GOVER = '1'
-EVAL XSTA = '   G A M E   O V E R'
-EVAL XST2 = '   F9 plays again'
-EXSR TSCORE
-ENDIF
- | ENDSR
-* ---- do TR and TT fit at row NR, column NC: FITOK ----
-FITS | BEGSR
-EVAL FITOK = '1'
-1 | DO | 4 | KQ
-EVAL ROWX = NR + TR(KQ)
-EVAL COLX = NC + TT(KQ)
-IF COLX < 1 OR COLX > 10 OR ROWX > 20
-EVAL FITOK = '0'
-ELSE
-IF ROWX >= 1
-IF BRD((ROWX - 1) * 10 + COLX) <> ' '
-EVAL FITOK = '0'
-ENDIF
-ENDIF
-ENDIF
- | ENDDO
- | ENDSR
-* ---- move by MDR rows and MDC columns if it fits: MOVED ----
-TRYMOV | BEGSR
-1 | DO | 4 | KQ
-EVAL TR(KQ) = CR(KQ)
-EVAL TT(KQ) = CCL(KQ)
- | ENDDO
-EVAL NR = ROWP + MDR
-EVAL NC = COLP + MDC
-EXSR FITS
-EVAL MOVED = FITOK
-IF FITOK = '1'
-EVAL ROWP = NR
-EVAL COLP = NC
-ENDIF
- | ENDSR
-ROTATE | BEGSR
-1 | DO | 4 | KQ
-EVAL TR(KQ) = CCL(KQ)
-EVAL TT(KQ) = 3 - CR(KQ)
- | ENDDO
-EVAL NR = ROWP
-EVAL NC = COLP
-EXSR FITS
-IF FITOK = '0'
-EVAL NC = COLP - 1
-EXSR FITS
-ENDIF
-IF FITOK = '0'
-EVAL NC = COLP + 1
-EXSR FITS
-ENDIF
-IF FITOK = '1'
-EVAL COLP = NC
-1 | DO | 4 | KQ
-EVAL CR(KQ) = TR(KQ)
-EVAL CCL(KQ) = TT(KQ)
- | ENDDO
-ENDIF
- | ENDSR
-GRAV | BEGSR
-EVAL MDR = 1
-EVAL MDC = 0
-EXSR TRYMOV
-IF MOVED = '0'
-EXSR LOCK
-ENDIF
- | ENDSR
-* ---- fix the piece, clear full rows, bring the next piece
-LOCK | BEGSR
-1 | DO | 4 | KQ
-EVAL ROWX = ROWP + CR(KQ)
-EVAL COLX = COLP + CCL(KQ)
-IF ROWX >= 1
-EVAL BRD((ROWX - 1) * 10 + COLX) = 'X'
-ENDIF
- | ENDDO
-EVAL NCL = 0
-EVAL ROWX = 20
-DOW ROWX >= 1
-EVAL ROWFUL = '1'
-1 | DO | 10 | COLX
-IF BRD((ROWX - 1) * 10 + COLX) = ' '
-EVAL ROWFUL = '0'
-ENDIF
- | ENDDO
-IF ROWFUL = '1'
-EVAL NCL = NCL + 1
-EVAL RR2 = ROWX
-DOW RR2 >= 2
-1 | DO | 10 | COLX
-EVAL BRD((RR2 - 1) * 10 + COLX) = BRD((RR2 - 2) * 10 + COLX)
- | ENDDO
-EVAL RR2 = RR2 - 1
-ENDDO
-1 | DO | 10 | COLX
-EVAL BRD(COLX) = ' '
- | ENDDO
-ELSE
-EVAL ROWX = ROWX - 1
-ENDIF
-ENDDO
-SELECT
-WHEN NCL = 1
-EVAL TPTS = TPTS + 100
-WHEN NCL = 2
-EVAL TPTS = TPTS + 300
-WHEN NCL = 3
-EVAL TPTS = TPTS + 500
-WHEN NCL = 4
-EVAL TPTS = TPTS + 800
-ENDSL
-IF TPTS > 99999
-EVAL TPTS = 99999
-ENDIF
-EVAL LINES = LINES + NCL
-EXSR SPAWN
- | ENDSR
-DRAWT | BEGSR
-1 | DO | 20 | ROWX
-EVAL XLINE = *BLANKS
-1 | DO | 10 | COLX
-EVAL XCELL = ' .'
-IF BRD((ROWX - 1) * 10 + COLX) <> ' '
-EVAL XCELL = '[]'
-ENDIF
-IF GOVER = '0'
-1 | DO | 4 | KQ
-IF ROWP + CR(KQ) = ROWX AND COLP + CCL(KQ) = COLX
-EVAL XCELL = '[]'
-ENDIF
- | ENDDO
-ENDIF
-EVAL %SUBST(XLINE:COLX * 2 - 1:2) = XCELL
- | ENDDO
-EVAL XB(ROWX) = XLINE
- | ENDDO
-EVAL XNA = *BLANKS
-1 | DO | 4 | KQ
-EVAL POSN = (PNXT - 1) * 8 + KQ * 2 - 1
-EVAL ROWX = %SCAN(%SUBST(PCS:POSN:1):'0123456789')
-EVAL COLX = %SCAN(%SUBST(PCS:POSN+1:1):'0123456789') - 1
-EVAL %SUBST(XN(ROWX):COLX * 2 + 1:2) = '[]'
- | ENDDO
-EVAL XSCO = %CHAR(TPTS)
-EVAL XLIN = %CHAR(LINES)
- | ENDSR
-* ---- a finished game: SCWIN counts games, SCBEST is the top score
-TSCORE | BEGSR
-KEYS | CHAIN | SCORREC
-IF NOT %FOUND(OVSCORP)
-EVAL SCUSER = PGMUSR
-EVAL SCGAME = KGAME
-EVAL SCWIN = 0
-EVAL SCLOSS = 0
-EVAL SCDRAW = 0
-EVAL SCBEST = 0
-ENDIF
-EVAL SCWIN = SCWIN + 1
-IF TPTS > SCBEST
-EVAL SCBEST = TPTS
-EVAL XST2 = '   A new best score!'
-ENDIF
-IF %FOUND(OVSCORP)
- | UPDATE | SCORREC
-ELSE
- | WRITE | SCORREC
-ENDIF
- | ENDSR
-* ---- does MK hold a full line: sets WON ----
-CHKWIN | BEGSR
-EVAL WON = '0'
-1 | DO | 8 | L
-EVAL C1 = %SCAN(%SUBST(WINL:L*3-2:1):'123456789')
-EVAL C2 = %SCAN(%SUBST(WINL:L*3-1:1):'123456789')
-EVAL C3 = %SCAN(%SUBST(WINL:L*3:1):'123456789')
-IF TC(C1) = MK AND TC(C2) = MK AND TC(C3) = MK
-EVAL WON = '1'
-ENDIF
- | ENDDO
- | ENDSR
-* ---- find a square that completes a line for MK: sets BEST ----
-TRYMV | BEGSR
-EVAL BEST = 0
-1 | DO | 9 | K
-IF TC(K) = ' ' AND BEST = 0
-EVAL TC(K) = MK
-EXSR CHKWIN
-IF WON = '1'
-EVAL BEST = K
-ENDIF
-EVAL TC(K) = ' '
-ENDIF
- | ENDDO
- | ENDSR
-ISFULL | BEGSR
-EVAL FULL = '1'
-1 | DO | 9 | K
-IF TC(K) = ' '
-EVAL FULL = '0'
-ENDIF
- | ENDDO
- | ENDSR
-* ---- tic-tac-toe ----
-TTT | BEGSR
-EVAL TCA = *BLANKS
-EVAL OVER = '0'
-EVAL TINF = 'Your move.'
-EVAL KGAME = 'TICTACTOE'
-DOW 1 = 1
-""" + hdr('T', 'OFCTTT', 'Enter=Move   F5=New game   F12=Back') + """
-EVAL TMOVE = *BLANK
-EVAL TMSG = *BLANKS
- | EXFMT | GTTT
-EXSR CSR
-IF *IN03 = *ON OR *IN12 = *ON
-LEAVE
-ENDIF
-IF *IN05 = *ON OR OVER = '1'
-EVAL TCA = *BLANKS
-EVAL OVER = '0'
-EVAL TINF = 'New game.  Your move.'
-ITER
-ENDIF
-EVAL K = %SCAN(TMOVE:'123456789')
-IF TMOVE = ' '
-EVAL K = 0
-IF (CSRROW = 8 OR CSRROW = 10 OR CSRROW = 12) AND CSRCOL >= 31 AND CSRCOL <= 41
-EVAL K = %DIV(CSRROW - 8:2) * 3 + %DIV(CSRCOL - 31:4) + 1
-ENDIF
-ENDIF
-IF K < 1 OR K > 9
-EVAL TINF = 'Pick a square with the cursor, or type 1 to 9.'
-ITER
-ENDIF
-IF TC(K) <> ' '
-EVAL TINF = 'That square is taken.'
-ITER
-ENDIF
-EVAL TC(K) = 'X'
-EVAL MK = 'X'
-EXSR CHKWIN
-IF WON = '1'
-EVAL RES = 'W'
-EXSR SCORE
-EVAL OVER = '1'
-EVAL TINF = 'You win!  Press Enter for a new game.'
-ITER
-ENDIF
-EXSR ISFULL
-IF FULL = '1'
-EVAL RES = 'D'
-EXSR SCORE
-EVAL OVER = '1'
-EVAL TINF = 'A draw.  Press Enter for a new game.'
-ITER
-ENDIF
-EXSR OMOVE
-EVAL TC(BEST) = 'O'
-EVAL MK = 'O'
-EXSR CHKWIN
-IF WON = '1'
-EVAL RES = 'L'
-EXSR SCORE
-EVAL OVER = '1'
-EVAL TINF = 'The computer wins.  Press Enter for a new game.'
-ITER
-ENDIF
-EXSR ISFULL
-IF FULL = '1'
-EVAL RES = 'D'
-EXSR SCORE
-EVAL OVER = '1'
-EVAL TINF = 'A draw.  Press Enter for a new game.'
-ITER
-ENDIF
-EVAL TINF = 'The computer took square ' + %CHAR(BEST) + '.  Your move.'
-ENDDO
-""" + INDOFF + """
- | ENDSR
-""", dspkw='MAXDEV(*FILE)')
 # ---------------- CL ----------------
 SRC['OVSYSN.CLLE'] = ["/* OVSYSN - return the system name for the banner */", "PGM        PARM(&N)", "  DCL        VAR(&N) TYPE(*CHAR) LEN(8)", "  RTVNETA    SYSNAME(&N)", "ENDPGM"]
 SRC['OFFMNUC.CLLE'] = ["/* OFFMNUC - program behind the GO OFFICE menu */", "PGM        PARM(&MNU &MNULIB &RTNCDE)",
  "  DCL        VAR(&MNU)    TYPE(*CHAR) LEN(10)", "  DCL        VAR(&MNULIB) TYPE(*CHAR) LEN(10)", "  DCL        VAR(&RTNCDE) TYPE(*CHAR) LEN(2)",
  "  ADDLIBLE   LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)", "  CALL       PGM(OFFICE/OFFMENU)", "  MONMSG     MSGID(CPF0000)",
  "  CHGVAR     VAR(&RTNCDE) VALUE(X'FFFF')", "ENDPGM"]
-PFS = ['OVUSERP', 'OVLOGP', 'OVGRPP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVTASKP', 'OVPHONP', 'OVCATP', 'OVSCORP', 'OVCHATP',
+PFS = ['OVUSERP', 'OVLOGP', 'OVGRPP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVCHATP',
        'OVCONFP', 'OVTOPP', 'OVPOSTP', 'OVPSTLP', 'OVVOTEP', 'OVKARMP', 'OVONLP', 'OVMDELP', 'OVKGIVP']
-DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT',
+DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
        'OVCONF', 'OVTOPC', 'OVPOST']
-PG = ['OVLOG', 'OVPRT', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVTASK', 'OVPHON', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVCAT', 'OVGAME', 'OVFIND', 'OVCHAT',
+PG = ['OVLOG', 'OVPRT', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
       'OVCONF', 'OVTOPC', 'OVPOST']
-# The calendar, documents and spreadsheets were removed.  Their programs and
-# screen files are deleted from an older installation; their data files
-# (OVCALP, OVPREFP, OVCAUTP, OVROOMP, OVHOLP, OVDOCP, OVDOCLP, OVSHTP and
-# OVSHCP) are left alone, so nothing anyone stored is lost.
-OLDCAL = ['OVCAL', 'OVREMD', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET', 'OVDOC', 'OVSHEET']
-B = ["/* BLDOFF - build 5250BBS (RPG IV).  Re-runnable.                   */",
+# The calendar, documents, spreadsheets, games, the office cat, tasks and
+# the phone book were removed.  Their programs and screen files are deleted
+# from an older installation; their data files (OVCALP, OVPREFP, OVCAUTP,
+# OVROOMP, OVHOLP, OVDOCP, OVDOCLP, OVSHTP, OVSHCP, OVCATP, OVSCORP, OVTASKP
+# and OVPHONP) are left alone, so nothing anyone stored is lost.
+OLDCAL = ['OVCAL', 'OVREMD', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET', 'OVDOC', 'OVSHEET', 'OVCAT', 'OVGAME',
+          'OVTASK', 'OVPHON']
+B = ["/* BLDBBS - build 5250BBS (RPG IV).  Re-runnable.                   */",
  "/* It carries on past a failed compile and lists every failure.      */", "PGM", "",
  "  DCL        VAR(&FAIL) TYPE(*CHAR) LEN(400)", "  DCL        VAR(&MSG) TYPE(*CHAR) LEN(500)", "  DCL        VAR(&INUSE) TYPE(*CHAR) LEN(1)", "",
  "  CRTLIB     LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)", "  ADDLIBLE   LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)",
@@ -1475,7 +681,9 @@ for n in PFS:
     B += ["  CHKOBJ     OBJ(OFFICE/%s) OBJTYPE(*FILE)" % n, "  MONMSG     MSGID(CPF9801) EXEC(DO)",
           "    CRTPF      FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n)] + ['  ' + x for x in MON(n)] + ["  ENDDO"]
 B += ["", "  /* removed apps: stop the reminder job, drop their programs     */",
-      "  ENDJOB     JOB(OVREMIND) OPTION(*IMMED)", "  MONMSG     MSGID(CPF0000)"]
+      "  ENDJOB     JOB(OVREMIND) OPTION(*IMMED)", "  MONMSG     MSGID(CPF0000)",
+      "  /* the build script used to be called BLDOFF                   */",
+      "  DLTPGM     PGM(OFFICE/BLDOFF)", "  MONMSG     MSGID(CPF0000)"]
 for n in OLDCAL:
     B += ["  DLTPGM     PGM(OFFICE/%s)" % n, "  MONMSG     MSGID(CPF0000)"]
     if n != 'OVREMD': B += ["  DLTF       FILE(OFFICE/%s)" % n, "  MONMSG     MSGID(CPF0000)"]
@@ -1491,9 +699,9 @@ for n in DSP:
           "  DLCOBJ     OBJ((OFFICE/%s *FILE *EXCL))" % n,
           "  MONMSG     MSGID(CPF0000)",
           "  IF         COND(&INUSE *EQ '1') THEN(GOTO CMDLBL(S%s))" % n]
-    B += ["  CRTDSPF    FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n) + (' +' if n in ('OVCHAT', 'OVGAME') else '')]
-    if n == 'OVGAME': B += ["               WAITRCD(1) DFRWRT(*NO)"]
-    if n == 'OVCHAT': B += ["               WAITRCD(2) DFRWRT(*NO)"]
+    B += ["  CRTDSPF    FILE(OFFICE/%s) SRCFILE(OFFICE/QDDSSRC) SRCMBR(%s)" % (n, n) + (' +' if n == 'OVCHAT' else '')]
+    # OVCHAT's READ waits two seconds (WAITRCD) so the chat can refresh itself
+    if n == 'OVCHAT': B += ["               WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)"]
     B += MON(n + ' screens') + [" S%s:" % n + ' ' * (11 - len(n)) + "CHGVAR     VAR(&INUSE) VALUE('0')"]
 B += ["  CRTPRTF    FILE(OFFICE/OVPRTF) SRCFILE(OFFICE/QDDSSRC) SRCMBR(OVPRTF)"] + MON('OVPRTF') + [""]
 for n in ['OVSYSN', 'OFFMNUC']: B += ["  CRTBNDCL   PGM(OFFICE/%s) SRCFILE(OFFICE/QCLSRC) SRCMBR(%s)" % (n, n)] + MON(n)
@@ -1508,4 +716,4 @@ B += ["", "  GRTOBJAUT  OBJ(OFFICE/*ALL) OBJTYPE(*ALL) USER(*PUBLIC) AUT(*CHANGE
  "  IF         COND(&FAIL *EQ ' ') THEN(CHGVAR VAR(&MSG) +", "               VALUE('5250BBS built.  Type GO OFFICE/BBS'))",
  "  ELSE       CMD(CHGVAR VAR(&MSG) VALUE('Build FAILED for:' *BCAT &FAIL))",
  "  SNDPGMMSG  MSG(&MSG) MSGTYPE(*COMP)", "", "ENDPGM"]
-SRC['BLDOFF.CLLE'] = B
+SRC['BLDBBS.CLLE'] = B

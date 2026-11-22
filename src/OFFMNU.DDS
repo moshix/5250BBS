@@ -16,27 +16,24 @@
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HMNUREC)
      A            MHDR          78A  O  1  2DSPATR(HI)
-     A                                  2 34'5 2 5 0 B B S'
+     A                                  2 25'Bulletin Board System for OS/400'
      A                                      DSPATR(HI)
-     A                                  3 25'Bulletin Board System for OS/400'
-     A                                  4  3'Select one of the following:'
-     A            MLAST         33A  O  4 46COLOR(BLU)
-     A                                  6  8' 1. Conferences'
-     A                                  7  8' 2. Group chat'
-     A                                  8  8' 3. Mail and messages'
-     A                                  9  8' 4. Notes, tasks and phone book'
-     A                                 10  8' 5. Search posts'
-     A                                 11  8' 6. User directory'
-     A                                 12  8' 7. Games and the office cat'
-     A                                 13  8' 8. Printed output'
-     A                                 14  8' 9. My profile'
-     A                                 15  8'10. Administration'
-     A            MI01          20A  O  6 41DSPATR(HI)
-     A            MI02          20A  O  7 41DSPATR(HI)
-     A            MI03          20A  O  8 41DSPATR(HI)
-     A            MI04          20A  O  9 41DSPATR(HI)
-     A            MI05          20A  O 14 41DSPATR(HI)
-     A                                 18  8'90. Sign off'
+     A                                  3  3'Select one of the following:'
+     A            MLAST         33A  O  3 46COLOR(BLU)
+     A                                  5  8' 1. Conferences'
+     A                                  6  8' 2. Group chat'
+     A                                  7  8' 3. Mail and messages'
+     A                                  8  8' 4. Notes'
+     A                                  9  8' 5. Search posts'
+     A                                 10  8' 6. User directory'
+     A                                 11  8' 7. Printed output'
+     A                                 12  8' 8. My profile'
+     A                                 13  8' 9. Administration'
+     A            MI01          20A  O  5 41DSPATR(HI)
+     A            MI02          20A  O  6 41DSPATR(HI)
+     A            MI03          20A  O  7 41DSPATR(HI)
+     A            MI05          20A  O 12 41DSPATR(HI)
+     A                                 15  8'90. Sign off'
      A            MSGN          52A  O 21 27
      A                                 21  3'Selection . . .'
      A            MSEL           3A  B 21 20DSPATR(UL)
@@ -99,24 +96,23 @@
      A                                       everyone who is in it.'
      A                                  8  3' 3  Mail and messages: memos and o-
      A                                      ne-line messages to other users.'
-     A                                  9  3' 4  Notes, tasks and phone book: a-
-     A                                       menu of your own organizer.'
+     A                                  9  3' 4  Notes: your own private notepa-
+     A                                      d.'
      A                                 10  3' 5  Search posts: find a word in e-
      A                                      very conference post.'
      A                                 11  3' 6  User directory: who is enrolle-
      A                                      d.'
-     A                                 12  3' 7  Games and the office cat.'
-     A                                 13  3' 8  Printed output: everything you-
+     A                                 12  3' 7  Printed output: everything you-
      A                                       printed with a Print key.'
-     A                                 14  3' 9  My profile: your name, phone a-
+     A                                 13  3' 8  My profile: your name, phone a-
      A                                      nd pop-up messages.'
-     A                                 15  3'10  Administration: for administra-
+     A                                 14  3' 9  Administration: for administra-
      A                                      tors only.'
-     A                                 17  3'The counts show topics with new po-
+     A                                 16  3'The counts show topics with new po-
      A                                      sts since your last visit, who is'
-     A                                 18  3'chatting, new mail and messages, o-
-     A                                      pen tasks and your karma.'
-     A                                 19  3'F3 or 90 signs off.  F5 refreshes -
+     A                                 17  3'chatting, new mail and messages an-
+     A                                      d your karma.'
+     A                                 18  3'F3 or 90 signs off.  F5 refreshes -
      A                                      the counts.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)
@@ -145,7 +141,7 @@
      A                                      ress Enter, or put the cursor on it'
      A                                  4  3'and press Enter.'
      A                                  6  3'The counts show new mail and messa-
-     A                                      ges, and open tasks.'
+     A                                      ges.'
      A                                  7  3'F12 goes back to the main menu.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

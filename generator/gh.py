@@ -6,18 +6,17 @@ H('MNUREC', 'Main menu', 'Type the number of an option and press Enter.', CUR, '
   ' 1  Conferences: topics and posts on every subject, likes and karma.',
   ' 2  Group chat: one room shared by everyone who is in it.',
   ' 3  Mail and messages: memos and one-line messages to other users.',
-  ' 4  Notes, tasks and phone book: a menu of your own organizer.',
+  ' 4  Notes: your own private notepad.',
   ' 5  Search posts: find a word in every conference post.',
   ' 6  User directory: who is enrolled.',
-  ' 7  Games and the office cat.',
-  ' 8  Printed output: everything you printed with a Print key.',
-  ' 9  My profile: your name, phone and pop-up messages.',
-  '10  Administration: for administrators only.', '',
+  ' 7  Printed output: everything you printed with a Print key.',
+  ' 8  My profile: your name, phone and pop-up messages.',
+  ' 9  Administration: for administrators only.', '',
   'The counts show topics with new posts since your last visit, who is',
-  'chatting, new mail and messages, open tasks and your karma.',
+  'chatting, new mail and messages and your karma.',
   'F3 or 90 signs off.  F5 refreshes the counts.')
 H('SUBM', 'Menu', 'Type the number of an option and press Enter, or put the cursor on it', 'and press Enter.', '',
-  'The counts show new mail and messages, and open tasks.', 'F12 goes back to the main menu.')
+  'The counts show new mail and messages.', 'F12 goes back to the main menu.')
 H('PROF', 'My profile', 'Your name, department and phone are shown to other users in the user',
   'directory and in the list that F4 opens when they address a message.', '',
   'Pop-up messages: Y makes new mail and messages appear on',
@@ -34,8 +33,10 @@ H('LKSCR', 'User directory', 'Everyone enrolled on the board, with department an
 H('MLIST', 'Message Center', 'Short messages sent to you, newest first.  Unread ones are bright and',
   'marked with a star.  The tabs show whether you are looking at your inbox',
   'or the messages you have sent.  F10 switches between them.', '',
-  'Options: 4 deletes, 5 shows the message in the box at the bottom, R replies.', CUR, '',
+  'Options: 4 deletes, 5 shows the whole message, R replies.', CUR, '',
   'F6 sends a new message.  F9 sends one to everybody.', 'F4 searches all of your office items.', PG)
+H('MVIEW', 'Display Message', 'Who sent the message, to whom, when, and what it says.', '',
+  'Showing a message marks it as read.  Enter or F12 goes back to the list.')
 H('MSEND', 'Send a message', 'Type who it is for and one line of text, then press Enter.', '',
   'To can be a user ID, the name of a distribution group, or ALL for everyone.', F4U, '',
   'The person also gets a system message telling them it has arrived.')
@@ -54,24 +55,10 @@ H('LCOMP', 'Compose mail', 'Fill in who it is for, a subject and up to eight lin
   'To can be a user ID, the name of a distribution group, or ALL for everyone.', F4U, '', 'F12 leaves without sending.')
 H('LREAD', 'Read mail', 'F6 replies to the sender.', 'F9 forwards the memo to someone else, with the text copied in.',
   'F10 prints the memo.  Find it under Printed output on the main menu.', 'Enter or F12 goes back to the list.')
-H('NLIST', 'Notepad', 'Your own notes, oldest first, on a yellow pad.  Nobody else can see them.', '',
+H('NLIST', 'Notepad', 'Your own notes, oldest first.  Nobody else can see them.', '',
   'Type a word in Find and press Enter to show only the notes that contain it.', 'Options: 2 changes a note, 4 deletes it.', CUR, '',
   'F6 writes a new note.  F9 prints all of your notes.', PG)
 H('NEDIT', 'Write a note', 'Type the note and press Enter to save it.  F12 leaves without saving.')
-H('TLIST', 'To-do list', 'Your to-do list.  [X] marks a finished task.  The letter is the priority:',
-  'H high, M medium, L low.  Finished tasks are blue, overdue ones red.',
-  'The progress bar shows how much of the list is done.', '',
-  'Options: 2 marks a task done, 9 reopens it, 4 deletes it.', 'Cursor on a task and Enter marks it done.', '',
-  'F6 adds a task.  F9 prints the list.  F11 removes every finished task.', PG)
-H('TADD', 'Add a task', 'Type what needs doing.  The due date and priority are optional.', '',
-  'Due date: month/day, such as 3/15, or month/day/year.', 'Priority: H, M or L.  Anything else is taken as M.')
-H('PLIST', 'Phone book', 'Your own contacts, in name order.  The card on the right shows one entry.', '',
-  'Type part of a name, number or note in Find and press Enter to search.',
-  'Put the cursor on a letter of the alphabet line and press Enter to list',
-  'only names starting with it.  The * at the end shows every name again.', '',
-  'Options: 5 shows the card, 2 changes an entry, 4 deletes it.',
-  'Cursor on a name and Enter also shows its card.', '', 'F6 adds an entry.  F9 prints the phone book.', PG)
-H('PADD', 'Phone book entry', 'Only the name is required.  Press Enter to save, F12 to leave unchanged.')
 H('CMAIN', 'Calendar', 'The top of the screen shows one month.  > marks the day you are looking at',
   'and * marks days that have appointments.  The lower half lists that day.', '',
   'To open another day, put the cursor on it and press Enter, or type a date',
@@ -119,16 +106,6 @@ H('VLIST', 'Activity log', 'Newest entries first, like a terminal.  Each line sh
   'the action and a short detail.', '', 'Type part of a user, area or action in Find and press Enter to filter.', 'F9 prints what is listed.', PG)
 H('SSTAT', 'Statistics', 'The upper bars show how many items of each kind are stored.',
   'The lower bars show the users with the most activity log entries.', 'Press Enter to go back.')
-H('CATSCR', 'The office cat', 'Every user has a cat.  It gets hungrier and less happy as the hours pass.', '',
-  'F5 pets it.  F6 feeds it.  F7 plays with it.', 'Type a new name and press Enter to rename it.')
-H('GMENU', 'Games', 'Type 1, 2 or 3 and press Enter, or put the cursor on a game and press',
-  'Enter.  Your record for each game is shown below the list.')
-H('GGUESS', 'Guess the number', 'Type a number from 1 to 100 and press Enter.  You are told whether the',
-  'secret number is higher or lower.  Fewer tries is better.  F12 gives up.')
-H('GTTT', 'Tic-tac-toe', 'You are X and move first.  Put the cursor on an empty square and press',
-  'Enter, or type the number of the square.  The computer answers as O.', '',
-  'The computer plays perfectly, so the best you can do is a draw.  It will',
-  'win if you make a mistake.', '', 'F5 starts a new game.  F12 goes back.')
 H('FLIST', 'Search posts', 'Type a word or part of one after Look for and press Enter.  Capitals', 'do not matter.', '',
   'Every post in every conference is searched; mail, messages and your',
   'own notes are not.  Each post that matches is listed once, with its',
@@ -139,23 +116,11 @@ H('FLIST', 'Search posts', 'Type a word or part of one after Look for and press 
 
 pf('OVCHATP', 'CHATREC', [A('CHROOM', 20), Z('CHSTMP'), A('CHFROM', 10), A('CHTEXT', 60)], ['CHROOM', 'CHSTMP'])
 H('CHATSCR', 'Group chat', 'One chat room shared by everyone on the board.  Online, on line 2,',
-  'lists who is in the room now.  The screen refreshes by itself every two',
-  'seconds, so new lines appear as they are written.', '',
-  'Type what you want to say and press Enter to send it.', '',
+  'lists who is in the room.', '',
+  'Type what you want to say and press Enter to send it.  Enter also shows',
+  'the lines other people have written since; press it with Say empty to',
+  'look for new lines without sending anything.', '',
   'F7 scrolls up to older lines, nineteen at a time, all the way back to',
-  'the first line ever written.  F8 scrolls down again.  While you look at',
-  'older lines they stay still; only the list of who is here refreshes.',
-  'F5 jumps back to the newest lines.', '',
-  'F3 leaves the chat.  Everyone sees when you join and leave.', '',
-  'If the screen does not refresh by itself on your display, press Enter', 'or F5 to see new lines.')
-
-H('TETRIS', 'Tetris', 'Fit the falling pieces together.  A full row disappears and scores:',
-  '100 points for one row, 300 for two, 500 for three and 800 for four.', '',
-  'F4 moves left, F5 moves right.  Enter or F6 turns the piece.',
-  'F7 moves it down one row, F8 drops it to the bottom.', '',
-  'A piece falls one row each second.  The game ends when there is no room',
-  'for the next piece.  F9 starts a new game and F3 leaves.', '',
-  'Your best score is kept and shown on the games menu.', '',
-  'If pieces do not fall by themselves on your display, press Enter to let',
-  'time pass.')
-HELP['SAYREC'] = HELP['CHATSCR']
+  'the first line ever written, and F8 scrolls down again.  While you look',
+  'back the lines stay still.  F5 jumps back to the newest lines.', '',
+  'F3 leaves the chat.')

@@ -20,116 +20,45 @@
      A                                  3  3'Find . . .'
      A            NFND          30A  B  3 14CHECK(LC)
      A                                      DSPATR(UL)
-     A            NCOL          74A  O  4  4COLOR(BLU)
+     A            NCOL          74A  O  6  4COLOR(WHT)
      A            NOP01          2A  I  7  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN01         66A  O  7  9COLOR(YLW)
+     A            NLN01         66A  O  7  9
      A            NOP02          2A  I  8  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN02         66A  O  8  9COLOR(YLW)
+     A            NLN02         66A  O  8  9
      A            NOP03          2A  I  9  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN03         66A  O  9  9COLOR(YLW)
+     A            NLN03         66A  O  9  9
      A            NOP04          2A  I 10  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN04         66A  O 10  9COLOR(YLW)
+     A            NLN04         66A  O 10  9
      A            NOP05          2A  I 11  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN05         66A  O 11  9COLOR(YLW)
+     A            NLN05         66A  O 11  9
      A            NOP06          2A  I 12  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN06         66A  O 12  9COLOR(YLW)
+     A            NLN06         66A  O 12  9
      A            NOP07          2A  I 13  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN07         66A  O 13  9COLOR(YLW)
+     A            NLN07         66A  O 13  9
      A            NOP08          2A  I 14  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN08         66A  O 14  9COLOR(YLW)
+     A            NLN08         66A  O 14  9
      A            NOP09          2A  I 15  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN09         66A  O 15  9COLOR(YLW)
+     A            NLN09         66A  O 15  9
      A            NOP10          2A  I 16  4CHECK(LC)
      A                                      DSPATR(UL)
-     A            NLN10         66A  O 16  9COLOR(YLW)
+     A            NLN10         66A  O 16  9
      A            NMSG          74A  O 21  3DSPATR(HI)
      A            NFK1          78A  O 22  2COLOR(BLU)
      A            NFK2          78A  O 23  2COLOR(BLU)
-     A                                  2 34'N O T E P A D'
+     A                                  2 33'Work with Notes'
      A                                      DSPATR(HI)
-     A                                  5  5' o   o   o   o   o   o   o   o   o-
-     A                                         o   o   o   o   o   o   o   o   -
-     A                                      o  '
-     A                                      COLOR(WHT)
-     A                                  6  2'+----------------------------------
-     A                                      ------------------------------------
-     A                                      ------+'
-     A                                      COLOR(YLW)
-     A                                 17  2'+----------------------------------
-     A                                      ------------------------------------
-     A                                      ------+'
-     A                                      COLOR(YLW)
-     A                                  7  2'|'
-     A                                      COLOR(YLW)
-     A                                  7 77'|'
-     A                                      COLOR(YLW)
-     A                                  8  2'|'
-     A                                      COLOR(YLW)
-     A                                  8 77'|'
-     A                                      COLOR(YLW)
-     A                                  9  2'|'
-     A                                      COLOR(YLW)
-     A                                  9 77'|'
-     A                                      COLOR(YLW)
-     A                                 10  2'|'
-     A                                      COLOR(YLW)
-     A                                 10 77'|'
-     A                                      COLOR(YLW)
-     A                                 11  2'|'
-     A                                      COLOR(YLW)
-     A                                 11 77'|'
-     A                                      COLOR(YLW)
-     A                                 12  2'|'
-     A                                      COLOR(YLW)
-     A                                 12 77'|'
-     A                                      COLOR(YLW)
-     A                                 13  2'|'
-     A                                      COLOR(YLW)
-     A                                 13 77'|'
-     A                                      COLOR(YLW)
-     A                                 14  2'|'
-     A                                      COLOR(YLW)
-     A                                 14 77'|'
-     A                                      COLOR(YLW)
-     A                                 15  2'|'
-     A                                      COLOR(YLW)
-     A                                 15 77'|'
-     A                                      COLOR(YLW)
-     A                                 16  2'|'
-     A                                      COLOR(YLW)
-     A                                 16 77'|'
-     A                                      COLOR(YLW)
-     A                                  7  7':'
-     A                                      COLOR(RED)
-     A                                  8  7':'
-     A                                      COLOR(RED)
-     A                                  9  7':'
-     A                                      COLOR(RED)
-     A                                 10  7':'
-     A                                      COLOR(RED)
-     A                                 11  7':'
-     A                                      COLOR(RED)
-     A                                 12  7':'
-     A                                      COLOR(RED)
-     A                                 13  7':'
-     A                                      COLOR(RED)
-     A                                 14  7':'
-     A                                      COLOR(RED)
-     A                                 15  7':'
-     A                                      COLOR(RED)
-     A                                 16  7':'
-     A                                      COLOR(RED)
-     A                                 18  3'2=Change  4=Delete   Notes are pri-
-     A                                      vate to you.'
+     A                                  4  3'Type options, press Enter.'
+     A                                      COLOR(BLU)
+     A                                  5  5'2=Change   4=Delete'
      A                                      COLOR(BLU)
      A          R NEDIT
      A          H                           HLPARA(*RCD)
@@ -144,9 +73,8 @@
      A          R HNLIST
      A                                  1  2'Help - Notepad'
      A                                      DSPATR(HI)
-     A                                  3  3'Your own notes, oldest first, on a-
-     A                                       yellow pad.  Nobody else can see t-
-     A                                      hem.'
+     A                                  3  3'Your own notes, oldest first.  Nob-
+     A                                      ody else can see them.'
      A                                  5  3'Type a word in Find and press Ente-
      A                                      r to show only the notes that conta-
      A                                      in it.'

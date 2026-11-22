@@ -97,131 +97,121 @@ ENDIF
  | ENDSR
 """)
 # ---------------- OVCHAT: the group chat ----------------
-# One room (key EVERYONE) for all users.  The newest NCH lines refresh
-# by themselves every two seconds.  F7 steps up (back) through the history
-# NCH lines at a time and F8 down (forward) again.  While scrolled back
-# (OFFS > 0) the two-second time-out still keeps this user in the 'here
-# now' list, but the history lines are not reloaded (KEEP), so they hold
-# still.
-# Each refresh stamps the user in OVONLP, and line 2 lists everybody
-# stamped in the last 30 seconds.
-# Layout: header, who is online, NCH lines of chat, the line to type in,
-# and the function keys.  A short message such as 'This is the start of the
-# chat' shows in place of the function keys until the next key is pressed.
-# No row is left empty.
+# One room (key EVERYONE) for all users, refreshing by itself every two
+# seconds while the user types.  How the typing survives the refresh:
+#  - The whole screen is one record, CHATSCR, always written with INVITE,
+#    OVERLAY and PUTOVR.  Once it is on the screen, PUTOVR sends only the
+#    fields that have OVRDTA: the history, the Online line and the last line.
+#  - The Say field has OVRDTA only under indicator 48.  48 is on just for the
+#    write after a line was sent, which empties the field; on every timer
+#    refresh it is off, so what the user is typing is never sent over.
+#  - The file is created with WAITRCD(2): READ waits two seconds for a key
+#    and then ends with status 01331, and the loop refreshes.
+#  - WRITE(E): if a key arrived just as the refresh was being written, the
+#    write fails; that input is read and handled first, so nothing is lost.
+# F7 scrolls up through the history and F8 down; while scrolled back the
+# history holds still (KEEP) and only the Online line refreshes.
+# CHATAUTO: with True the history also follows new lines on every timed
+# refresh.  For now it is False: the history is read again only when the
+# user presses a key (Enter, F5, F7, F8).  The two-second timer still runs,
+# so the user stays on the Online line and that line stays current.
+CHATAUTO = False
 NCH = 19
 s = Scr('OVCHAT'); s.rec('BLANK'); s.t(1, 2, ' ')
-# The 5250 only sends what was typed when Enter or a function key is
-# pressed, so the timed refresh cannot read the Say line.  The Say line is
-# therefore a record of its own, SAYREC, written only on a full redraw; the
-# refresh rewrites CHATSCR alone, which has no input fields, and so never
-# touches what the user is typing.
-#   indicator 45: INVITE on SAYREC   (full redraw)
-#   indicator 47: INVITE on CHATSCR  (two-second refresh)
-#   indicator 46: PUTOVR on CHATSCR  (refresh sends only the OVRDTA fields)
-s.rec('CHATSCR', 'OVERLAY'); s.reck('INVITE', ' 47'); s.reck('PUTOVR', ' 46')
+s.rec('CHATSCR', 'INVITE', 'OVERLAY', 'PUTOVR')
 s.f('CHHDR', 78, 'O', 1, 2, 'DSPATR(HI)')
 s.f('CHWHO', 76, 'O', 2, 3, 'OVRDTA', 'COLOR(TRQ)')
 for i in range(1, NCH + 1): s.f('CH%02d' % i, 76, 'O', 2 + i, 3, 'OVRDTA')
-s.f('CHFK', 78, 'O', NCH + 4, 2, 'OVRDTA', 'COLOR(BLU)')
-s.rec('SAYREC', 'OVERLAY'); s.reck('INVITE', ' 45')
-s.t(NCH + 3, 3, 'Say . . .'); s.f('CHSAY', 60, 'B', NCH + 3, 14, 'CHECK(LC)', 'DSPATR(UL)'); s.save()
+s.t(NCH + 3, 3, 'Say . . .'); s.f('CHSAY', 60, 'B', NCH + 3, 14, 'CHECK(LC)', 'DSPATR(UL)', (' 48', 'OVRDTA'))
+s.f('CHFK', 78, 'O', NCH + 4, 2, 'OVRDTA', 'COLOR(BLU)'); s.save()
 prog('OVCHAT', [('OVCHATP', 'U'), ('OVONLP', 'U')], 'OVCHAT', arrds('CHLA', 'CHL', 76, ['CH%02d' % i for i in range(1, NCH + 1)]) +
- [S('KROOM', 20), S('AUTO', 1), S('FULL', 1), S('OFFS', 7, 0), S('SKIP', 7, 0), S('MORE', 1), S('NHERE', 5, 0), S('WHOL', 68),
-  S('CUTOFF', 'Z'), S('SAYS', 60), S('SHOWM', 74), S('KEEP', 1, kw="INZ('0')")] +
+ [S('KROOM', 20), S('OFFS', 7, 0), S('SKIP', 7, 0), S('MORE', 1), S('NHERE', 5, 0), S('WHOL', 68),
+  S('CUTOFF', 'Z'), S('SHOWM', 74), S('KEEP', 1, kw="INZ('0')"), S('DONE', 1, kw="INZ('0')"), S('CLEAR', 1, kw="INZ('0')")] +
  DC('KEYS', fit('F1=Help  Enter=Send  F7=Older  F8=Newer  F5=Newest  F3=Exit')), """
 EVAL LAPP = 'CHAT'
 EVAL KROOM = 'EVERYONE'
 EVAL OFFS = 0
-EVAL AUTO = '1'
-EVAL FULL = '1'
-EVAL SAYS = %TRIM(PGMUSR) + ' joined the chat.'
-EXSR SYSLN
-DOW 1 = 1
+EVAL HDRID = 'BBSCHAT'
+EXSR HDR
+EVAL CHHDR = HDRLN
+* clear what the menu left on the screen; from here on only CHATSCR
+ | WRITE | BLANK
+DOW DONE = '0'
 EXSR HERE
 IF KEEP = '0'
 EXSR LOADC
 ENDIF
 EVAL KEEP = '0'
-IF FULL = '1'
-EVAL HDRID = 'BBSCHAT'
-EXSR HDR
-EVAL CHHDR = HDRLN
-* a message stays on the function key line until the next key is pressed
-EVAL SHOWM = MSG
-EVAL MSG = *BLANKS
 EXSR STATLN
-ENDIF
-IF AUTO = '1'
-* read with a two second time-out, so new lines appear while the
-* keyboard stays open.  A full redraw writes everything and invites input
-* through SAYREC; a refresh rewrites only the chat area (CHATSCR, with
-* PUTOVR) and invites input through it, leaving the Say line alone.
-IF FULL = '1'
-EVAL *IN45 = *ON
-EVAL *IN46 = *OFF
-EVAL *IN47 = *OFF
- | WRITE | BLANK
- | WRITE | CHATSCR
- | WRITE | SAYREC
+* 48 on only right after a line was sent: the Say field is emptied
+IF CLEAR = '1'
+EVAL CHSAY = *BLANKS
+EVAL *IN48 = *ON
 ELSE
-EVAL *IN45 = *OFF
-EVAL *IN46 = *ON
-EVAL *IN47 = *ON
- | WRITE | CHATSCR
+EVAL *IN48 = *OFF
 ENDIF
-* CHATSCR has no input fields, so what is read is SAYREC: the Say line
- | READ | OVCHAT | | 5152
-IF *IN51 = *ON
-IF DSPSTS = 1331
-EVAL FULL = '0'
-* reading history: refresh who is here, but leave the lines alone
+ | WRITE(E) | CHATSCR
+EVAL *IN48 = *OFF
+EVAL CLEAR = '0'
+IF %ERROR
+* a key arrived between the timed READ and this WRITE: read it first
+ | READ(E) | OVCHAT
+IF NOT %ERROR
+EXSR INPUT
+ELSE
+IF %STATUS(OVCHAT) <> 1331
+EVAL DONE = '1'
+ENDIF
+ENDIF
+ITER
+ENDIF
+* wait up to two seconds for a key
+ | READ(E) | OVCHAT
+IF %ERROR
+IF %STATUS(OVCHAT) = 1331
+* time is up: refresh""" + ("""; while scrolled back the history holds still
 IF OFFS > 0
 EVAL KEEP = '1'
 ENDIF
+""" if CHATAUTO else """ the Online line; the history waits for a key
+EVAL KEEP = '1'
+""") + """
 ELSE
-EVAL AUTO = '0'
-EVAL FULL = '1'
-EVAL MSG = 'This display cannot refresh by itself.  Press F5 to see new lines.'
-ENDIF
-EVAL *IN51 = *OFF
-ITER
+EVAL DONE = '1'
 ENDIF
 ELSE
-EVAL *IN45 = *OFF
-EVAL *IN46 = *OFF
-EVAL *IN47 = *OFF
- | WRITE | BLANK
- | WRITE | CHATSCR
- | EXFMT | SAYREC
+EXSR INPUT
 ENDIF
-EVAL FULL = '1'
+ENDDO
+KUSER | CHAIN | ONLREC
+IF %FOUND(OVONLP)
+ | DELETE | ONLREC
+ENDIF
+EVAL *INLR = *ON
+* ---- a key was pressed ----
+INPUT | BEGSR
 EVAL SHOWM = *BLANKS
-IF *IN03 = *ON OR *IN12 = *ON
-LEAVE
-ENDIF
+SELECT
+WHEN *IN03 = *ON OR *IN12 = *ON
+EVAL DONE = '1'
 * F8: down, towards the newest lines
-IF *IN08 = *ON
+WHEN *IN08 = *ON
 EVAL OFFS = OFFS - @NCH@
 IF OFFS <= 0
 EVAL OFFS = 0
-EVAL MSG = 'These are the newest lines.'
-ENDIF
-ITER
+EVAL SHOWM = 'These are the newest lines.'
 ENDIF
 * F7: up, towards older lines, while there are any
-IF *IN07 = *ON
+WHEN *IN07 = *ON
 IF MORE = '1'
 EVAL OFFS = OFFS + @NCH@
 ELSE
-EVAL MSG = 'This is the start of the chat.'
+EVAL SHOWM = 'This is the start of the chat.'
 ENDIF
-ITER
-ENDIF
-IF *IN05 = *ON
+WHEN *IN05 = *ON
 EVAL OFFS = 0
-ITER
-ENDIF
+OTHER
+* Enter: send the line, then empty the Say field on the next write
 IF CHSAY <> *BLANKS
 EVAL CHROOM = KROOM
 EXSR NEWTS
@@ -229,25 +219,10 @@ EVAL CHSTMP = TS
 EVAL CHFROM = PGMUSR
 EVAL CHTEXT = %TRIML(CHSAY)
  | WRITE | CHATREC
-EVAL CHSAY = *BLANKS
 EVAL OFFS = 0
 ENDIF
-ENDDO
-EVAL SAYS = %TRIM(PGMUSR) + ' left the chat.'
-EXSR SYSLN
-KUSER | CHAIN | ONLREC
-IF %FOUND(OVONLP)
- | DELETE | ONLREC
-ENDIF
-EVAL *INLR = *ON
-* ---- a line from the board itself, such as who joined: CHFROM is * ----
-SYSLN | BEGSR
-EVAL CHROOM = KROOM
-EXSR NEWTS
-EVAL CHSTMP = TS
-EVAL CHFROM = '*'
-EVAL CHTEXT = SAYS
- | WRITE | CHATREC
+EVAL CLEAR = '1'
+ENDSL
  | ENDSR
 * ---- stamp this user as here, and list who is ----
 HERE | BEGSR
@@ -283,6 +258,8 @@ EVAL CHWHO = 'Online: ' + WHOL
 * ---- @NCH@ lines, OFFS lines back from the newest ----
 * The room is read backwards from its end: skip OFFS lines, then fill the
 * screen from the bottom up.  MORE = 1 when older lines are left over.
+* Only lines written by people count.  Older versions also stored
+* 'joined' and 'left' lines (CHFROM = *); they are passed over.
 LOADC | BEGSR
 EVAL CHLA = *BLANKS
 EVAL MORE = '0'
@@ -291,25 +268,28 @@ EVAL ROW = @NCH@
 KROOM | SETGT | CHATREC
 KROOM | READPE(N) | CHATREC
 DOW NOT %EOF(OVCHATP) AND SKIP > 0
+IF CHFROM <> '*'
 EVAL SKIP = SKIP - 1
+ENDIF
 KROOM | READPE(N) | CHATREC
 ENDDO
 DOW NOT %EOF(OVCHATP) AND ROW >= 1
+IF CHFROM <> '*'
  | MOVE | CHSTMP | WSTMP
-IF CHFROM = '*'
-EVAL CHL(ROW) = %SUBST(WSTMP:12:2) + ':' + %SUBST(WSTMP:15:2) + ' *** ' + CHTEXT
-ELSE
 EVAL CHL(ROW) = %SUBST(WSTMP:12:2) + ':' + %SUBST(WSTMP:15:2) + ' ' + %TRIMR(CHFROM) + ': ' + CHTEXT
-ENDIF
 EVAL ROW = ROW - 1
+ENDIF
+KROOM | READPE(N) | CHATREC
+ENDDO
+* MORE = 1 when an older line written by someone is left
+DOW NOT %EOF(OVCHATP) AND CHFROM = '*'
 KROOM | READPE(N) | CHATREC
 ENDDO
 IF NOT %EOF(OVCHATP)
 EVAL MORE = '1'
 ENDIF
-EXSR STATLN
  | ENDSR
-* ---- the last line: a waiting message, else the function keys ----
+* ---- the last line: a message until the next key, else the keys ----
 STATLN | BEGSR
 EVAL CHFK = KEYS
 IF SHOWM <> *BLANKS

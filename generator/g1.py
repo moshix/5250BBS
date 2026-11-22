@@ -168,7 +168,7 @@ COMD = [D('PSDS', 'SDS'), D(' PGMUSR', '', 263, frm=254), D('DSPINF', 'DS'), '  
   S('HTS', 'Z'), S('HSTMP', 26), S('HW8', 8), S('HN8', 8, 0), S('HDT', 10),
   S('HDRID', 10), S('HDRLN', 78), S('SYSNAM', 8), S('WNODE', 20), S('NLEN', 5, 0), S('TS', 'Z'), S('WSTMP', 26), S('WDT', 16),
   S('I', 5, 0), S('J', 5, 0), S('ROW', 5, 0), S('MSG', 74), S('CMD', 300), S('CMDLEN', 15, 5, 'INZ(300)'),
-  S('QSRC', 100), S('QTXT', 200, kw='VARYING'), S('QLEN', 5, 0), S('KS', 'Z', kw='DIM(10)'), S('KSTMP', 'Z'), S('KUSER', 10),
+  S('QSRC', 100), S('QTXT', 200, kw='VARYING'), S('QLEN', 5, 0), S('KS', 'Z', kw='DIM(20)'), S('KSTMP', 'Z'), S('KUSER', 10),
   S('PGNO', 5, 0), S('BASE', 5, 0), S('NMATCH', 5, 0), S('NSHOW', 5, 0), S('DCNT', 5, 0), S('OP', 2),
   S('CSRROW', 5, 0), S('CSRCOL', 5, 0), S('CSRSEL', 5, 0), S('ANYOP', 5, 0), S('SEQ', 5, 0), S('LAPP', 10), S('LACT', 10), S('LTXT', 60),
   S('PACT', 1), S('PTXT', 100), S('SELUSR', 10), S('UNEED', 30), S('TTLW', 50), S('W8', 8), S('N8', 8, 0),
@@ -330,8 +330,8 @@ def shown(n=10):
     # NSHOW = rows on this page, given NMATCH matches and the page start BASE
     return """
 EVAL NSHOW = NMATCH - BASE
-IF NSHOW > %d
-EVAL NSHOW = %d
+IF NSHOW > %s
+EVAL NSHOW = %s
 ENDIF
 IF NSHOW < 0
 EVAL NSHOW = 0

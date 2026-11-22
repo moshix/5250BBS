@@ -31,7 +31,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -71,8 +71,8 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DMLNA                          720A
-     D MLN                           72A   DIM(10) OVERLAY(MLNA)
+     DMLNA                         1080A
+     D MLN                           72A   DIM(15) OVERLAY(MLNA)
      D MLN01                         72A   OVERLAY(MLNA:1)
      D MLN02                         72A   OVERLAY(MLNA:73)
      D MLN03                         72A   OVERLAY(MLNA:145)
@@ -83,9 +83,14 @@
      D MLN08                         72A   OVERLAY(MLNA:505)
      D MLN09                         72A   OVERLAY(MLNA:577)
      D MLN10                         72A   OVERLAY(MLNA:649)
+     D MLN11                         72A   OVERLAY(MLNA:721)
+     D MLN12                         72A   OVERLAY(MLNA:793)
+     D MLN13                         72A   OVERLAY(MLNA:865)
+     D MLN14                         72A   OVERLAY(MLNA:937)
+     D MLN15                         72A   OVERLAY(MLNA:1009)
      D                 DS
-     DMOPA                           20A
-     D MOP                            2A   DIM(10) OVERLAY(MOPA)
+     DMOPA                           30A
+     D MOP                            2A   DIM(15) OVERLAY(MOPA)
      D MOP01                          2A   OVERLAY(MOPA:1)
      D MOP02                          2A   OVERLAY(MOPA:3)
      D MOP03                          2A   OVERLAY(MOPA:5)
@@ -96,6 +101,11 @@
      D MOP08                          2A   OVERLAY(MOPA:15)
      D MOP09                          2A   OVERLAY(MOPA:17)
      D MOP10                          2A   OVERLAY(MOPA:19)
+     D MOP11                          2A   OVERLAY(MOPA:21)
+     D MOP12                          2A   OVERLAY(MOPA:23)
+     D MOP13                          2A   OVERLAY(MOPA:25)
+     D MOP14                          2A   OVERLAY(MOPA:27)
+     D MOP15                          2A   OVERLAY(MOPA:29)
      DSENT             S              1A   INZ('0')
      DNEWC             S              5  0
      DFLAG             S              1A
@@ -104,12 +114,10 @@
      DPREFTO           S             10A
      DRCPT             S             10A
      DNSENT            S              5  0
-     DKT               S             10A   DIM(10)
+     DKT               S             10A   DIM(15)
      DKTO              S             10A
      DNTFY             S            100A
      DCOLH             S             74A
-     DINFO             S             74A
-     DINF2             S             74A
      DCOLHS            C                   'Opt  To         Date/time     -
      D                                         Message'
      DCOLHI            C                   'Opt  From       Date/time     -
@@ -144,16 +152,6 @@
      C                   EVAL      MTB1 = ' Inbox (' + %CHAR(NEWC) + ' new) '
      C                   ENDIF
      C                   EVAL      MTB2 = ' Sent '
-     C                   IF        INFO = *BLANKS
-     C                   EVAL      MINF = 'Put 5 beside a message, or the' +
-     C                             ' cursor on it, and press Enter' + '.'
-     C                   EVAL      MIN2 = *BLANKS
-     C                   ELSE
-     C                   EVAL      MINF = INFO
-     C                   EVAL      MIN2 = INF2
-     C                   ENDIF
-     C                   EVAL      INFO = *BLANKS
-     C                   EVAL      INF2 = *BLANKS
      C                   EVAL      MSG = *BLANKS
      C                   EXFMT     MLIST
      C                   EXSR      CSR
@@ -198,7 +196,7 @@
      C                   ITER
      C                   ENDIF
      C                   IF        *IN08 = *ON
-     C                   IF        BASE + 10 < NMATCH
+     C                   IF        BASE + 15 < NMATCH
      C                   EVAL      PGNO = PGNO + 1
      C                   ENDIF
      C                   ITER
@@ -249,7 +247,7 @@
      C                   ENDDO
      C                   EVAL      NMATCH = 0
      C                   EVAL      NEWC = 0
-     C                   EVAL      BASE = PGNO * 10
+     C                   EVAL      BASE = PGNO * 15
      C     *HIVAL        SETGT     MSGREC
      C                   READP(N)  MSGREC
      C                   DOW       NOT %EOF(OVMSGP)
@@ -261,7 +259,7 @@
      C                   EVAL      NEWC = NEWC + 1
      C                   EVAL      FLAG = '*'
      C                   ENDIF
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
+     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 15
      C                   EVAL      ROW = NMATCH - BASE
      C                   EVAL      WHO = MGFROM
      C                   IF        SENT = '1'
@@ -281,8 +279,8 @@
      C                   READP(N)  MSGREC
      C                   ENDDO
      C                   EVAL      NSHOW = NMATCH - BASE
-     C                   IF        NSHOW > 10
-     C                   EVAL      NSHOW = 10
+     C                   IF        NSHOW > 15
+     C                   EVAL      NSHOW = 15
      C                   ENDIF
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0
@@ -353,21 +351,32 @@
      C                   EXSR      RUNCMD
      C                   EVAL      *IN50 = *OFF
      C                   ENDSR
+      * ---- option 5: the message on its own screen, which marks it read ----
      C     SHOW          BEGSR
      C     KEY2          CHAIN     MSGREC
      C                   IF        %FOUND(OVMSGP)
      C                   MOVE      MGSTMP        WSTMP
      C                   EXSR      FMTDT
-     C                   EVAL      INFO = 'From ' + %TRIMR(MGFROM) + ' to ' +
-     C                             %TRIMR(MGTO) + ', ' + WDT
-     C                   EVAL      INF2 = MGTEXT
+     C                   EVAL      VFROM = MGFROM
+     C                   EVAL      VTO = MGTO
+     C                   EVAL      VWHEN = WDT
+     C                   EVAL      VTEXT = MGTEXT
      C                   IF        MGTO = PGMUSR AND MGSTAT = 'N'
      C                   EVAL      MGSTAT = 'Y'
      C                   UPDATE    MSGREC
      C                   ELSE
      C                   UNLOCK    OVMSGP
      C                   ENDIF
+     C                   EVAL      HDRID = 'OFCDSPMSG'
+     C                   EXSR      HDR
+     C                   EVAL      VHDR = HDRLN
+     C                   EVAL      VFK = 'F1=Help   Enter or F12=Back to' +
+     C                             ' the list'
+     C                   EVAL      VMSG = *BLANKS
+     C                   EXFMT     MVIEW
      C                   ENDIF
+     C                   EVAL      *IN03 = *OFF
+     C                   EVAL      *IN12 = *OFF
      C                   ENDSR
      C     REPLY         BEGSR
      C     KEY2          CHAIN(N)  MSGREC

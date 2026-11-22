@@ -3,7 +3,6 @@
      FOVUSERP   UF A E           K DISK
      FOVMSGP    IF   E           K DISK
      FOVMAILP   IF   E           K DISK
-     FOVTASKP   IF   E           K DISK
      FOVTOPP    IF   E           K DISK
      FOVONLP    IF   E           K DISK
      FOVKARMP   IF   E           K DISK
@@ -35,7 +34,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -98,7 +97,6 @@
      DWTITL            S             40A
      DNMSGN            S              5  0
      DNMAILN           S              5  0
-     DNTASKN           S              5  0
      DNNEWT            S              5  0
      DNHERE            S              5  0
      DMYKARM           S              7  0
@@ -189,13 +187,13 @@
      C                   IF        SEL = 'X'
      C                   LEAVE
      C                   ENDIF
-      * a number typed, or else the line the cursor is on (options on rows 6-15)
+      * a number typed, or else the line the cursor is on (options on rows 5-13)
      C                   EVAL      SELN = 0
      C                   IF        SEL = *BLANKS
-     C                   IF        CSRROW >= 6 AND CSRROW <= 15
-     C                   EVAL      SELN = CSRROW - 5
+     C                   IF        CSRROW >= 5 AND CSRROW <= 13
+     C                   EVAL      SELN = CSRROW - 4
      C                   ENDIF
-     C                   IF        CSRROW = 18
+     C                   IF        CSRROW = 15
      C                   EVAL      SELN = 90
      C                   ENDIF
      C                   ELSE
@@ -215,20 +213,24 @@
      C                   EVAL      PGMNAM = 'OVCONF'
      C                   WHEN      SELN = 2
      C                   EVAL      PGMNAM = 'OVCHAT'
-     C                   WHEN      SELN = 3 OR SELN = 4 OR SELN = 7
+     C                   WHEN      SELN = 3
      C                   EVAL      SUBK = SELN
      C                   EXSR      SUBMNU
+      * only the notepad is left of the organizer, so no submenu for it
+     C                   WHEN      SELN = 4
+     C                   EVAL      PGMNAM = 'OVNOTE'
      C                   WHEN      SELN = 5
      C                   EVAL      PGMNAM = 'OVFIND'
      C                   WHEN      SELN = 6
      C                   EXSR      LOOKUP
-     C                   WHEN      SELN = 8
+      * the user's own spooled files: the printouts made with the Print keys
+     C                   WHEN      SELN = 7
      C                   EVAL      CMD = 'WRKSPLF'
      C                   EXSR      RUNCMD
      C                   EVAL      *IN50 = *OFF
-     C                   WHEN      SELN = 9
+     C                   WHEN      SELN = 8
      C                   EXSR      PROFIL
-     C                   WHEN      SELN = 10
+     C                   WHEN      SELN = 9
      C                   IF        ISADM = 'Y'
      C                   EVAL      PGMNAM = 'OVADM'
      C                   ELSE
@@ -273,15 +275,6 @@
      C                   ENDIF
      C                   READ      MAILREC
      C                   ENDDO
-     C                   EVAL      NTASKN = 0
-     C     KUSER         SETLL     TASKREC
-     C     KUSER         READE     TASKREC
-     C                   DOW       NOT %EOF(OVTASKP)
-     C                   IF        TKSTAT <> 'X'
-     C                   EVAL      NTASKN = NTASKN + 1
-     C                   ENDIF
-     C     KUSER         READE     TASKREC
-     C                   ENDDO
       * topics where someone else has posted since the last visit
      C                   EVAL      NNEWT = 0
      C     *LOVAL        SETLL     TOPREC
@@ -292,7 +285,7 @@
      C                   ENDIF
      C                   READ      TOPREC
      C                   ENDDO
-      * people whose chat screen refreshed in the last 30 seconds
+      * people in the group chat: their screen refreshed in the last 30 seconds
      C                   EVAL      NHERE = 0
      C                   TIME                    CUTOFF
      C                   SUBDUR    30:*S         CUTOFF
@@ -312,7 +305,6 @@
      C                   EVAL      MI01 = *BLANKS
      C                   EVAL      MI02 = *BLANKS
      C                   EVAL      MI03 = *BLANKS
-     C                   EVAL      MI04 = *BLANKS
      C                   IF        NNEWT > 0
      C                   EVAL      MI01 = %CHAR(NNEWT) + ' with new posts'
      C                   ENDIF
@@ -321,9 +313,6 @@
      C                   ENDIF
      C                   IF        NMSGN + NMAILN > 0
      C                   EVAL      MI03 = %CHAR(NMSGN + NMAILN) + ' new'
-     C                   ENDIF
-     C                   IF        NTASKN > 0
-     C                   EVAL      MI04 = %CHAR(NTASKN) + ' open tasks'
      C                   ENDIF
      C                   EVAL      MI05 = 'Karma ' + %CHAR(MYKARM)
      C                   ENDSR
@@ -348,25 +337,6 @@
      C                   IF        NMAILN > 0
      C                   EVAL      SC(2) = %CHAR(NMAILN) + ' new'
      C                   ENDIF
-     C                   WHEN      SUBK = 4
-     C                   EVAL      WTITL = 'Notes, tasks and phone book'
-     C                   EVAL      SO(1) = ' 1. Notes'
-     C                   EVAL      SP(1) = 'OVNOTE'
-     C                   EVAL      SO(2) = ' 2. Tasks'
-     C                   EVAL      SP(2) = 'OVTASK'
-     C                   EVAL      SO(3) = ' 3. Phone book'
-     C                   EVAL      SP(3) = 'OVPHON'
-     C                   EVAL      NOPT = 3
-     C                   IF        NTASKN > 0
-     C                   EVAL      SC(2) = %CHAR(NTASKN) + ' open'
-     C                   ENDIF
-     C                   OTHER
-     C                   EVAL      WTITL = 'Games and the office cat'
-     C                   EVAL      SO(1) = ' 1. Games'
-     C                   EVAL      SP(1) = 'OVGAME'
-     C                   EVAL      SO(2) = ' 2. The office cat'
-     C                   EVAL      SP(2) = 'OVCAT'
-     C                   EVAL      NOPT = 2
      C                   ENDSL
      C                   EVAL      NLEN = %LEN(%TRIM(WTITL))
      C                   EVAL      SBTTL = *BLANKS

@@ -18,7 +18,14 @@ IF %FOUND(OVUSERP)
 EVAL ISADM = USADM
 ENDIF
 """
-BBSF = [('OVCONFP', 'U'), ('OVTOPP', 'U'), ('OVPOSTP', 'U'), ('OVPSTLP', 'U'), ('OVVOTEP', 'U')]
+BBSF = [('OVCONFP', 'U'), ('OVTOPP', 'U'), ('OVPOSTP', 'U'), ('OVPSTLP', 'U'), ('OVVOTEP', 'U'), ('OVKGIVP', 'U')]
+def delkg(cond):
+    # OVKGIVP (who gave karma for which post) is keyed by the giver first, so
+    # the records of a deleted topic or conference are found by reading it
+    # all.  Topic numbers can be used again, so leftovers would wrongly say
+    # 'You already gave a karma point' on posts of a new topic.
+    return ("*LOVAL | SETLL | KGIVREC\n | READ | KGIVREC\nDOW NOT %EOF(OVKGIVP)\nIF " + cond +
+            "\n | DELETE | KGIVREC\nELSE\n | UNLOCK | OVKGIVP\nENDIF\n | READ | KGIVREC\nENDDO\n")
 # ---- help ----
 H('CFLIST', 'Conferences', 'Each conference is a place to talk about one subject.  It holds topics,',
   'and each topic holds the posts people write about it.', '',
@@ -238,7 +245,7 @@ IF %FOUND(OVCONFP)
  | DELETE | CONFREC
 EVAL DCNT = DCNT + 1
 """ + DELKEY('KCONF', 'TOPREC', 'OVTOPP') + DELKEY('KCONF', 'POSTREC', 'OVPOSTP') + DELKEY('KCONF', 'PSTLREC', 'OVPSTLP') +
-  DELKEY('KCONF', 'VOTEREC', 'OVVOTEP') + log('DELCONF', 'XNAME') + """
+  DELKEY('KCONF', 'VOTEREC', 'OVVOTEP') + delkg('KGCONF = KCONF') + log('DELCONF', 'XNAME') + """
 ENDIF
 ENDIF
 ENDIF
@@ -354,7 +361,7 @@ EVAL MSG = 'This topic has replies.  Only an administrator can delete it now.'
 ELSE
  | DELETE | TOPREC
 EVAL DCNT = DCNT + 1
-""" + DELKEY('KEY2T', 'POSTREC', 'OVPOSTP') + DELKEY('KEY2T', 'PSTLREC', 'OVPSTLP') + DELKEY('KEY2T', 'VOTEREC', 'OVVOTEP') + """
+""" + DELKEY('KEY2T', 'POSTREC', 'OVPOSTP') + DELKEY('KEY2T', 'PSTLREC', 'OVPSTLP') + DELKEY('KEY2T', 'VOTEREC', 'OVVOTEP') + delkg('KGCONF = KCONF AND KGTOP = KTOP') + """
 KCONF | CHAIN | CONFREC
 IF %FOUND(OVCONFP)
 IF CFNTOP > 0
@@ -390,7 +397,7 @@ def progn(*a):
     # the body says @NPL@ wherever it means the number of lines in a post
     # ... and @EPL@ for the editor's lines on one screen, @ETOP@ for its last top line
     a = list(a); a[4] = a[4].replace('@NPL@', str(NPL)).replace('@EPL@', str(EPL)).replace('@ETOP@', str(NPL - EPL + 1)).replace('@NROW@', str(NROW)); prog(*a)
-progn('OVPOST', BBSF + [('OVKARMP', 'U'), ('OVKGIVP', 'U'), ('OVUSERP', 'I')], 'OVPOST',
+progn('OVPOST', BBSF + [('OVKARMP', 'U'), ('OVUSERP', 'I')], 'OVPOST',
  arrds('EDA', 'ED', 76, ['ED%02d' % i for i in range(1, EPL + 1)]) + arrds('RLA', 'RL', 76, ['RL%02d' % i for i in range(1, NROW + 1)]) +
  [S('PMODE', 1), S('PCONF', 5, 0), S('PTOP', 5, 0), S('PPOST', 5, 0), S('START', 5, 0), S('KCONF', 5, 0), S('KTOP', 5, 0), S('KPOST', 5, 0),
   S('TXT', 76, kw='DIM(%d)' % NPL), S('NLINES', 5, 0), S('TOPL', 5, 0), S('IDX', 5, 0), S('CLN', 5, 0), S('DIRTY', 1), S('WARN', 1),
@@ -503,7 +510,7 @@ ENDDO
 IF *IN50 = *OFF
 EVAL KTOP = NEWID
 * posts, lines or votes left under this number by an older topic go first
-""" + DELKEY('KEY2T', 'POSTREC', 'OVPOSTP') + DELKEY('KEY2T', 'PSTLREC', 'OVPSTLP') + DELKEY('KEY2T', 'VOTEREC', 'OVVOTEP') + """
+""" + DELKEY('KEY2T', 'POSTREC', 'OVPOSTP') + DELKEY('KEY2T', 'PSTLREC', 'OVPSTLP') + DELKEY('KEY2T', 'VOTEREC', 'OVVOTEP') + delkg('KGCONF = KCONF AND KGTOP = KTOP') + """
 EXSR WRPOST
 IF POSTED = '1'
 KCONF | CHAIN | CONFREC

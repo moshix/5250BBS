@@ -5,6 +5,7 @@
      FOVPOSTP   UF A E           K DISK
      FOVPSTLP   UF A E           K DISK
      FOVVOTEP   UF A E           K DISK
+     FOVKGIVP   UF A E           K DISK
      FOVUSERP   IF   E           K DISK
      FOVTOPC    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
@@ -34,7 +35,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -311,6 +312,16 @@
      C                   DOW       NOT %EOF(OVVOTEP)
      C                   DELETE    VOTEREC
      C     KEY2T         READE     VOTEREC
+     C                   ENDDO
+     C     *LOVAL        SETLL     KGIVREC
+     C                   READ      KGIVREC
+     C                   DOW       NOT %EOF(OVKGIVP)
+     C                   IF        KGCONF = KCONF AND KGTOP = KTOP
+     C                   DELETE    KGIVREC
+     C                   ELSE
+     C                   UNLOCK    OVKGIVP
+     C                   ENDIF
+     C                   READ      KGIVREC
      C                   ENDDO
      C     KCONF         CHAIN     CONFREC
      C                   IF        %FOUND(OVCONFP)

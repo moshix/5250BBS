@@ -4,8 +4,6 @@
      FOVMSGP    IF   E           K DISK
      FOVMAILP   IF   E           K DISK
      FOVNOTEP   IF   E           K DISK
-     FOVTASKP   IF   E           K DISK
-     FOVPHONP   IF   E           K DISK
      FOVPOSTP   IF   E           K DISK
      FOVCHATP   IF   E           K DISK
      FOVLOGP    IF   E           K DISK
@@ -37,7 +35,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -77,8 +75,8 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DSCA                            63A
-     D SC                             7A   DIM(9) OVERLAY(SCA)
+     DSCA                            49A
+     D SC                             7A   DIM(7) OVERLAY(SCA)
      D SC1                            7A   OVERLAY(SCA:1)
      D SC2                            7A   OVERLAY(SCA:8)
      D SC3                            7A   OVERLAY(SCA:15)
@@ -86,11 +84,9 @@
      D SC5                            7A   OVERLAY(SCA:29)
      D SC6                            7A   OVERLAY(SCA:36)
      D SC7                            7A   OVERLAY(SCA:43)
-     D SC8                            7A   OVERLAY(SCA:50)
-     D SC9                            7A   OVERLAY(SCA:57)
      D                 DS
-     DSBA                           360A
-     D SB                            40A   DIM(9) OVERLAY(SBA)
+     DSBA                           280A
+     D SB                            40A   DIM(7) OVERLAY(SBA)
      D SB1                           40A   OVERLAY(SBA:1)
      D SB2                           40A   OVERLAY(SBA:41)
      D SB3                           40A   OVERLAY(SBA:81)
@@ -98,8 +94,6 @@
      D SB5                           40A   OVERLAY(SBA:161)
      D SB6                           40A   OVERLAY(SBA:201)
      D SB7                           40A   OVERLAY(SBA:241)
-     D SB8                           40A   OVERLAY(SBA:281)
-     D SB9                           40A   OVERLAY(SBA:321)
      D                 DS
      DSUA                           140A
      D SU                            28A   DIM(5) OVERLAY(SUA)
@@ -116,7 +110,7 @@
      D SV3                           40A   OVERLAY(SVA:81)
      D SV4                           40A   OVERLAY(SVA:121)
      D SV5                           40A   OVERLAY(SVA:161)
-     DCT               S              7  0 DIM(9)
+     DCT               S              7  0 DIM(7)
      DUN               S             10A   DIM(50)
      DUC               S              7  0 DIM(50)
      DNU               S              5  0
@@ -160,34 +154,22 @@
      C                   EVAL      CT(4) = CT(4) + 1
      C                   READ      NOTEREC
      C                   ENDDO
-     C     *LOVAL        SETLL     TASKREC
-     C                   READ      TASKREC
-     C                   DOW       NOT %EOF(OVTASKP)
-     C                   EVAL      CT(5) = CT(5) + 1
-     C                   READ      TASKREC
-     C                   ENDDO
-     C     *LOVAL        SETLL     PHONREC
-     C                   READ      PHONREC
-     C                   DOW       NOT %EOF(OVPHONP)
-     C                   EVAL      CT(6) = CT(6) + 1
-     C                   READ      PHONREC
-     C                   ENDDO
      C     *LOVAL        SETLL     POSTREC
      C                   READ      POSTREC
      C                   DOW       NOT %EOF(OVPOSTP)
-     C                   EVAL      CT(7) = CT(7) + 1
+     C                   EVAL      CT(5) = CT(5) + 1
      C                   READ      POSTREC
      C                   ENDDO
      C     *LOVAL        SETLL     CHATREC
      C                   READ      CHATREC
      C                   DOW       NOT %EOF(OVCHATP)
-     C                   EVAL      CT(8) = CT(8) + 1
+     C                   EVAL      CT(6) = CT(6) + 1
      C                   READ      CHATREC
      C                   ENDDO
      C     *LOVAL        SETLL     LOGREC
      C                   READ      LOGREC
      C                   DOW       NOT %EOF(OVLOGP)
-     C                   EVAL      CT(9) = CT(9) + 1
+     C                   EVAL      CT(7) = CT(7) + 1
      C                   EVAL      K = 0
      C     1             DO        NU            J
      C                   IF        UN(J) = LGUSER
@@ -205,13 +187,13 @@
      C                   READ      LOGREC
      C                   ENDDO
      C                   EVAL      MX = 1
-     C     1             DO        9             I
+     C     1             DO        7             I
      C                   IF        CT(I) > MX
      C                   EVAL      MX = CT(I)
      C                   ENDIF
      C                   ENDDO
      C                   EVAL      SBA = *BLANKS
-     C     1             DO        9             I
+     C     1             DO        7             I
      C                   EVAL      SC(I) = %CHAR(CT(I))
      C                   EVAL      BL = %DIV(CT(I) * 40:MX)
      C                   IF        CT(I) > 0 AND BL = 0

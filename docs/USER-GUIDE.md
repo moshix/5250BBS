@@ -18,16 +18,15 @@ Start 5250BBS with `GO OFFICE/BBS`, or sign on if it has been made your first sc
 | 1 | Conferences |
 | 2 | Group chat |
 | 3 | Mail and messages (a menu) |
-| 4 | Notes, tasks and phone book (a menu) |
+| 4 | Notes |
 | 5 | Search posts |
 | 6 | User directory: everyone enrolled, with department and karma |
-| 7 | Games and the office cat (a menu) |
-| 8 | Printed output |
-| 9 | My profile |
-| 10 | Administration (administrators only) |
+| 7 | Printed output: your printouts |
+| 8 | My profile |
+| 9 | Administration (administrators only) |
 | 90 | Sign off the menu |
 
-The counts beside the options show the topics with new posts since your last visit, how many people are in the group chat, new mail and messages, open tasks, and your karma. The top right corner shows when you last visited.
+The counts beside the options show the topics with new posts since your last visit, how many people are in the group chat, new mail and messages, and your karma. The top right corner shows when you last visited.
 
 ## Conferences
 
@@ -45,13 +44,13 @@ You type on seventeen lines at a time, and a post can have up to 200 lines. **Ro
 
 ## Group chat
 
-One room for everyone on the board. Line 2, `Online:`, lists who is in the room now. The newest 19 lines refresh by themselves every two seconds. Type a line and press Enter to send it. Everyone sees a line when someone joins or leaves.
+One room for everyone on the board. Line 2, `Online:`, lists who is in the room. Type a line and press Enter to send it. The lines other people wrote show up when you press Enter (or F5); press Enter with an empty `Say` field to look for new lines without sending anything.
 
-**F7** scrolls up through the history, 19 lines at a time, all the way to the first line ever written. **F8** scrolls down again. While you look back, the lines stay still; only the `Online:` line keeps refreshing. **F5** jumps back to the newest lines.
+**F7** scrolls up through the history, 19 lines at a time, all the way to the first line ever written. **F8** scrolls down again. The `Online:` line keeps refreshing by itself. **F5** jumps back to the newest lines.
 
 ## Messages
 
-Short, one-line messages. **F6** sends one, **F9** sends to everyone, and **F10** switches between your inbox and what you sent. Option `5` shows a message in the box at the bottom, `R` replies and `4` deletes. You can address a user, a distribution group, or `ALL`.
+Short, one-line messages. **F6** sends one, **F9** sends to everyone, and **F10** switches between your inbox and what you sent. Option `5` shows the whole message on a screen of its own (which marks it read), `R` replies and `4` deletes. You can address a user, a distribution group, or `ALL`.
 
 ## Mail
 
@@ -63,22 +62,17 @@ Memos to other users, with a subject and up to eight lines. **F6** writes one, a
 
 **Cleaning up**: **F11** deletes your copies of all mail sent before a date you type, such as `1/31/2026`. Choose `B` for both folders, `M` for your mailbox only or `S` for your sent mail only. Unread mail in your mailbox is deleted too. As with `4`, the other person keeps theirs.
 
-## Notes, tasks and phone book
+## Notes
 
-- **Notes**: private notes on a yellow pad. F6 adds a note; `2` changes and `4` deletes. Find narrows the list.
-- **Tasks**: a to-do list with a progress bar. Each task can have a due date and a priority (H, M or L). Finished tasks are blue and overdue ones red. `2` marks a task done, `9` reopens it and `4` deletes it. **F11** clears every finished task.
-- **Phone book**: your own contacts. Put the cursor on a letter of the A to Z line and press Enter to jump to it. `5` shows a contact card, `2` changes an entry and `4` deletes it.
+Option 4 opens *Work with Notes* straight away: your own private notes. F6 adds a note; `2` changes and `4` deletes. Find narrows the list.
 
 ## Search posts
 
 Type a word, or part of one, and press Enter. Every post in every conference is searched, but not mail, messages or your own notes. Capitals don't matter. Each matching post is listed once, showing its conference, topic, number and the first line that matches, fifteen to a page. `5` or the cursor opens the topic at that post.
 
-## Games and the cat
+## Printed output
 
-- **Guess the number**: 1 to 100, in as few tries as you can.
-- **Tic-tac-toe**: the computer plays perfectly, so a draw is the best you can do.
-- **Tetris**: F4 left, F5 right, Enter or F6 turn, F7 down one, F8 drop and F9 new game. Your best score is kept.
-- **The office cat**: F5 pets it, F6 feeds it and F7 plays with it. It gets hungry while you are away.
+Main menu option 7 shows the printouts you have made, using the standard OS/400 *Work with Spooled Files* display (`WRKSPLF`). They are made by the Print keys: **F9** on the notes list, and **F10** while reading a memo; administrators also print the activity log with **F9**. Each printout waits there as a spooled file. Put `5` beside one to look at it, `4` to delete it, or `6` to release it to a printer. Your system decides which printer it goes to. F3 brings you back to the board.
 
 ## My profile
 

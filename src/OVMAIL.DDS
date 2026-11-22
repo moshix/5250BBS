@@ -16,72 +16,77 @@
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HLLIST)
      A            LHDR          78A  O  1  2DSPATR(HI)
-     A            LTTL          50A  O  3 24DSPATR(HI)
-     A            LCOL          74A  O  8  3COLOR(BLU)
-     A            LOP01          2A  I  9  3CHECK(LC)
+     A            LTTL          42A  O  3 36DSPATR(HI)
+     A            LCOL          74A  O  4  3COLOR(WHT)
+     A            LOP01          2A  I  5  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN01         72A  O  9  7
+     A            LLN01         72A  O  5  7
      A  61                                  DSPATR(HI)
-     A            LOP02          2A  I 10  3CHECK(LC)
+     A            LOP02          2A  I  6  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN02         72A  O 10  7
+     A            LLN02         72A  O  6  7
      A  62                                  DSPATR(HI)
-     A            LOP03          2A  I 11  3CHECK(LC)
+     A            LOP03          2A  I  7  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN03         72A  O 11  7
+     A            LLN03         72A  O  7  7
      A  63                                  DSPATR(HI)
-     A            LOP04          2A  I 12  3CHECK(LC)
+     A            LOP04          2A  I  8  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN04         72A  O 12  7
+     A            LLN04         72A  O  8  7
      A  64                                  DSPATR(HI)
-     A            LOP05          2A  I 13  3CHECK(LC)
+     A            LOP05          2A  I  9  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN05         72A  O 13  7
+     A            LLN05         72A  O  9  7
      A  65                                  DSPATR(HI)
-     A            LOP06          2A  I 14  3CHECK(LC)
+     A            LOP06          2A  I 10  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN06         72A  O 14  7
+     A            LLN06         72A  O 10  7
      A  66                                  DSPATR(HI)
-     A            LOP07          2A  I 15  3CHECK(LC)
+     A            LOP07          2A  I 11  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN07         72A  O 15  7
+     A            LLN07         72A  O 11  7
      A  67                                  DSPATR(HI)
-     A            LOP08          2A  I 16  3CHECK(LC)
+     A            LOP08          2A  I 12  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN08         72A  O 16  7
+     A            LLN08         72A  O 12  7
      A  68                                  DSPATR(HI)
-     A            LOP09          2A  I 17  3CHECK(LC)
+     A            LOP09          2A  I 13  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN09         72A  O 17  7
+     A            LLN09         72A  O 13  7
      A  69                                  DSPATR(HI)
-     A            LOP10          2A  I 18  3CHECK(LC)
+     A            LOP10          2A  I 14  3CHECK(LC)
      A                                      DSPATR(UL)
-     A            LLN10         72A  O 18  7
+     A            LLN10         72A  O 14  7
      A  70                                  DSPATR(HI)
+     A            LOP11          2A  I 15  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            LLN11         72A  O 15  7
+     A  71                                  DSPATR(HI)
+     A            LOP12          2A  I 16  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            LLN12         72A  O 16  7
+     A  72                                  DSPATR(HI)
+     A            LOP13          2A  I 17  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            LLN13         72A  O 17  7
+     A  73                                  DSPATR(HI)
+     A            LOP14          2A  I 18  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            LLN14         72A  O 18  7
+     A  74                                  DSPATR(HI)
+     A            LOP15          2A  I 19  3CHECK(LC)
+     A                                      DSPATR(UL)
+     A            LLN15         72A  O 19  7
+     A  75                                  DSPATR(HI)
      A            LMSG          74A  O 21  3DSPATR(HI)
      A            LFK1          78A  O 22  2COLOR(BLU)
      A            LFK2          78A  O 23  2COLOR(BLU)
-     A                                  2  4'+------------+'
-     A                                      COLOR(YLW)
-     A                                  3  4'|\          /|'
-     A                                      COLOR(YLW)
-     A                                  4  4'|  \      /  |'
-     A                                      COLOR(YLW)
-     A                                  5  4'|    \__/    |'
-     A                                      COLOR(YLW)
-     A                                  6  4'+------------+'
-     A                                      COLOR(YLW)
-     A                                  2 24'M A I L B O X'
+     A                                  2 34'Work with Mail'
      A                                      DSPATR(HI)
-     A            LTB1          20A  O  4 24COLOR(WHT)
+     A            LTB1          20A  O  3  3COLOR(WHT)
      A N41                                  DSPATR(RI)
-     A            LTB2           8A  O  4 46COLOR(WHT)
+     A            LTB2           8A  O  3 25COLOR(WHT)
      A  41                                  DSPATR(RI)
-     A                                  4 56'F10 switches folders'
-     A                                      COLOR(BLU)
-     A                                  5 24'F6 writes a new memo.  Unread mail-
-     A                                       is bright.'
-     A                                      COLOR(BLU)
      A          R LCOMP
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HLCOMP)

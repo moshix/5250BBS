@@ -47,9 +47,9 @@ These catch most mistakes, but not all. The OS/400 compiler has the final say.
 | `gh.py` | Help text for every screen |
 | `gl.py` | The list layouts that give each application its own look |
 | `g2.py` | Main menu, profile, Messages and Mail |
-| `g3.py` | Notes, Tasks and Phone book |
+| `g3.py` | Notes |
 | `gbbs.py` | The bulletin board: conferences, topics, the post reader and editor, likes and karma |
-| `g4.py` | Administration, users, groups, log, statistics, the cat, games, the CL programs and the build script `BLDOFF` |
+| `g4.py` | Administration, users, groups, log, statistics, the CL programs and the build script `BLDBBS` |
 | `g5.py` | Search posts and the group chat |
 
 They are run in the order listed in `build.py`.
@@ -78,9 +78,9 @@ Long expressions are wrapped onto continuation lines automatically.
 ## Conventions
 
 - Programs are compiled with `DFTACTGRP(*YES)`, so there are no subprocedures; shared logic is in subroutines.
-- Indicators: 03 and 12 exit and cancel; 04 to 11 are function keys; 27 and 28 are Roll Up and Roll Down; 40 to 46 control screens (45 and 46 drive the timed refresh); 50 to 52 are call, read and timeout errors; 61 to 90 colour individual list rows.
+- Indicators: 03 and 12 exit and cancel; 04 to 11 are function keys; 27 and 28 are Roll Up and Roll Down; 40 to 46 control screens; 50 to 52 are call, read and timeout errors; 61 to 90 colour individual list rows.
 - Every data file is created only if missing. **Changing an existing data file's layout** stops existing installations at level check CPF4131, so add a new file instead where you can.
-- The display files `OVCHAT` and `OVGAME` are built with `WAITRCD` so that they can refresh by themselves.
+- The chat refreshes itself with a timed read: `OVCHAT` is built with `WAITRCD(2) DFRWRT(*NO) RSTDSP(*YES)`, its one record is written with `INVITE`, `OVERLAY` and `PUTOVR`, and only fields with `OVRDTA` are sent on a refresh. The Say field has `OVRDTA` only under indicator 48, which is on just after a line was sent, so what the user is typing is never overwritten.
 
 ## Adding an application
 

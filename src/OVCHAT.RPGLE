@@ -30,7 +30,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -92,112 +92,97 @@
      D CH18                          76A   OVERLAY(CHLA:1293)
      D CH19                          76A   OVERLAY(CHLA:1369)
      DKROOM            S             20A
-     DAUTO             S              1A
-     DFULL             S              1A
      DOFFS             S              7  0
      DSKIP             S              7  0
      DMORE             S              1A
      DNHERE            S              5  0
      DWHOL             S             68A
      DCUTOFF           S               Z
-     DSAYS             S             60A
      DSHOWM            S             74A
      DKEEP             S              1A   INZ('0')
+     DDONE             S              1A   INZ('0')
+     DCLEAR            S              1A   INZ('0')
      DKEYS             C                   'F1=Help  Enter=Send  F7=Older -
      D                                      F8=Newer  F5=Newest  F3=Exit'
      C                   EVAL      LAPP = 'CHAT'
      C                   EVAL      KROOM = 'EVERYONE'
      C                   EVAL      OFFS = 0
-     C                   EVAL      AUTO = '1'
-     C                   EVAL      FULL = '1'
-     C                   EVAL      SAYS = %TRIM(PGMUSR) + ' joined the chat.'
-     C                   EXSR      SYSLN
-     C                   DOW       1 = 1
+     C                   EVAL      HDRID = 'BBSCHAT'
+     C                   EXSR      HDR
+     C                   EVAL      CHHDR = HDRLN
+      * clear what the menu left on the screen; from here on only CHATSCR
+     C                   WRITE     BLANK
+     C                   DOW       DONE = '0'
      C                   EXSR      HERE
      C                   IF        KEEP = '0'
      C                   EXSR      LOADC
      C                   ENDIF
      C                   EVAL      KEEP = '0'
-     C                   IF        FULL = '1'
-     C                   EVAL      HDRID = 'BBSCHAT'
-     C                   EXSR      HDR
-     C                   EVAL      CHHDR = HDRLN
-      * a message stays on the function key line until the next key is pressed
-     C                   EVAL      SHOWM = MSG
-     C                   EVAL      MSG = *BLANKS
      C                   EXSR      STATLN
-     C                   ENDIF
-     C                   IF        AUTO = '1'
-      * read with a two second time-out, so new lines appear while the
-      * keyboard stays open.  A full redraw writes everything and invites input
-      * through SAYREC; a refresh rewrites only the chat area (CHATSCR, with
-      * PUTOVR) and invites input through it, leaving the Say line alone.
-     C                   IF        FULL = '1'
-     C                   EVAL      *IN45 = *ON
-     C                   EVAL      *IN46 = *OFF
-     C                   EVAL      *IN47 = *OFF
-     C                   WRITE     BLANK
-     C                   WRITE     CHATSCR
-     C                   WRITE     SAYREC
+      * 48 on only right after a line was sent: the Say field is emptied
+     C                   IF        CLEAR = '1'
+     C                   EVAL      CHSAY = *BLANKS
+     C                   EVAL      *IN48 = *ON
      C                   ELSE
-     C                   EVAL      *IN45 = *OFF
-     C                   EVAL      *IN46 = *ON
-     C                   EVAL      *IN47 = *ON
-     C                   WRITE     CHATSCR
+     C                   EVAL      *IN48 = *OFF
      C                   ENDIF
-      * CHATSCR has no input fields, so what is read is SAYREC: the Say line
-     C                   READ      OVCHAT                               5152
-     C                   IF        *IN51 = *ON
-     C                   IF        DSPSTS = 1331
-     C                   EVAL      FULL = '0'
-      * reading history: refresh who is here, but leave the lines alone
-     C                   IF        OFFS > 0
-     C                   EVAL      KEEP = '1'
-     C                   ENDIF
+     C                   WRITE(E)  CHATSCR
+     C                   EVAL      *IN48 = *OFF
+     C                   EVAL      CLEAR = '0'
+     C                   IF        %ERROR
+      * a key arrived between the timed READ and this WRITE: read it first
+     C                   READ(E)   OVCHAT
+     C                   IF        NOT %ERROR
+     C                   EXSR      INPUT
      C                   ELSE
-     C                   EVAL      AUTO = '0'
-     C                   EVAL      FULL = '1'
-     C                   EVAL      MSG = 'This display cannot refresh by' +
-     C                             ' itself.  Press F5 to see new ' + 'lines.'
+     C                   IF        %STATUS(OVCHAT) <> 1331
+     C                   EVAL      DONE = '1'
      C                   ENDIF
-     C                   EVAL      *IN51 = *OFF
+     C                   ENDIF
      C                   ITER
      C                   ENDIF
+      * wait up to two seconds for a key
+     C                   READ(E)   OVCHAT
+     C                   IF        %ERROR
+     C                   IF        %STATUS(OVCHAT) = 1331
+      * time is up: refresh the Online line; the history waits for a key
+     C                   EVAL      KEEP = '1'
      C                   ELSE
-     C                   EVAL      *IN45 = *OFF
-     C                   EVAL      *IN46 = *OFF
-     C                   EVAL      *IN47 = *OFF
-     C                   WRITE     BLANK
-     C                   WRITE     CHATSCR
-     C                   EXFMT     SAYREC
+     C                   EVAL      DONE = '1'
      C                   ENDIF
-     C                   EVAL      FULL = '1'
+     C                   ELSE
+     C                   EXSR      INPUT
+     C                   ENDIF
+     C                   ENDDO
+     C     KUSER         CHAIN     ONLREC
+     C                   IF        %FOUND(OVONLP)
+     C                   DELETE    ONLREC
+     C                   ENDIF
+     C                   EVAL      *INLR = *ON
+      * ---- a key was pressed ----
+     C     INPUT         BEGSR
      C                   EVAL      SHOWM = *BLANKS
-     C                   IF        *IN03 = *ON OR *IN12 = *ON
-     C                   LEAVE
-     C                   ENDIF
+     C                   SELECT
+     C                   WHEN      *IN03 = *ON OR *IN12 = *ON
+     C                   EVAL      DONE = '1'
       * F8: down, towards the newest lines
-     C                   IF        *IN08 = *ON
+     C                   WHEN      *IN08 = *ON
      C                   EVAL      OFFS = OFFS - 19
      C                   IF        OFFS <= 0
      C                   EVAL      OFFS = 0
-     C                   EVAL      MSG = 'These are the newest lines.'
-     C                   ENDIF
-     C                   ITER
+     C                   EVAL      SHOWM = 'These are the newest lines.'
      C                   ENDIF
       * F7: up, towards older lines, while there are any
-     C                   IF        *IN07 = *ON
+     C                   WHEN      *IN07 = *ON
      C                   IF        MORE = '1'
      C                   EVAL      OFFS = OFFS + 19
      C                   ELSE
-     C                   EVAL      MSG = 'This is the start of the chat.'
+     C                   EVAL      SHOWM = 'This is the start of the chat.'
      C                   ENDIF
-     C                   ITER
-     C                   ENDIF
-     C                   IF        *IN05 = *ON
+     C                   WHEN      *IN05 = *ON
      C                   EVAL      OFFS = 0
-     C                   ITER
-     C                   ENDIF
+     C                   OTHER
+      * Enter: send the line, then empty the Say field on the next write
      C                   IF        CHSAY <> *BLANKS
      C                   EVAL      CHROOM = KROOM
      C                   EXSR      NEWTS
@@ -205,25 +190,10 @@
      C                   EVAL      CHFROM = PGMUSR
      C                   EVAL      CHTEXT = %TRIML(CHSAY)
      C                   WRITE     CHATREC
-     C                   EVAL      CHSAY = *BLANKS
      C                   EVAL      OFFS = 0
      C                   ENDIF
-     C                   ENDDO
-     C                   EVAL      SAYS = %TRIM(PGMUSR) + ' left the chat.'
-     C                   EXSR      SYSLN
-     C     KUSER         CHAIN     ONLREC
-     C                   IF        %FOUND(OVONLP)
-     C                   DELETE    ONLREC
-     C                   ENDIF
-     C                   EVAL      *INLR = *ON
-      * ---- a line from the board itself, such as who joined: CHFROM is * ----
-     C     SYSLN         BEGSR
-     C                   EVAL      CHROOM = KROOM
-     C                   EXSR      NEWTS
-     C                   EVAL      CHSTMP = TS
-     C                   EVAL      CHFROM = '*'
-     C                   EVAL      CHTEXT = SAYS
-     C                   WRITE     CHATREC
+     C                   EVAL      CLEAR = '1'
+     C                   ENDSL
      C                   ENDSR
       * ---- stamp this user as here, and list who is ----
      C     HERE          BEGSR
@@ -259,6 +229,8 @@
       * ---- 19 lines, OFFS lines back from the newest ----
       * The room is read backwards from its end: skip OFFS lines, then fill the
       * screen from the bottom up.  MORE = 1 when older lines are left over.
+      * Only lines written by people count.  Older versions also stored
+      * 'joined' and 'left' lines (CHFROM = *); they are passed over.
      C     LOADC         BEGSR
      C                   EVAL      CHLA = *BLANKS
      C                   EVAL      MORE = '0'
@@ -267,28 +239,30 @@
      C     KROOM         SETGT     CHATREC
      C     KROOM         READPE(N) CHATREC
      C                   DOW       NOT %EOF(OVCHATP) AND SKIP > 0
+     C                   IF        CHFROM <> '*'
      C                   EVAL      SKIP = SKIP - 1
+     C                   ENDIF
      C     KROOM         READPE(N) CHATREC
      C                   ENDDO
      C                   DOW       NOT %EOF(OVCHATP) AND ROW >= 1
+     C                   IF        CHFROM <> '*'
      C                   MOVE      CHSTMP        WSTMP
-     C                   IF        CHFROM = '*'
-     C                   EVAL      CHL(ROW) = %SUBST(WSTMP:12:2) + ':' +
-     C                             %SUBST(WSTMP:15:2) + ' *** ' + CHTEXT
-     C                   ELSE
      C                   EVAL      CHL(ROW) = %SUBST(WSTMP:12:2) + ':' +
      C                             %SUBST(WSTMP:15:2) + ' ' + %TRIMR(CHFROM) +
      C                             ': ' + CHTEXT
-     C                   ENDIF
      C                   EVAL      ROW = ROW - 1
+     C                   ENDIF
+     C     KROOM         READPE(N) CHATREC
+     C                   ENDDO
+      * MORE = 1 when an older line written by someone is left
+     C                   DOW       NOT %EOF(OVCHATP) AND CHFROM = '*'
      C     KROOM         READPE(N) CHATREC
      C                   ENDDO
      C                   IF        NOT %EOF(OVCHATP)
      C                   EVAL      MORE = '1'
      C                   ENDIF
-     C                   EXSR      STATLN
      C                   ENDSR
-      * ---- the last line: a waiting message, else the function keys ----
+      * ---- the last line: a message until the next key, else the keys ----
      C     STATLN        BEGSR
      C                   EVAL      CHFK = KEYS
      C                   IF        SHOWM <> *BLANKS

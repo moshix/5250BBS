@@ -32,7 +32,7 @@
      DQSRC             S            100A
      DQTXT             S            200A   VARYING
      DQLEN             S              5  0
-     DKS               S               Z   DIM(10)
+     DKS               S               Z   DIM(20)
      DKSTMP            S               Z
      DKUSER            S             10A
      DPGNO             S              5  0
@@ -72,8 +72,8 @@
      DLCASE            C                   'abcdefghijklmnopqrstuvwxyz'
      DUCASE            C                   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
      D                 DS
-     DLLNA                          720A
-     D LLN                           72A   DIM(10) OVERLAY(LLNA)
+     DLLNA                         1080A
+     D LLN                           72A   DIM(15) OVERLAY(LLNA)
      D LLN01                         72A   OVERLAY(LLNA:1)
      D LLN02                         72A   OVERLAY(LLNA:73)
      D LLN03                         72A   OVERLAY(LLNA:145)
@@ -84,9 +84,14 @@
      D LLN08                         72A   OVERLAY(LLNA:505)
      D LLN09                         72A   OVERLAY(LLNA:577)
      D LLN10                         72A   OVERLAY(LLNA:649)
+     D LLN11                         72A   OVERLAY(LLNA:721)
+     D LLN12                         72A   OVERLAY(LLNA:793)
+     D LLN13                         72A   OVERLAY(LLNA:865)
+     D LLN14                         72A   OVERLAY(LLNA:937)
+     D LLN15                         72A   OVERLAY(LLNA:1009)
      D                 DS
-     DLOPA                           20A
-     D LOP                            2A   DIM(10) OVERLAY(LOPA)
+     DLOPA                           30A
+     D LOP                            2A   DIM(15) OVERLAY(LOPA)
      D LOP01                          2A   OVERLAY(LOPA:1)
      D LOP02                          2A   OVERLAY(LOPA:3)
      D LOP03                          2A   OVERLAY(LOPA:5)
@@ -97,6 +102,11 @@
      D LOP08                          2A   OVERLAY(LOPA:15)
      D LOP09                          2A   OVERLAY(LOPA:17)
      D LOP10                          2A   OVERLAY(LOPA:19)
+     D LOP11                          2A   OVERLAY(LOPA:21)
+     D LOP12                          2A   OVERLAY(LOPA:23)
+     D LOP13                          2A   OVERLAY(LOPA:25)
+     D LOP14                          2A   OVERLAY(LOPA:27)
+     D LOP15                          2A   OVERLAY(LOPA:29)
      DSENT             S              1A   INZ('0')
      DNEWC             S              5  0
      DFLAG             S              1A
@@ -105,7 +115,7 @@
      DPREFTO           S             10A
      DRCPT             S             10A
      DNSENT            S              5  0
-     DKT               S             10A   DIM(10)
+     DKT               S             10A   DIM(15)
      DKTO              S             10A
      DNTFY             S            100A
      DCOLH             S             74A
@@ -198,7 +208,7 @@
      C                   EVAL      MSG = *BLANKS
      C                   EXFMT     LLIST
      C                   EXSR      CSR
-     C                   EVAL      CSRSEL = CSRROW - 8
+     C                   EVAL      CSRSEL = CSRROW - 4
      C                   IF        CSRSEL < 1 OR CSRSEL > NSHOW OR CSRCOL < 7
      C                   EVAL      CSRSEL = 0
      C                   ENDIF
@@ -240,7 +250,7 @@
      C                   ITER
      C                   ENDIF
      C                   IF        *IN08 = *ON
-     C                   IF        BASE + 10 < NMATCH
+     C                   IF        BASE + 15 < NMATCH
      C                   EVAL      PGNO = PGNO + 1
      C                   ENDIF
      C                   ITER
@@ -285,7 +295,7 @@
      C                   ENDDO
      C                   EVAL      NMATCH = 0
      C                   EVAL      NEWC = 0
-     C                   EVAL      BASE = PGNO * 10
+     C                   EVAL      BASE = PGNO * 15
      C     *HIVAL        SETGT     MAILREC
      C                   READP(N)  MAILREC
      C                   DOW       NOT %EOF(OVMAILP)
@@ -298,7 +308,7 @@
      C                   EVAL      NEWC = NEWC + 1
      C                   EVAL      FLAG = '*'
      C                   ENDIF
-     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 10
+     C                   IF        NMATCH > BASE AND NMATCH <= BASE + 15
      C                   EVAL      ROW = NMATCH - BASE
      C                   EVAL      WHO = MMFROM
      C                   IF        SENT = '1'
@@ -318,8 +328,8 @@
      C                   READP(N)  MAILREC
      C                   ENDDO
      C                   EVAL      NSHOW = NMATCH - BASE
-     C                   IF        NSHOW > 10
-     C                   EVAL      NSHOW = 10
+     C                   IF        NSHOW > 15
+     C                   EVAL      NSHOW = 15
      C                   ENDIF
      C                   IF        NSHOW < 0
      C                   EVAL      NSHOW = 0

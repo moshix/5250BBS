@@ -14,9 +14,9 @@
      A                                      ALTHELP
      A          R BLANK
      A                                  1  2' '
-     A          R CHATSCR                   OVERLAY
-     A  47                                  INVITE
-     A  46                                  PUTOVR
+     A          R CHATSCR                   INVITE
+     A                                      OVERLAY
+     A                                      PUTOVR
      A          H                           HLPARA(*RCD)
      A                                      HLPRCD(HCHATSCR)
      A            CHHDR         78A  O  1  2DSPATR(HI)
@@ -41,66 +41,32 @@
      A            CH17          76A  O 19  3OVRDTA
      A            CH18          76A  O 20  3OVRDTA
      A            CH19          76A  O 21  3OVRDTA
-     A            CHFK          78A  O 23  2OVRDTA
-     A                                      COLOR(BLU)
-     A          R SAYREC                    OVERLAY
-     A  45                                  INVITE
-     A          H                           HLPARA(*RCD)
-     A                                      HLPRCD(HSAYREC)
      A                                 22  3'Say . . .'
      A            CHSAY         60A  B 22 14CHECK(LC)
      A                                      DSPATR(UL)
+     A  48                                  OVRDTA
+     A            CHFK          78A  O 23  2OVRDTA
+     A                                      COLOR(BLU)
      A          R HCHATSCR
      A                                  1  2'Help - Group chat'
      A                                      DSPATR(HI)
      A                                  3  3'One chat room shared by everyone o-
      A                                      n the board.  Online, on line 2,'
-     A                                  4  3'lists who is in the room now.  The-
-     A                                       screen refreshes by itself every t-
-     A                                      wo'
-     A                                  5  3'seconds, so new lines appear as th-
-     A                                      ey are written.'
-     A                                  7  3'Type what you want to say and pres-
-     A                                      s Enter to send it.'
-     A                                  9  3'F7 scrolls up to older lines, nine-
+     A                                  4  3'lists who is in the room.'
+     A                                  6  3'Type what you want to say and pres-
+     A                                      s Enter to send it.  Enter also sho-
+     A                                      ws'
+     A                                  7  3'the lines other people have writte-
+     A                                      n since; press it with Say empty to'
+     A                                  8  3'look for new lines without sending-
+     A                                       anything.'
+     A                                 10  3'F7 scrolls up to older lines, nine-
      A                                      teen at a time, all the way back to'
-     A                                 10  3'the first line ever written.  F8 s-
-     A                                      crolls down again.  While you look -
-     A                                      at'
-     A                                 11  3'older lines they stay still; only -
-     A                                      the list of who is here refreshes.'
-     A                                 12  3'F5 jumps back to the newest lines.'
-     A                                 14  3'F3 leaves the chat.  Everyone sees-
-     A                                       when you join and leave.'
-     A                                 16  3'If the screen does not refresh by -
-     A                                      itself on your display, press Enter'
-     A                                 17  3'or F5 to see new lines.'
-     A                                 23  2'Press Enter to return.'
-     A                                      COLOR(BLU)
-     A          R HSAYREC
-     A                                  1  2'Help - Group chat'
-     A                                      DSPATR(HI)
-     A                                  3  3'One chat room shared by everyone o-
-     A                                      n the board.  Online, on line 2,'
-     A                                  4  3'lists who is in the room now.  The-
-     A                                       screen refreshes by itself every t-
-     A                                      wo'
-     A                                  5  3'seconds, so new lines appear as th-
-     A                                      ey are written.'
-     A                                  7  3'Type what you want to say and pres-
-     A                                      s Enter to send it.'
-     A                                  9  3'F7 scrolls up to older lines, nine-
-     A                                      teen at a time, all the way back to'
-     A                                 10  3'the first line ever written.  F8 s-
-     A                                      crolls down again.  While you look -
-     A                                      at'
-     A                                 11  3'older lines they stay still; only -
-     A                                      the list of who is here refreshes.'
-     A                                 12  3'F5 jumps back to the newest lines.'
-     A                                 14  3'F3 leaves the chat.  Everyone sees-
-     A                                       when you join and leave.'
-     A                                 16  3'If the screen does not refresh by -
-     A                                      itself on your display, press Enter'
-     A                                 17  3'or F5 to see new lines.'
+     A                                 11  3'the first line ever written, and F-
+     A                                      8 scrolls down again.  While you lo-
+     A                                      ok'
+     A                                 12  3'back the lines stay still.  F5 jum-
+     A                                      ps back to the newest lines.'
+     A                                 14  3'F3 leaves the chat.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

@@ -61,10 +61,9 @@ All data is in library `OFFICE`:
 | OVCONFP, OVTOPP | Conferences and their topics |
 | OVPOSTP, OVPSTLP | Posts and their lines |
 | OVVOTEP, OVKARMP | Likes, dislikes and karma given for each post, and each user's karma |
-| OVNOTEP, OVTASKP, OVPHONP | Notes, tasks and contacts |
+| OVNOTEP | Notes |
 | OVGRPP, OVLOGP | Groups and the activity log |
-| OVCATP, OVSCORP | Cats and game scores |
 
 Back them up with the library: `SAVLIB LIB(OFFICE)`.
 
-An installation upgraded from an older version still has the data files of the calendar (`OVCALP`, `OVCAUTP`, `OVROOMP`, `OVHOLP`, `OVPREFP`), documents (`OVDOCP`, `OVDOCLP`) and spreadsheets (`OVSHTP`, `OVSHCP`). Nothing uses them any more. The build leaves them alone, so save anything you want and delete them with `DLTF`.
+An installation upgraded from an older version still has the data files of the calendar (`OVCALP`, `OVCAUTP`, `OVROOMP`, `OVHOLP`, `OVPREFP`), documents (`OVDOCP`, `OVDOCLP`), spreadsheets (`OVSHTP`, `OVSHCP`), and the cat and games (`OVCATP`, `OVSCORP`). Nothing uses them any more. The build leaves them alone, so save anything you want and delete them with `DLTF`.
