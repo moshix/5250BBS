@@ -6,6 +6,7 @@
      FOVTOPP    IF   E           K DISK
      FOVONLP    IF   E           K DISK
      FOVKARMP   IF   E           K DISK
+     FOVLOCP    UF A E           K DISK
      FOFFMNU    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -187,13 +188,13 @@
      C                   IF        SEL = 'X'
      C                   LEAVE
      C                   ENDIF
-      * a number typed, or else the line the cursor is on (options on rows 5-13)
+      * a number typed, or else the line the cursor is on (options on rows 5-12)
      C                   EVAL      SELN = 0
      C                   IF        SEL = *BLANKS
-     C                   IF        CSRROW >= 5 AND CSRROW <= 13
+     C                   IF        CSRROW >= 5 AND CSRROW <= 12
      C                   EVAL      SELN = CSRROW - 4
      C                   ENDIF
-     C                   IF        CSRROW = 15
+     C                   IF        CSRROW = 14
      C                   EVAL      SELN = 90
      C                   ENDIF
      C                   ELSE
@@ -223,14 +224,9 @@
      C                   EVAL      PGMNAM = 'OVFIND'
      C                   WHEN      SELN = 6
      C                   EXSR      LOOKUP
-      * the user's own spooled files: the printouts made with the Print keys
      C                   WHEN      SELN = 7
-     C                   EVAL      CMD = 'WRKSPLF'
-     C                   EXSR      RUNCMD
-     C                   EVAL      *IN50 = *OFF
-     C                   WHEN      SELN = 8
      C                   EXSR      PROFIL
-     C                   WHEN      SELN = 9
+     C                   WHEN      SELN = 8
      C                   IF        ISADM = 'Y'
      C                   EVAL      PGMNAM = 'OVADM'
      C                   ELSE
@@ -397,8 +393,13 @@
      C     PROFIL        BEGSR
      C     PGMUSR        CHAIN(N)  USERREC
      C                   EVAL      PNAME = USNAME
-     C                   EVAL      PDEPT = USDEPT
-     C                   EVAL      PPHON = USPHON
+     C                   EVAL      PCITY = *BLANKS
+     C                   EVAL      PCTRY = *BLANKS
+     C     PGMUSR        CHAIN(N)  LOCREC
+     C                   IF        %FOUND(OVLOCP)
+     C                   EVAL      PCITY = LCCITY
+     C                   EVAL      PCTRY = LCCTRY
+     C                   ENDIF
      C                   EVAL      PPOP = *BLANK
      C                   EVAL      HDRID = 'OFCPROFILE'
      C                   EXSR      HDR
@@ -411,8 +412,6 @@
      C     PGMUSR        CHAIN     USERREC
      C                   IF        %FOUND(OVUSERP)
      C                   EVAL      USNAME = %TRIML(PNAME)
-     C                   EVAL      USDEPT = %TRIML(PDEPT)
-     C                   EVAL      USPHON = %TRIML(PPHON)
      C                   IF        PPOP = 'Y' OR PPOP = 'N'
      C                   EVAL      CMD = 'CHGMSGQ MSGQ(*USRPRF) DLVRY(*N' +
      C                             'OTIFY)'
@@ -424,6 +423,16 @@
      C                   EVAL      *IN50 = *OFF
      C                   ENDIF
      C                   UPDATE    USERREC
+     C     PGMUSR        CHAIN     LOCREC
+     C                   EVAL      LCUSER = PGMUSR
+     C                   EVAL      LCCITY = %TRIML(PCITY)
+     C                   EVAL      LCCTRY = %TRIML(PCTRY)
+     C                   IF        %FOUND(OVLOCP)
+     C                   UPDATE    LOCREC
+     C                   ELSE
+     C                   WRITE     LOCREC                               50
+     C                   EVAL      *IN50 = *OFF
+     C                   ENDIF
      C                   EVAL      MSG = 'Your profile was saved.'
      C                   ENDIF
      C                   ENDIF

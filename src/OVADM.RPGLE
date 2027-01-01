@@ -113,7 +113,7 @@
      C                   EVAL      SEL = %TRIML(ASEL)
      C                   EVAL      SELN = 0
      C                   IF        SEL = *BLANKS
-     C                   IF        CSRROW >= 6 AND CSRROW <= 17
+     C                   IF        CSRROW >= 6 AND CSRROW <= 16
      C                   EVAL      SELN = CSRROW - 5
      C                   ENDIF
      C                   ELSE
@@ -133,26 +133,24 @@
      C                   WHEN      SELN = 1
      C                   EVAL      PGMNAM = 'OVUSRM'
      C                   WHEN      SELN = 2
-     C                   EVAL      PGMNAM = 'OVGRPM'
-     C                   WHEN      SELN = 3
      C                   EVAL      PGMNAM = 'OVLOGV'
-     C                   WHEN      SELN = 4
+     C                   WHEN      SELN = 3
      C                   EVAL      PGMNAM = 'OVSTAT'
-     C                   WHEN      SELN = 5
+     C                   WHEN      SELN = 4
      C                   EXSR      PURGE
-     C                   WHEN      SELN = 6
+     C                   WHEN      SELN = 5
      C                   EXSR      NOTICE
-     C                   WHEN      SELN = 7
+     C                   WHEN      SELN = 6
      C                   EVAL      CMD = 'DSPSYSSTS'
-     C                   WHEN      SELN = 8
+     C                   WHEN      SELN = 7
      C                   EVAL      CMD = 'WRKACTJOB'
-     C                   WHEN      SELN = 9
+     C                   WHEN      SELN = 8
      C                   EVAL      CMD = 'WRKDSKSTS'
-     C                   WHEN      SELN = 10
+     C                   WHEN      SELN = 9
      C                   EVAL      CMD = 'WRKSPLF SELECT(*ALL)'
-     C                   WHEN      SELN = 11
+     C                   WHEN      SELN = 10
      C                   EVAL      CMD = 'DSPMSG MSGQ(QSYSOPR)'
-     C                   WHEN      SELN = 12
+     C                   WHEN      SELN = 11
      C                   EVAL      PGMNAM = 'OVCONF'
      C                   OTHER
      C                   EVAL      MSG = 'That is not one of the choices.'

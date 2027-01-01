@@ -15,11 +15,11 @@
         4. Notes
         5. Search posts
         6. User directory
-        7. Printed output
-        8. My profile                   Karma 12
-        9. Administration
+        7. My profile                   Karma 12
+        8. Administration
 
        90. Sign off
+
 
 
 
@@ -51,11 +51,11 @@ Sign-ons created from **Administration**, option 1, **Users** start on `OFFICE/B
 | Area | What you get |
 |---|---|
 | **Conferences** | Administrators add conferences; everyone starts topics and replies. Every topic has at least its opening post. A full-screen post editor of up to 200 lines, reading post by post with Roll Up and Roll Down, changing your own posts, likes and dislikes, and karma points for authors |
-| **Mail and messages** | Mail between users with a subject and eight lines, a mailbox and sent mail, reply, forward, distribution groups, `ALL`, unread counts and printing. Deleting a memo removes only your copy; it is gone once both people have deleted it. F11 cleans up mail older than a date. One-line messages too |
+| **Mail and messages** | Mail between users with a subject and eight lines, a mailbox and sent mail, reply, forward, `ALL`, unread counts and printing. Deleting a memo removes only your copy; it is gone once both people have deleted it. F11 cleans up mail older than a date. One-line messages too |
 | **Group chat** | One room for everyone, where new lines show up when you press Enter, a line showing who is online, and the whole history with F7 and F8 |
 | **Notes** | Private notes on a notepad |
 | **Search** | Find a word in every conference post, and open the topic at the post that matched |
-| **Administration** | Enroll users (optionally creating their sign-on), groups, an activity log, statistics, clean-up of old items, break messages to every display, and the conferences |
+| **Administration** | Enroll users (optionally creating their sign-on), an activity log, statistics, clean-up of old items, break messages to every display, and the conferences |
 | **Everywhere** | Pick with the cursor, F1 help on every screen, F4 user lookup windows, and spooled printing |
 
 ## Requirements
@@ -97,7 +97,7 @@ The build program is now called **`BLDBBS`**; older versions called it `BLDOFF`.
 
 
 - `BLDBBS` creates the new data files for conferences, topics, posts, votes, karma and who is in the chat. It keeps every existing data file, so nothing is lost.
-- It also stops the old calendar reminder job, if it is running, and deletes the programs and screen files of the calendar, documents, spreadsheets, games, the office cat, tasks and the phone book (`OVCAL`, `OVREMD`, `OVROOM`, `OVCAUT`, `OVHOLI`, `OVCSRC`, `OVMEET`, `OVDOC`, `OVSHEET`, `OVGAME`, `OVCAT`, `OVTASK` and `OVPHON`). Their data files are kept; see the [Administrator guide](docs/ADMIN-GUIDE.md).
+- It also stops the old calendar reminder job, if it is running, and deletes the programs and screen files of the calendar, documents, spreadsheets, games, the office cat, tasks, the phone book and distribution groups (`OVCAL`, `OVREMD`, `OVROOM`, `OVCAUT`, `OVHOLI`, `OVCSRC`, `OVMEET`, `OVDOC`, `OVSHEET`, `OVGAME`, `OVCAT`, `OVTASK`, `OVPHON` and `OVGRPM`). Their data files are kept; see the [Administrator guide](docs/ADMIN-GUIDE.md).
 - It deletes the old `BLDOFF` program too. The old source files in `/home/office` (`BLDOFF.CLLE` and those of the removed apps) and their source members in `OFFICE` are no longer used. They do no harm, and you can delete them, for example `RMVM FILE(OFFICE/QCLSRC) MBR(BLDOFF)`.
 - The board now opens with `GO OFFICE/BBS`. The library stays `OFFICE`, and the old `GO OFFICE/OFFICE` still works, so sign-ons that start on it keep working. To move them to the new menu: `CHGUSRPRF USRPRF(name) INLMNU(OFFICE/BBS)`.
 - Ask users to leave the menu before you build: a screen file that someone has open cannot be replaced, and the build lists it as `IN-USE`.
@@ -112,15 +112,15 @@ To remove every user and everything they stored, run these on the AS/400 after t
 CRTSAVF FILE(QGPL/BBSBACKUP)
 SAVLIB LIB(OFFICE) DEV(*SAVF) SAVF(QGPL/BBSBACKUP)
 CLRPFM FILE(OFFICE/OVUSERP)
+CLRPFM FILE(OFFICE/OVLOCP)
 CLRPFM FILE(OFFICE/OVMSGP)
 CLRPFM FILE(OFFICE/OVMAILP)
 CLRPFM FILE(OFFICE/OVNOTEP)
 CLRPFM FILE(OFFICE/OVCHATP)
-CLRPFM FILE(OFFICE/OVGRPP)
 CLRPFM FILE(OFFICE/OVLOGP)
 ```
 
-`OVUSERP` holds the users; the others hold messages, mail, notes, chat lines, groups and the activity log. With the user file empty, **the next person to open 5250BBS becomes its administrator**, so open it yourself straight away. `QSECOFR` also becomes an administrator the first time it opens the board.
+`OVUSERP` holds the users and `OVLOCP` their city and country; the others hold messages, mail, notes, chat lines and the activity log. With the user file empty, **the next person to open 5250BBS becomes its administrator**, so open it yourself straight away. `QSECOFR` also becomes an administrator the first time it opens the board.
 
 Clearing a user does not keep them out: anyone with an OS/400 sign-on who types `GO OFFICE/BBS` is enrolled again as an ordinary user. To stop someone, disable them under **Administration**, option 1, **Users**, or take away their authority to library `OFFICE`.
 

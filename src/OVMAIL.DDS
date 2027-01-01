@@ -93,7 +93,7 @@
      A            CHDR          78A  O  1  2DSPATR(HI)
      A            CMSG          74A  O 21  3DSPATR(HI)
      A            CFK           78A  O 23  2COLOR(BLU)
-     A                                  3  3'To user, group or ALL'
+     A                                  3  3'To user or ALL'
      A            CTO           10A  B  3 27DSPATR(UL)
      A                                  3 40'F4 shows a list'
      A                                      COLOR(BLU)
@@ -186,9 +186,8 @@
      A                                  3  3'Fill in who it is for, a subject a-
      A                                      nd up to eight lines, then press En-
      A                                      ter.'
-     A                                  5  3'To can be a user ID, the name of a-
-     A                                       distribution group, or ALL for eve-
-     A                                      ryone.'
+     A                                  5  3'To can be a user ID, or ALL for ev-
+     A                                      eryone.'
      A                                  6  3'F4 opens a list of enrolled users -
      A                                      to pick from.'
      A                                  8  3'F12 leaves without sending.'
@@ -200,8 +199,8 @@
      A                                  3  3'F6 replies to the sender.'
      A                                  4  3'F9 forwards the memo to someone el-
      A                                      se, with the text copied in.'
-     A                                  5  3'F10 prints the memo.  Find it unde-
-     A                                      r Printed output on the main menu.'
+     A                                  5  3'F10 prints the memo.  The printout-
+     A                                       goes to your output queue.'
      A                                  6  3'Enter or F12 goes back to the list-
      A                                      .'
      A                                 23  2'Press Enter to return.'

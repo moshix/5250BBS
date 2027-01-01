@@ -83,7 +83,9 @@ class Generated(unittest.TestCase):
                 # and games and the office cat
                 'OVGAME', 'OVCAT', 'OVCATP', 'OVSCORP', 'CATREC', 'SCORREC', 'TETRIS',
                 # and tasks and the phone book: only the notepad is left
-                'OVTASK', 'OVTASKP', 'TASKREC', 'NTASKN', 'OVPHON', 'OVPHONP', 'PHONREC']
+                'OVTASK', 'OVTASKP', 'TASKREC', 'NTASKN', 'OVPHON', 'OVPHONP', 'PHONREC',
+                # and distribution groups
+                'OVGRPM', 'OVGRPP', 'GRPREC', 'GRNAME', 'GRUSER']
         for n, L in SRC.items():
             if n == 'BLDBBS.CLLE': continue  # deletes the old objects on purpose
             text = '\n'.join(L).upper()
@@ -116,6 +118,44 @@ class Generated(unittest.TestCase):
         # the group chat stays on the main menu
         self.assertIn("' 2. Group chat'", dds)
         self.assertIn("SELN = 2 PGMNAM = 'OVCHAT'", menu)
+    def test_profile_has_city_and_country(self):
+        for f, p in (('OFFMNU', 'P'), ('OVUSRM', 'E')):
+            dds = '\n'.join(SRC[f + '.DDS'])
+            self.assertIn("'City'", dds); self.assertIn("'Country'", dds)
+            self.assertNotIn("'Department'", dds); self.assertNotIn("'Phone'", dds)
+            self.assertRegex(dds, p + 'CITY'); self.assertRegex(dds, p + 'CTRY')
+        # the directory shows the country, but not the city
+        d = '\n'.join(SRC['OVUSRL.DDS'])
+        self.assertIn('Country', d); self.assertNotIn('City', d); self.assertNotIn('Department', d)
+        # the layout of the user file must not change (level check CPF4131)
+        self.assertEqual([l[18:28].strip() for l in SRC['OVUSERP.DDS'] if len(l) > 28 and l[16] == ' '],
+                         ['USUSER', 'USNAME', 'USDEPT', 'USPHON', 'USADM', 'USSTAT', 'USLAST', 'USCRT'])
+        # removing a user removes the city and country too
+        self.assertRegex('\n'.join(rpg('OVUSRM')), r'DELETE\s+LOCREC')
+    def test_menu_has_no_printed_output(self):
+        self.assertNotIn('Printed output', '\n'.join(SRC['OFFMNU.DDS']))
+        menu = text('OFFMENU')
+        self.assertNotIn("'WRKSPLF'", menu.split('SUBMNU')[0])
+        self.assertIn('SELN = 7 PROFIL', menu); self.assertIn("SELN = 8 ISADM = 'Y' PGMNAM = 'OVADM'", menu)
+    def test_admin_menu_rows_match_the_screen(self):
+        # option n is on row 5 + n, which is how the cursor picks it
+        rows = {}
+        for l in SRC['OVADM.DDS']:
+            m = re.match(r"'\s*(\d+)\. ", l[44:].strip()) if len(l) > 44 else None
+            if m and l[38:41].strip(): rows[int(m.group(1))] = int(l[38:41])
+        self.assertEqual(rows, {k: 5 + k for k in range(1, 12)})
+        t = text('OVADM')
+        self.assertIn('CSRROW >= 6 AND CSRROW <= 16 SELN = CSRROW - 5', t)
+        self.assertNotIn('OVGRPM', t)
+        for k, what in ((1, "PGMNAM = 'OVUSRM'"), (2, "PGMNAM = 'OVLOGV'"), (3, "PGMNAM = 'OVSTAT'"), (4, 'PURGE'), (5, 'NOTICE'),
+                        (6, "CMD = 'DSPSYSSTS'"), (7, "CMD = 'WRKACTJOB'"), (8, "CMD = 'WRKDSKSTS'"), (9, "CMD = 'WRKSPLF SELECT(*ALL)'"),
+                        (10, "CMD = 'DSPMSG MSGQ(QSYSOPR)'"), (11, "PGMNAM = 'OVCONF'")):
+            self.assertIn('SELN = %d %s' % (k, what), t)
+    def test_send_to_a_user_or_all(self):
+        for p in ('OVMSGS', 'OVMAIL'):
+            s = sr(p, 'SENDTO')
+            self.assertRegex(s, r"IF\s+TOU = 'ALL'"); self.assertRegex(s, r'TOU\s+CHAIN\s+USERREC')
+            self.assertNotIn('group', (text(p) + '\n'.join(SRC[p + '.DDS'])).lower())
     def test_notes_screen_is_plain(self):
         # Work with Notes looks like an OS/400 list: no frame, dots or colons
         L = SRC['OVNOTE.DDS']; on = False; consts = []
@@ -147,6 +187,8 @@ class Generated(unittest.TestCase):
         self.assertIn('DLTPGM     PGM(OFFICE/OVTASK)', b); self.assertIn('DLTPGM     PGM(OFFICE/OVPHON)', b)
         self.assertNotIn('DLTF       FILE(OFFICE/OVTASKP)', b, 'task data must be kept')
         self.assertNotIn('DLTF       FILE(OFFICE/OVPHONP)', b, 'phone book data must be kept')
+        self.assertIn('DLTPGM     PGM(OFFICE/OVGRPM)', b); self.assertIn('DLTF       FILE(OFFICE/OVGRPM)', b)
+        self.assertNotIn('OVGRPP', b, 'group data must be kept')
         # every data file a program opens is created by the build
         for p in ns['PG']:
             for l in rpg(p):
@@ -252,7 +294,7 @@ class Generated(unittest.TestCase):
         self.assertRegex(body, r'MKEY\s+CHAIN\(N\)\s+MAILREC\s+C\s+IF\s+%FOUND\(OVMAILP\)\s+C\s+UNLOCK\s+OVMDELP\s+C\s+ELSE\s+C\s+DELETE\s+MDELREC')
     def test_admin_programs_check_their_caller(self):
         # calling an admin program directly must not get round the menu
-        for p in ['OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT']:
+        for p in ['OVADM', 'OVUSRM', 'OVLOGV', 'OVSTAT']:
             self.assertRegex(text(p), r"PGMUSR\s+CHAIN\(N\)\s+USERREC|NOT %FOUND\(OVUSERP\) OR USADM <> 'Y' OR USSTAT <> 'A'", p)
             self.assertIn("NOT %FOUND(OVUSERP) OR USADM <> 'Y' OR USSTAT <> 'A'", text(p), p)
         self.assertIn('LMTCPB(*YES)', text('OVUSRM'))
@@ -352,14 +394,14 @@ class Generated(unittest.TestCase):
         self.assertRegex(t, r"\*IN08 = \*ON OFFS = OFFS - 19")
         self.assertIn("CHWHO = 'Online: ' + WHOL", t)
     def test_menu_cursor_rows_match_the_screen(self):
-        # the options are on rows 5-13 and Sign off on row 15
+        # the options are on rows 5-12 and Sign off on row 14
         rows = {}
         for l in SRC['OFFMNU.DDS']:
             m = re.match(r"'\s*(\d+)\. ", l[44:].strip()) if len(l) > 44 else None
             if m and l[38:41].strip(): rows[int(m.group(1))] = int(l[38:41])
-        self.assertEqual(rows, {**{k: 4 + k for k in range(1, 10)}, 90: 15})
+        self.assertEqual(rows, {**{k: 4 + k for k in range(1, 9)}, 90: 14})
         t = text('OFFMENU')
-        self.assertIn('CSRROW >= 5 AND CSRROW <= 13 SELN = CSRROW - 4', t)
-        self.assertIn('CSRROW = 15 SELN = 90', t)
+        self.assertIn('CSRROW >= 5 AND CSRROW <= 12 SELN = CSRROW - 4', t)
+        self.assertIn('CSRROW = 14 SELN = 90', t)
 if __name__ == '__main__':
     unittest.main(verbosity=2)

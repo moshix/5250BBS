@@ -1,6 +1,7 @@
      H DFTACTGRP(*YES)
       * OVUSRM - 5250BBS
      FOVUSERP   UF A E           K DISK
+     FOVLOCP    UF A E           K DISK
      FOVUSRM    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -97,13 +98,15 @@
      DKU               S             10A   DIM(10)
      DKUID             S             10A
      DEDMODE           S              1A
-     DULINE            S             80A
+     DULINE            S             90A
+     DWCITY            S             20A
+     DWCTRY            S             20A
      DADMT             S              5A
      DSTT              S              8A
      DNEWID            S             10A
      DNADM             S              5  0
      DCOLH             C                   'Opt  User ID    Name          -
-     D                                              Department   Admin St-
+     D                                              City         Admin St-
      D                                     atus   Last on'
      DFK1              C                   '2=Change  4=Remove  5=Disable -
      D                                     or enable   or cursor on a use-
@@ -195,6 +198,11 @@
      C                   IF        %FOUND(OVUSERP)
      C                   IF        OP = '4'
      C                   DELETE    USERREC
+      * their city and country go with them
+     C     KUID          CHAIN     LOCREC
+     C                   IF        %FOUND(OVLOCP)
+     C                   DELETE    LOCREC
+     C                   ENDIF
      C                   EVAL      LACT = 'RMVUSER'
      C                   EVAL      LTXT = KUID
      C                   EXSR      LOGIT
@@ -226,7 +234,15 @@
      C     *LOVAL        SETLL     USERREC
      C                   READ(N)   USERREC
      C                   DOW       NOT %EOF(OVUSERP)
-     C                   EVAL      ULINE = USUSER + ' ' + USNAME + ' ' + USDEPT
+     C                   EVAL      WCITY = *BLANKS
+     C                   EVAL      WCTRY = *BLANKS
+     C     USUSER        CHAIN(N)  LOCREC
+     C                   IF        %FOUND(OVLOCP)
+     C                   EVAL      WCITY = LCCITY
+     C                   EVAL      WCTRY = LCCTRY
+     C                   ENDIF
+     C                   EVAL      ULINE = USUSER + ' ' + USNAME + ' ' + WCITY +
+     C                             ' ' + WCTRY
      C     LCASE:UCASE   XLATE     ULINE         ULINE
      C                   IF        UNEED = *BLANKS OR %SCAN(%TRIMR(UNEED):ULINE)
      C                             > 0
@@ -244,8 +260,8 @@
      C                   MOVE      USLAST        WSTMP
      C                   EXSR      FMTDT
      C                   EVAL      ULN(ROW) = USUSER + ' ' + %SUBST(USNAME:1:22)
-     C                             + ' ' + %SUBST(USDEPT:1:12) + ' ' + ADMT +
-     C                             ' ' + STT + ' ' + %SUBST(WDT:1:10)
+     C                             + ' ' + %SUBST(WCITY:1:12) + ' ' + ADMT + ' '
+     C                             + STT + ' ' + %SUBST(WDT:1:10)
      C                   IF        USSTAT = 'D'
      C                   EVAL      *IN(60 + ROW) = *ON
      C                   ENDIF
@@ -282,8 +298,8 @@
      C     EDITU         BEGSR
      C                   EVAL      EUSER = *BLANKS
      C                   EVAL      ENAME = *BLANKS
-     C                   EVAL      EDEPT = *BLANKS
-     C                   EVAL      EPHON = *BLANKS
+     C                   EVAL      ECITY = *BLANKS
+     C                   EVAL      ECTRY = *BLANKS
      C                   EVAL      EADM = 'N'
      C                   EVAL      ECRT = 'N'
      C                   EVAL      EPWD = *BLANKS
@@ -296,8 +312,13 @@
      C     KUID          CHAIN(N)  USERREC
      C                   EVAL      EUSER = USUSER
      C                   EVAL      ENAME = USNAME
-     C                   EVAL      EDEPT = USDEPT
-     C                   EVAL      EPHON = USPHON
+     C                   EVAL      ECITY = *BLANKS
+     C                   EVAL      ECTRY = *BLANKS
+     C     KUID          CHAIN(N)  LOCREC
+     C                   IF        %FOUND(OVLOCP)
+     C                   EVAL      ECITY = LCCITY
+     C                   EVAL      ECTRY = LCCTRY
+     C                   ENDIF
      C                   EVAL      EADM = USADM
      C                   ENDIF
      C                   DOW       1 = 1
@@ -337,10 +358,18 @@
      C     KUID          CHAIN     USERREC
      C                   IF        %FOUND(OVUSERP)
      C                   EVAL      USNAME = %TRIML(ENAME)
-     C                   EVAL      USDEPT = %TRIML(EDEPT)
-     C                   EVAL      USPHON = %TRIML(EPHON)
      C                   EVAL      USADM = EADM
      C                   UPDATE    USERREC
+     C     KUID          CHAIN     LOCREC
+     C                   EVAL      LCUSER = KUID
+     C                   EVAL      LCCITY = %TRIML(ECITY)
+     C                   EVAL      LCCTRY = %TRIML(ECTRY)
+     C                   IF        %FOUND(OVLOCP)
+     C                   UPDATE    LOCREC
+     C                   ELSE
+     C                   WRITE     LOCREC                               50
+     C                   EVAL      *IN50 = *OFF
+     C                   ENDIF
      C                   EVAL      MSG = 'User ' + %TRIM(KUID) + ' changed.'
      C                   EVAL      LACT = 'CHGUSER'
      C                   EVAL      LTXT = KUID
@@ -366,13 +395,24 @@
      C                   ENDIF
      C                   EVAL      USUSER = NEWID
      C                   EVAL      USNAME = %TRIML(ENAME)
-     C                   EVAL      USDEPT = %TRIML(EDEPT)
-     C                   EVAL      USPHON = %TRIML(EPHON)
+      * not used any more, but they still hold the last user read: clear them
+     C                   EVAL      USDEPT = *BLANKS
+     C                   EVAL      USPHON = *BLANKS
      C                   EVAL      USADM = EADM
      C                   EVAL      USSTAT = 'A'
      C                   TIME                    USCRT
      C                   TIME                    USLAST
      C                   WRITE     USERREC
+     C     NEWID         CHAIN     LOCREC
+     C                   EVAL      LCUSER = NEWID
+     C                   EVAL      LCCITY = %TRIML(ECITY)
+     C                   EVAL      LCCTRY = %TRIML(ECTRY)
+     C                   IF        %FOUND(OVLOCP)
+     C                   UPDATE    LOCREC
+     C                   ELSE
+     C                   WRITE     LOCREC                               50
+     C                   EVAL      *IN50 = *OFF
+     C                   ENDIF
      C                   EVAL      MSG = 'User ' + %TRIM(NEWID) + ' enrolled.'
      C                   EVAL      LACT = 'ADDUSER'
      C                   EVAL      LTXT = NEWID

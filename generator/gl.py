@@ -23,10 +23,6 @@ def lay_users(s):
     s.lst2('ULIST', 'U', list(range(6, 16)), 8, 70, find=(3, 3, 30), ttl=(3, 47, 32), col=(5, 3, 74), rowkw=rk)
     s.ctr(2, 'O F F I C E   U S E R S', 'DSPATR(HI)')
     s.t(17, 3, 'Administrators are bright.', 'DSPATR(HI)'); s.t(17, 31, 'Disabled users are red.', 'COLOR(RED)')
-def lay_groups(s):
-    s.lst2('GLIST', 'G', list(range(6, 16)), 8, 70, ttl=(3, 3, 50), col=(5, 3, 74), lnkw=('COLOR(TRQ)',))
-    s.ctr(2, 'D I S T R I B U T I O N   G R O U P S', 'DSPATR(HI)')
-    s.t(17, 3, 'Address mail or a message to a group name to reach every member.', 'COLOR(BLU)')
 def lay_log(s):
     s.lst2('VLIST', 'V', list(range(6, 16)), 3, 76, find=(3, 3, 30), ttl=(3, 47, 32), col=(5, 3, 76), colkw=('DSPATR(RI)',),
            noopt=True, lnkw=('COLOR(GRN)',))

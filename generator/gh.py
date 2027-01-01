@@ -9,22 +9,22 @@ H('MNUREC', 'Main menu', 'Type the number of an option and press Enter.', CUR, '
   ' 4  Notes: your own private notepad.',
   ' 5  Search posts: find a word in every conference post.',
   ' 6  User directory: who is enrolled.',
-  ' 7  Printed output: everything you printed with a Print key.',
-  ' 8  My profile: your name, phone and pop-up messages.',
-  ' 9  Administration: for administrators only.', '',
+  ' 7  My profile: your name, city, country and pop-up messages.',
+  ' 8  Administration: for administrators only.', '',
   'The counts show topics with new posts since your last visit, who is',
   'chatting, new mail and messages and your karma.',
   'F3 or 90 signs off.  F5 refreshes the counts.')
 H('SUBM', 'Menu', 'Type the number of an option and press Enter, or put the cursor on it', 'and press Enter.', '',
   'The counts show new mail and messages.', 'F12 goes back to the main menu.')
-H('PROF', 'My profile', 'Your name, department and phone are shown to other users in the user',
-  'directory and in the list that F4 opens when they address a message.', '',
+H('PROF', 'My profile', 'Your name and country are shown to other users in the user directory',
+  'and in the list that F4 opens when they address a message.  Your city',
+  'is shown to administrators only.', '',
   'Pop-up messages: Y makes new mail and messages appear on',
   'your screen as soon as they arrive.  N lets them wait quietly in your',
   'message queue, with the message light on.  Leave it blank to keep the',
   'present setting.', '',
   'Change any field and press Enter to save.  F12 leaves without saving.')
-H('LKSCR', 'User directory', 'Everyone enrolled on the board, with department and karma.', '',
+H('LKSCR', 'User directory', 'Everyone enrolled on the board, with country and karma.', '',
   'Type part of a user ID or name in Find and press Enter to narrow the',
   'list.  F7 and F8 page through it, fifteen users at a time.', '',
   'When you came here with F4 from a To field: type any letter beside a',
@@ -38,7 +38,7 @@ H('MLIST', 'Message Center', 'Short messages sent to you, newest first.  Unread 
 H('MVIEW', 'Display Message', 'Who sent the message, to whom, when, and what it says.', '',
   'Showing a message marks it as read.  Enter or F12 goes back to the list.')
 H('MSEND', 'Send a message', 'Type who it is for and one line of text, then press Enter.', '',
-  'To can be a user ID, the name of a distribution group, or ALL for everyone.', F4U, '',
+  'To can be a user ID, or ALL for everyone.', F4U, '',
   'The person also gets a system message telling them it has arrived.')
 H('LLIST', 'Mailbox', 'Memos sent to you, newest first.  Unread ones are bright, with a star.',
   'F10 switches between your mailbox and the mail you have sent.', '', 'Options: 4 deletes, 5 opens the memo.', CUR, '',
@@ -52,9 +52,9 @@ H('LCLEAN', 'Clean up mail', 'Type a date and press Enter.  Every memo sent befo
   'Only your copies go.  Whoever sent or received a memo keeps it until',
   'they delete it themselves.  F12 leaves without deleting anything.')
 H('LCOMP', 'Compose mail', 'Fill in who it is for, a subject and up to eight lines, then press Enter.', '',
-  'To can be a user ID, the name of a distribution group, or ALL for everyone.', F4U, '', 'F12 leaves without sending.')
+  'To can be a user ID, or ALL for everyone.', F4U, '', 'F12 leaves without sending.')
 H('LREAD', 'Read mail', 'F6 replies to the sender.', 'F9 forwards the memo to someone else, with the text copied in.',
-  'F10 prints the memo.  Find it under Printed output on the main menu.', 'Enter or F12 goes back to the list.')
+  'F10 prints the memo.  The printout goes to your output queue.', 'Enter or F12 goes back to the list.')
 H('NLIST', 'Notepad', 'Your own notes, oldest first.  Nobody else can see them.', '',
   'Type a word in Find and press Enter to show only the notes that contain it.', 'Options: 2 changes a note, 4 deletes it.', CUR, '',
   'F6 writes a new note.  F9 prints all of your notes.', PG)
@@ -81,15 +81,15 @@ H('CADD', 'Add or change an appointment', 'Date: month/day, such as 3/15, or mon
   'midnight, not all day.', '',
   'Type what it is and press Enter to save.  F12 leaves without saving.')
 H('AMENU', 'Administration', 'Type a number and press Enter, or put the cursor on a line and press Enter.', '',
-  ' 1  Users: enroll, change, disable and remove office users.', ' 2  Groups: distribution lists for messages and mail.',
-  ' 3  Activity log: who did what, and when.', ' 4  Statistics: how much is stored, and who is most active.',
-  ' 5  Clean up: delete old read messages, mail and log entries.', ' 6  Notice: a break message to every display.',
-  ' 7 to 11  Operating system displays.  These need system authority.', '',
-  '12  Conferences: add, change and delete the conferences of the board.')
+  ' 1  Users: enroll, change, disable and remove office users.',
+  ' 2  Activity log: who did what, and when.', ' 3  Statistics: how much is stored, and who is most active.',
+  ' 4  Clean up: delete old read messages, mail and log entries.', ' 5  Notice: a break message to every display.',
+  ' 6 to 10  Operating system displays.  These need system authority.', '',
+  '11  Conferences: add, change and delete the conferences of the board.')
 H('APURGE', 'Clean up old items', 'Deletes read messages and read mail older than the first number of days,',
   'and activity log entries older than the second, for every user.', '', 'Unread items are never deleted.  This cannot be undone.')
 H('ANOTE', 'Notice to every display', 'The text is sent as a break message to every display station.', 'You need *JOBCTL special authority for this to work.')
-H('ULIST', 'Users', 'Everyone enrolled in the office.', '', 'Type part of a name, ID or department in Find and press Enter to search.',
+H('ULIST', 'Users', 'Everyone enrolled in the office.', '', 'Type part of a name, ID, city or country in Find and press Enter.',
   'Options: 2 changes a user, 5 disables or enables, 4 removes.', CUR, '',
   'A disabled user cannot open the office.  You cannot disable yourself.', 'F6 enrolls a new user.', PG)
 H('UEDIT', 'Enroll or change a user', 'User ID is the OS/400 user profile name.  It cannot be changed later.',
@@ -99,9 +99,6 @@ H('UEDIT', 'Enroll or change a user', 'User ID is the OS/400 user profile name. 
   'For a new user, Create sign-on Y also creates the OS/400 user profile with',
   'the password you type, and makes the office menu the first thing they see.',
   'That needs *SECADM special authority.  The password is never logged.')
-H('GLIST', 'Groups', 'Each line is one member of one group.', '',
-  'Mail or a message addressed to a group name goes to every member.', 'Type 4 beside a line and press Enter to remove that member.', 'F6 adds a member, and creates the group if it is new.', PG)
-H('GADD', 'Add a group member', 'Type the group name and the user to add, then press Enter.', F4U, 'You can keep adding members.  F12 goes back to the list.')
 H('VLIST', 'Activity log', 'Newest entries first, like a terminal.  Each line shows when, who, where,',
   'the action and a short detail.', '', 'Type part of a user, area or action in Find and press Enter to filter.', 'F9 prints what is listed.', PG)
 H('SSTAT', 'Statistics', 'The upper bars show how many items of each kind are stored.',

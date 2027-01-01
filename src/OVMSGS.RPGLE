@@ -2,7 +2,6 @@
       * OVMSGS - 5250BBS
      FOVMSGP    UF A E           K DISK
      FOVUSERP   IF   E           K DISK
-     FOVGRPP    IF   E           K DISK
      FOVMSGS    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -295,7 +294,7 @@
      C                   EVAL      COLH = COLHI
      C                   ENDIF
      C                   ENDSR
-      * ---- send to a user, a group or everyone ----
+      * ---- send to a user or everyone ----
      C     SENDTO        BEGSR
      C                   EVAL      NSENT = 0
      C                   IF        TOU = 'ALL'
@@ -309,26 +308,16 @@
      C                   READ      USERREC
      C                   ENDDO
      C                   ELSE
-     C     TOU           SETLL     GRPREC
-     C                   IF        %EQUAL(OVGRPP)
-     C     TOU           READE     GRPREC
-     C                   DOW       NOT %EOF(OVGRPP)
-     C                   EVAL      RCPT = GRUSER
-     C                   EXSR      WR1
-     C     TOU           READE     GRPREC
-     C                   ENDDO
-     C                   ELSE
      C     TOU           CHAIN     USERREC
      C                   IF        %FOUND(OVUSERP)
      C                   EVAL      RCPT = TOU
      C                   EXSR      WR1
      C                   ENDIF
      C                   ENDIF
-     C                   ENDIF
      C                   IF        NSENT = 0
      C                   EVAL      MSG = %TRIM(TOU) +
-     C                             ' is not a user or group.  Pres' +
-     C                             's F4 for a list.'
+     C                             ' is not an enrolled user.  Pre' +
+     C                             'ss F4 for a list.'
      C                   ELSE
      C                   EVAL      MSG = 'Sent to ' + %CHAR(NSENT) +
      C                             ' recipient(s).'
@@ -388,8 +377,8 @@
      C     COMPOS        BEGSR
      C                   EVAL      STO = PREFTO
      C                   EVAL      STEXT = *BLANKS
-     C                   EVAL      SMSG = 'Type a user, a group or ALL, t' +
-     C                             'hen the message.'
+     C                   EVAL      SMSG = 'Type a user or ALL, then the m' +
+     C                             'essage.'
      C                   DOW       1 = 1
      C                   EVAL      HDRID = 'OFCSNDMSG'
      C                   EXSR      HDR

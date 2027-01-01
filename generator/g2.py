@@ -1,7 +1,10 @@
 # ---------------- data files ----------------
 pf('OVUSERP', 'USERREC', [A('USUSER', 10), A('USNAME', 30), A('USDEPT', 20), A('USPHON', 20), A('USADM', 1), A('USSTAT', 1), Z('USLAST'), Z('USCRT')], ['USUSER'])
+# where each user is from.  A file of its own, because adding fields to OVUSERP
+# would stop existing installations at a level check.  USDEPT and USPHON in
+# OVUSERP are no longer shown or filled in; they stay for the same reason.
+pf('OVLOCP', 'LOCREC', [A('LCUSER', 10), A('LCCITY', 20), A('LCCTRY', 20)], ['LCUSER'], unique=True)
 pf('OVLOGP', 'LOGREC', [Z('LGSTMP'), A('LGUSER', 10), A('LGAPP', 10), A('LGACT', 10), A('LGTEXT', 60)], ['LGSTMP'])
-pf('OVGRPP', 'GRPREC', [A('GRNAME', 10), A('GRUSER', 10)], ['GRNAME', 'GRUSER'])
 pf('OVMSGP', 'MSGREC', [Z('MGSTMP'), A('MGTO', 10), A('MGFROM', 10), A('MGSTAT', 1), A('MGTEXT', 72)], ['MGSTMP', 'MGTO'])
 pf('OVMAILP', 'MAILREC', [Z('MMSTMP'), A('MMTO', 10), A('MMFROM', 10), A('MMSTAT', 1), A('MMSUBJ', 50)] + [A('MMB%d' % i, 72) for i in range(1, 9)], ['MMSTMP', 'MMTO'])
 # a memo is one OVMAILP record per recipient.  When the sender (DXWHO = S)
@@ -50,7 +53,17 @@ def hdr(P, hid, fk=None):
 def log(act, txt): return "EVAL LACT = '%s'\nEVAL LTXT = %s\nEXSR LOGIT\n" % (act, txt)
 def pl(expr): return "EVAL PACT = 'L'\nEVAL PTXT = %s\nEXSR PRT\n" % expr
 def popen(expr): return "EVAL PACT = 'O'\nEVAL PTXT = %s\nEXSR PRT\n" % expr
-PCLOSE = "EVAL PACT = 'C'\nEXSR PRT\nEVAL MSG = 'Printed.  See Printed output on the main menu.'\n"
+PCLOSE = "EVAL PACT = 'C'\nEXSR PRT\nEVAL MSG = 'Printed.  The printout is in your output queue.'\n"
+# City and country live in OVLOCP, and a user enrolled before that file existed
+# has no record there.  getloc gives blanks for them; putloc adds the record the
+# first time.  A WRITE that finds the record just added by someone else sets
+# indicator 50 instead of ending the program.
+def getloc(user, city, ctry):
+    return ("EVAL %s = *BLANKS\nEVAL %s = *BLANKS\n%s | CHAIN(N) | LOCREC\nIF %%FOUND(OVLOCP)\nEVAL %s = LCCITY\nEVAL %s = LCCTRY\nENDIF\n"
+            % (city, ctry, user, city, ctry))
+def putloc(user, city, ctry):
+    return ("%s | CHAIN | LOCREC\nEVAL LCUSER = %s\nEVAL LCCITY = %%TRIML(%s)\nEVAL LCCTRY = %%TRIML(%s)\nIF %%FOUND(OVLOCP)\n | UPDATE | LOCREC\n"
+            "ELSE\n | WRITE | LOCREC | | 50\nEVAL *IN50 = *OFF\nENDIF\n" % (user, user, city, ctry))
 def paged(n=10):
     # opens an IF that is true when match NMATCH falls on this page; ROW is its row
     return "\nIF NMATCH > BASE AND NMATCH <= BASE + %s\nEVAL ROW = NMATCH - BASE\n" % n
@@ -105,14 +118,14 @@ s.f('LKHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.ctr(2, 'U S E R   D I R E C T O R Y
 s.t(3, 3, 'Find . . .'); s.f('LKFND', 30, 'B', 3, 14, 'CHECK(LC)', 'DSPATR(UL)')
 s.t(3, 47, 'part of a user ID or name', 'COLOR(BLU)')
 s.f('LKTTL', 50, 'O', 4, 3, 'DSPATR(HI)')
-s.t(5, 3, 'Opt ' + 'User ID'.ljust(11) + 'Name'.ljust(31) + 'Department'.ljust(21) + 'Karma', 'COLOR(BLU)')
+s.t(5, 3, 'Opt ' + 'User ID'.ljust(11) + 'Name'.ljust(31) + 'Country'.ljust(21) + 'Karma', 'COLOR(BLU)')
 for i in range(1, NUSR + 1): s.f('LKO%02d' % i, 1, 'I', 5 + i, 3, 'DSPATR(UL)'); s.f('LKL%02d' % i, 72, 'O', 5 + i, 7)
 s.f('LKMSG', 74, 'O', 21, 3, 'DSPATR(HI)')
 s.t(22, 2, 'Any letter beside a user, or the cursor on one, and Enter picks the user.', 'COLOR(BLU)')
 s.t(23, 2, 'F1=Help  F3=Exit  F7/F8=Page  F12=Cancel', 'COLOR(BLU)'); s.save()
-prog('OVUSRL', [('OVUSERP', 'I'), ('OVKARMP', 'I')], 'OVUSRL',
+prog('OVUSRL', [('OVUSERP', 'I'), ('OVKARMP', 'I'), ('OVLOCP', 'I')], 'OVUSRL',
  arrds('LKLA', 'LKL', 72, ['LKL%02d' % i for i in range(1, NUSR + 1)]) + arrds('LKOA', 'LKO', 1, ['LKO%02d' % i for i in range(1, NUSR + 1)]) +
- [S('KU', 10, kw='DIM(%d)' % NUSR), S('PSEL', 10), S('ULINE', 60), S('WKARM', 7)], """
+ [S('KU', 10, kw='DIM(%d)' % NUSR), S('PSEL', 10), S('ULINE', 60), S('WKARM', 7), S('WCTRY', 20)], """
 *ENTRY | PLIST
  | PARM | | PSEL
 EVAL PSEL = *BLANKS
@@ -183,7 +196,13 @@ USUSER | CHAIN | KARMREC
 IF %FOUND(OVKARMP)
 EVAL WKARM = %CHAR(KAPTS)
 ENDIF
-EVAL LKL(ROW) = USUSER + ' ' + USNAME + ' ' + USDEPT + ' ' + WKARM
+* users who have not filled in their profile yet have no OVLOCP record
+EVAL WCTRY = *BLANKS
+USUSER | CHAIN | LOCREC
+IF %FOUND(OVLOCP)
+EVAL WCTRY = LCCTRY
+ENDIF
+EVAL LKL(ROW) = USUSER + ' ' + USNAME + ' ' + WCTRY + ' ' + WKARM
 EVAL KU(ROW) = USUSER
 ENDIF
 ENDIF
@@ -196,19 +215,19 @@ ENDDO
 # The main menu of the board.  The counts beside the options are worked out
 # again each time the menu is shown (COUNTS).
 MOPTS = [' 1. Conferences', ' 2. Group chat', ' 3. Mail and messages', ' 4. Notes',
-    ' 5. Search posts', ' 6. User directory', ' 7. Printed output', ' 8. My profile', ' 9. Administration']
+    ' 5. Search posts', ' 6. User directory', ' 7. My profile', ' 8. Administration']
 s = Scr('OFFMNU'); s.rec('MNUREC')
 s.f('MHDR', 78, 'O', 1, 2, 'DSPATR(HI)')
 s.ctr(2, 'Bulletin Board System for OS/400', 'DSPATR(HI)')
 s.t(3, 3, 'Select one of the following:'); s.f('MLAST', 33, 'O', 3, 46, 'COLOR(BLU)')
 for i, tx in enumerate(MOPTS): s.t(5 + i, 8, tx)
 # what is waiting: beside Conferences, Group chat, Mail and My profile
-for n, ln in (('MI01', 5), ('MI02', 6), ('MI03', 7), ('MI05', 12)): s.f(n, 20, 'O', ln, 41, 'DSPATR(HI)')
-s.t(15, 8, '90. Sign off')
+for n, ln in (('MI01', 5), ('MI02', 6), ('MI03', 7), ('MI05', 11)): s.f(n, 20, 'O', ln, 41, 'DSPATR(HI)')
+s.t(14, 8, '90. Sign off')
 s.f('MSGN', 52, 'O', 21, 27); s.t(21, 3, 'Selection . . .'); s.f('MSEL', 3, 'B', 21, 20, 'DSPATR(UL)')
 s.f('MMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('MFKEY', 78, 'O', 23, 2, 'COLOR(BLU)')
-s.edit('PROF', 'P'); s.t(3, 3, 'This is how other people see you in the user directory.', 'COLOR(BLU)')
-s.inp('Your name', 'PNAME', 30, 5); s.inp('Department', 'PDEPT', 20, 7); s.inp('Phone', 'PPHON', 20, 9)
+s.edit('PROF', 'P'); s.t(3, 3, 'Other people see your name and country in the user directory.', 'COLOR(BLU)')
+s.inp('Your name', 'PNAME', 30, 5); s.inp('City', 'PCITY', 20, 7); s.inp('Country', 'PCTRY', 20, 9)
 s.inp('Pop-up messages', 'PPOP', 1, 11, lc=False); s.t(11, 37, 'Y = show at once, N = wait quietly', 'COLOR(BLU)')
 s.rec('SUBM'); s.f('SBHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.f('SBTTL', 40, 'O', 3, 21, 'DSPATR(HI)')
 s.t(5, 3, 'Select one of the following:')
@@ -216,7 +235,7 @@ for i in range(1, 7): s.f('SO%d' % i, 36, 'O', 6 + i, 8); s.f('SC%d' % i, 16, 'O
 s.t(20, 3, 'Selection . . .'); s.f('SSEL', 2, 'B', 20, 20, 'DSPATR(UL)')
 s.f('SBMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('SBFK', 78, 'O', 23, 2, 'COLOR(BLU)')
 s.save()
-prog('OFFMENU', [('OVUSERP', 'U'), ('OVMSGP', 'I'), ('OVMAILP', 'I'), ('OVTOPP', 'I'), ('OVONLP', 'I'), ('OVKARMP', 'I')], 'OFFMNU',
+prog('OFFMENU', [('OVUSERP', 'U'), ('OVMSGP', 'I'), ('OVMAILP', 'I'), ('OVTOPP', 'I'), ('OVONLP', 'I'), ('OVKARMP', 'I'), ('OVLOCP', 'U')], 'OFFMNU',
  arrds('SOA', 'SO', 36, ['SO%d' % i for i in range(1, 7)]) + arrds('SCA', 'SC', 16, ['SC%d' % i for i in range(1, 7)]) +
  [S('SP', 10, kw='DIM(6)'), S('SUBK', 5, 0), S('NOPT', 5, 0), S('WTITL', 40), S('NMSGN', 5, 0), S('NMAILN', 5, 0),
   S('NNEWT', 5, 0), S('NHERE', 5, 0), S('MYKARM', 7, 0), S('K', 5, 0), S('LASTV', 'Z'), S('CUTOFF', 'Z'), S('FIRST', 1),
@@ -289,13 +308,13 @@ LCASE:UCASE | XLATE | SEL | SEL
 IF SEL = 'X'
 LEAVE
 ENDIF
-* a number typed, or else the line the cursor is on (options on rows 5-13)
+* a number typed, or else the line the cursor is on (options on rows 5-12)
 EVAL SELN = 0
 IF SEL = *BLANKS
-IF CSRROW >= 5 AND CSRROW <= 13
+IF CSRROW >= 5 AND CSRROW <= 12
 EVAL SELN = CSRROW - 4
 ENDIF
-IF CSRROW = 15
+IF CSRROW = 14
 EVAL SELN = 90
 ENDIF
 ELSE
@@ -325,14 +344,9 @@ WHEN SELN = 5
 EVAL PGMNAM = 'OVFIND'
 WHEN SELN = 6
 EXSR LOOKUP
-* the user's own spooled files: the printouts made with the Print keys
 WHEN SELN = 7
-EVAL CMD = 'WRKSPLF'
-EXSR RUNCMD
-EVAL *IN50 = *OFF
-WHEN SELN = 8
 EXSR PROFIL
-WHEN SELN = 9
+WHEN SELN = 8
 IF ISADM = 'Y'
 EVAL PGMNAM = 'OVADM'
 ELSE
@@ -491,8 +505,7 @@ ENDDO
 PROFIL | BEGSR
 PGMUSR | CHAIN(N) | USERREC
 EVAL PNAME = USNAME
-EVAL PDEPT = USDEPT
-EVAL PPHON = USPHON
+""" + getloc('PGMUSR', 'PCITY', 'PCTRY') + """
 EVAL PPOP = *BLANK
 """ + hdr('P', 'OFCPROFILE', 'Enter=Save   F12=Cancel') + """
 EVAL PMSG = *BLANKS
@@ -501,8 +514,6 @@ IF *IN03 = *OFF AND *IN12 = *OFF AND PNAME <> *BLANKS
 PGMUSR | CHAIN | USERREC
 IF %FOUND(OVUSERP)
 EVAL USNAME = %TRIML(PNAME)
-EVAL USDEPT = %TRIML(PDEPT)
-EVAL USPHON = %TRIML(PPHON)
 IF PPOP = 'Y' OR PPOP = 'N'
 EVAL CMD = 'CHGMSGQ MSGQ(*USRPRF) DLVRY(*NOTIFY)'
 IF PPOP = 'Y'
@@ -512,6 +523,7 @@ EXSR RUNCMD
 EVAL *IN50 = *OFF
 ENDIF
  | UPDATE | USERREC
+""" + putloc('PGMUSR', 'PCITY', 'PCTRY') + """
 EVAL MSG = 'Your profile was saved.'
 ENDIF
 ENDIF
@@ -580,7 +592,7 @@ EVAL TTLW = '@TI@ - ' + %CHAR(NMATCH) + ', ' + %CHAR(NEWC) + ' new'
 EVAL COLH = COLHI
 ENDIF
  | ENDSR
-* ---- send to a user, a group or everyone ----
+* ---- send to a user or everyone ----
 SENDTO | BEGSR
 EVAL NSENT = 0
 IF TOU = 'ALL'
@@ -594,24 +606,14 @@ ENDIF
  | READ | USERREC
 ENDDO
 ELSE
-TOU | SETLL | GRPREC
-IF %EQUAL(OVGRPP)
-TOU | READE | GRPREC
-DOW NOT %EOF(OVGRPP)
-EVAL RCPT = GRUSER
-EXSR WR1
-TOU | READE | GRPREC
-ENDDO
-ELSE
 TOU | CHAIN | USERREC
 IF %FOUND(OVUSERP)
 EVAL RCPT = TOU
 EXSR WR1
 ENDIF
 ENDIF
-ENDIF
 IF NSENT = 0
-EVAL MSG = %TRIM(TOU) + ' is not a user or group.  Press F4 for a list.'
+EVAL MSG = %TRIM(TOU) + ' is not an enrolled user.  Press F4 for a list.'
 ELSE
 EVAL MSG = 'Sent to ' + %CHAR(NSENT) + ' recipient(s).'
 """ + log('SEND', "'To ' + %TRIM(TOU) + ', ' + %CHAR(NSENT) + ' copies'") + """
@@ -721,12 +723,12 @@ def box(name, pfile, rec, p, P, fmt, hid, app, ts, ti, colhs, colhi, fk1, fk2, t
     main = listmain(P, fmt, hid, pre=pre, keys=BKEYS.replace('@CLR@', clr).replace('@XKEYS@', xkeys), acts=rp(BACTS.replace('@DEL4@', del4).replace('@XACT@', xact)), deflt='5', r0=r0, lcol=7, n=n)
     body = rp(BOX.replace('@MAIN@', main).replace('@TAIL@', tail).replace('@APP@', app).replace('@TS@', ts).replace('@TI@', ti).replace('@TXT@', txt)
               .replace('@VISCHK@', vischk).replace('@VCOND@', vcond).replace('@KL@', klist).replace('@N@', str(n)))
-    prog(name, [(pfile, 'U'), ('OVUSERP', 'I'), ('OVGRPP', 'I')] + list(files), name,
+    prog(name, [(pfile, 'U'), ('OVUSERP', 'I')] + list(files), name,
       listds(P, 72, n) + [S('SENT', 1, kw="INZ('0')"), S('NEWC', 5, 0), S('FLAG', 1), S('WHO', 10), S('TOU', 10), S('PREFTO', 10), S('RCPT', 10),
         S('NSENT', 5, 0), S('KT', 10, kw='DIM(%d)' % n), S('KTO', 10), S('NTFY', 100), S('COLH', 74)] + extraD +
       DC('COLHS', colhs) + DC('COLHI', colhi) + DC('FK1', fk1) + DC('FK2', fk2), body)
 s = Scr('OVMSGS'); lay_msgs(s); s.edit('MSEND', 'S')
-s.inp('To user, group or ALL', 'STO', 10, 4, lc=False, pos=27); s.t(4, 40, 'F4 shows a list', 'COLOR(BLU)')
+s.inp('To user or ALL', 'STO', 10, 4, lc=False, pos=27); s.t(4, 40, 'F4 shows a list', 'COLOR(BLU)')
 s.t(6, 3, 'Message'); s.f('STEXT', 72, 'B', 7, 3, 'CHECK(LC)', 'DSPATR(UL)')
 s.edit('MVIEW', 'V'); s.ctr(2, 'Display Message', 'DSPATR(HI)')
 for i, (lb, fn, ln) in enumerate((('From', 'VFROM', 10), ('To', 'VTO', 10), ('Sent', 'VWHEN', 16))):
@@ -770,7 +772,7 @@ ENDIF
 COMPOS | BEGSR
 EVAL STO = PREFTO
 EVAL STEXT = *BLANKS
-EVAL SMSG = 'Type a user, a group or ALL, then the message.'
+EVAL SMSG = 'Type a user or ALL, then the message.'
 """ + COMPOS.replace('@HDR@', hdr('S', 'OFCSNDMSG', 'Enter=Send   F4=List users   F12=Cancel')).replace('@FMT@', 'MSEND').replace('@C@', 'S')
    .replace('@NEED@', 'STEXT').replace('@WHAT@', 'message').replace('@SET@', """
 EVAL MGFROM = PGMUSR
@@ -781,7 +783,7 @@ EVAL NTFY = '5250BBS message from ' + %TRIM(PGMUSR) + ': ' + MGTEXT
  | ENDSR
 """)
 s = Scr('OVMAIL'); lay_mail(s); s.edit('LCOMP', 'C')
-s.inp('To user, group or ALL', 'CTO', 10, 3, lc=False, pos=27); s.t(3, 40, 'F4 shows a list', 'COLOR(BLU)')
+s.inp('To user or ALL', 'CTO', 10, 3, lc=False, pos=27); s.t(3, 40, 'F4 shows a list', 'COLOR(BLU)')
 s.inp('Subject', 'CSUBJ', 50, 4, pos=27); s.t(6, 3, 'Text', 'COLOR(BLU)')
 for i in range(1, 9): s.f('CB%d' % i, 72, 'B', 6 + i, 3, 'CHECK(LC)', 'DSPATR(UL)')
 s.edit('LREAD', 'R'); s.f('RINF1', 74, 'O', 3, 3); s.f('RINF2', 74, 'O', 4, 3); s.f('RSUBJ', 74, 'O', 5, 3, 'DSPATR(HI)')

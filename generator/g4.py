@@ -28,9 +28,9 @@ ENDIF
 # ---------------- OVADM ----------------
 s = Scr('OVADM'); s.rec('AMENU'); s.f('AHDR', 78, 'O', 1, 2, 'DSPATR(HI)'); s.f('ABAR', 78, 'O', 2, 2, 'DSPATR(RI)', 'COLOR(RED)')
 s.f('AINF1', 74, 'O', 4, 3, 'COLOR(TRQ)')
-for i, tx in enumerate([' 1. Users', ' 2. Groups', ' 3. Activity log', ' 4. Statistics', ' 5. Clean up old items',
-    ' 6. Send a notice to every display', ' 7. System status', ' 8. Active jobs', ' 9. Disk status', '10. All printed output',
-    '11. System operator messages', '12. Conferences']): s.t(6 + i, 6, tx)
+for i, tx in enumerate([' 1. Users', ' 2. Activity log', ' 3. Statistics', ' 4. Clean up old items',
+    ' 5. Send a notice to every display', ' 6. System status', ' 7. Active jobs', ' 8. Disk status', ' 9. All printed output',
+    '10. System operator messages', '11. Conferences']): s.t(6 + i, 6, tx)
 s.t(20, 3, '===>'); s.f('ASEL', 3, 'B', 20, 8, 'DSPATR(UL)'); s.f('AMSG', 74, 'O', 22, 3, 'DSPATR(HI)'); s.f('AFK', 78, 'O', 23, 2, 'COLOR(BLU)')
 s.edit('APURGE', 'P'); s.t(4, 3, 'Old items are deleted for every user.  This cannot be undone.', 'COLOR(RED)')
 s.inp('Delete read messages and mail older than (days)', 'PDAYS', 3, 6, lc=False, pos=56)
@@ -68,7 +68,7 @@ EXSR CSR
 IF *IN03 = *ON OR *IN12 = *ON
 LEAVE
 ENDIF
-""" + MENUSEL.replace('@F@', 'ASEL').replace('@LAST@', '17') + """
+""" + MENUSEL.replace('@F@', 'ASEL').replace('@LAST@', '16') + """
 EVAL PGMNAM = *BLANKS
 EVAL CMD = *BLANKS
 SELECT
@@ -77,26 +77,24 @@ ITER
 WHEN SELN = 1
 EVAL PGMNAM = 'OVUSRM'
 WHEN SELN = 2
-EVAL PGMNAM = 'OVGRPM'
-WHEN SELN = 3
 EVAL PGMNAM = 'OVLOGV'
-WHEN SELN = 4
+WHEN SELN = 3
 EVAL PGMNAM = 'OVSTAT'
-WHEN SELN = 5
+WHEN SELN = 4
 EXSR PURGE
-WHEN SELN = 6
+WHEN SELN = 5
 EXSR NOTICE
-WHEN SELN = 7
+WHEN SELN = 6
 EVAL CMD = 'DSPSYSSTS'
-WHEN SELN = 8
+WHEN SELN = 7
 EVAL CMD = 'WRKACTJOB'
-WHEN SELN = 9
+WHEN SELN = 8
 EVAL CMD = 'WRKDSKSTS'
-WHEN SELN = 10
+WHEN SELN = 9
 EVAL CMD = 'WRKSPLF SELECT(*ALL)'
-WHEN SELN = 11
+WHEN SELN = 10
 EVAL CMD = 'DSPMSG MSGQ(QSYSOPR)'
-WHEN SELN = 12
+WHEN SELN = 11
 EVAL PGMNAM = 'OVCONF'
 OTHER
 EVAL MSG = 'That is not one of the choices.'
@@ -186,14 +184,14 @@ ENDIF
 # ---------------- OVUSRM ----------------
 s = Scr('OVUSRM'); lay_users(s); s.edit('UEDIT', 'E')
 s.inp('User ID', 'EUSER', 10, 4, lc=False); s.k('DSPATR(PR)', ' 40')
-s.inp('Full name', 'ENAME', 30, 6); s.inp('Department', 'EDEPT', 20, 8); s.inp('Phone', 'EPHON', 20, 10)
+s.inp('Full name', 'ENAME', 30, 6); s.inp('City', 'ECITY', 20, 8); s.inp('Country', 'ECTRY', 20, 10)
 s.inp('Administrator (Y/N)', 'EADM', 1, 12, lc=False)
 s.t(14, 3, 'For a new user you can also create the OS/400 sign-on:', 'COLOR(BLU)')
 s.inp('Create sign-on (Y/N)', 'ECRT', 1, 15, lc=False); s.t(16, 3, 'Password'); s.f('EPWD', 10, 'B', 16, 24, 'DSPATR(ND)')
 s.t(16, 37, 'Not shown as you type', 'COLOR(BLU)'); s.save()
-prog('OVUSRM', [('OVUSERP', 'U')], 'OVUSRM', listds('U') + [S('KU', 10, kw='DIM(10)'), S('KUID', 10), S('EDMODE', 1), S('ULINE', 80),
+prog('OVUSRM', [('OVUSERP', 'U'), ('OVLOCP', 'U')], 'OVUSRM', listds('U') + [S('KU', 10, kw='DIM(10)'), S('KUID', 10), S('EDMODE', 1), S('ULINE', 90), S('WCITY', 20), S('WCTRY', 20),
   S('ADMT', 5), S('STT', 8), S('NEWID', 10), S('NADM', 5, 0)] +
- DC('COLH', 'Opt  User ID    Name                   Department   Admin Status   Last on') +
+ DC('COLH', 'Opt  User ID    Name                   City         Admin Status   Last on') +
  DC('FK1', '2=Change  4=Remove  5=Disable or enable   or cursor on a user and Enter') + DC('FK2', 'F1=Help  F3=Exit  F6=Add a user  F7/F8=Page'),
  "EVAL LAPP = 'USERS'\n" + ADMCHK + listmain('U', 'ULIST', 'OFCUSERS', find=True, deflt='2', keys="""
 IF *IN06 = *ON
@@ -224,6 +222,11 @@ ELSE
 IF %FOUND(OVUSERP)
 IF OP = '4'
  | DELETE | USERREC
+* their city and country go with them
+KUID | CHAIN | LOCREC
+IF %FOUND(OVLOCP)
+ | DELETE | LOCREC
+ENDIF
 """ + log('RMVUSER', 'KUID') + """
 ELSE
 IF USSTAT = 'A'
@@ -249,7 +252,8 @@ EVAL BASE = PGNO * 10
 *LOVAL | SETLL | USERREC
  | READ(N) | USERREC
 DOW NOT %EOF(OVUSERP)
-EVAL ULINE = USUSER + ' ' + USNAME + ' ' + USDEPT
+""" + getloc('USUSER', 'WCITY', 'WCTRY') + """
+EVAL ULINE = USUSER + ' ' + USNAME + ' ' + WCITY + ' ' + WCTRY
 LCASE:UCASE | XLATE | ULINE | ULINE
 IF UNEED = *BLANKS OR %SCAN(%TRIMR(UNEED):ULINE) > 0
 EVAL NMATCH = NMATCH + 1
@@ -264,7 +268,7 @@ EVAL STT = 'Disabled'
 ENDIF
  | MOVE | USLAST | WSTMP
 EXSR FMTDT
-EVAL ULN(ROW) = USUSER + ' ' + %SUBST(USNAME:1:22) + ' ' + %SUBST(USDEPT:1:12) + ' ' + ADMT + ' ' + STT + ' ' + %SUBST(WDT:1:10)
+EVAL ULN(ROW) = USUSER + ' ' + %SUBST(USNAME:1:22) + ' ' + %SUBST(WCITY:1:12) + ' ' + ADMT + ' ' + STT + ' ' + %SUBST(WDT:1:10)
 IF USSTAT = 'D'
 EVAL *IN(60 + ROW) = *ON
 ENDIF
@@ -295,8 +299,8 @@ ENDDO
 EDITU | BEGSR
 EVAL EUSER = *BLANKS
 EVAL ENAME = *BLANKS
-EVAL EDEPT = *BLANKS
-EVAL EPHON = *BLANKS
+EVAL ECITY = *BLANKS
+EVAL ECTRY = *BLANKS
 EVAL EADM = 'N'
 EVAL ECRT = 'N'
 EVAL EPWD = *BLANKS
@@ -309,8 +313,7 @@ EVAL *IN40 = *ON
 KUID | CHAIN(N) | USERREC
 EVAL EUSER = USUSER
 EVAL ENAME = USNAME
-EVAL EDEPT = USDEPT
-EVAL EPHON = USPHON
+""" + getloc('KUID', 'ECITY', 'ECTRY') + """
 EVAL EADM = USADM
 ENDIF
 DOW 1 = 1
@@ -347,10 +350,9 @@ IF EDMODE = 'C'
 KUID | CHAIN | USERREC
 IF %FOUND(OVUSERP)
 EVAL USNAME = %TRIML(ENAME)
-EVAL USDEPT = %TRIML(EDEPT)
-EVAL USPHON = %TRIML(EPHON)
 EVAL USADM = EADM
  | UPDATE | USERREC
+""" + putloc('KUID', 'ECITY', 'ECTRY') + """
 EVAL MSG = 'User ' + %TRIM(KUID) + ' changed.'
 """ + log('CHGUSER', 'KUID') + """
 ENDIF
@@ -372,13 +374,15 @@ ITER
 ENDIF
 EVAL USUSER = NEWID
 EVAL USNAME = %TRIML(ENAME)
-EVAL USDEPT = %TRIML(EDEPT)
-EVAL USPHON = %TRIML(EPHON)
+* not used any more, but they still hold the last user read: clear them
+EVAL USDEPT = *BLANKS
+EVAL USPHON = *BLANKS
 EVAL USADM = EADM
 EVAL USSTAT = 'A'
  | TIME | | USCRT
  | TIME | | USLAST
  | WRITE | USERREC
+""" + putloc('NEWID', 'ECITY', 'ECTRY') + """
 EVAL MSG = 'User ' + %TRIM(NEWID) + ' enrolled.'
 """ + log('ADDUSER', 'NEWID') + """
 IF ECRT = 'Y'
@@ -398,105 +402,6 @@ ENDIF
 LEAVE
 ENDDO
 EVAL *IN40 = *OFF
-""" + INDOFF + """
- | ENDSR
-""")
-# ---------------- OVGRPM ----------------
-s = Scr('OVGRPM'); lay_groups(s); s.edit('GADD', 'A')
-s.inp('Group name', 'AGRP', 10, 4, lc=False); s.inp('User to add', 'AUSR', 10, 6, lc=False); s.t(6, 37, 'F4 shows a list', 'COLOR(BLU)'); s.save()
-prog('OVGRPM', [('OVGRPP', 'U'), ('OVUSERP', 'I')], 'OVGRPM', listds('G') + [S('PREVG', 10), S('WNAME', 30), S('KGN', 10, kw='DIM(10)'), S('KGU', 10, kw='DIM(10)'), S('KGRP', 10), S('KMBR', 10)] +
- DC('COLH', 'Opt  Group          Member     Name') + DC('FK1', '4=Remove member') + DC('FK2', 'F1=Help  F3=Exit  F6=Add a member  F7/F8=Page'), """
-KEYG | KLIST
- | KFLD | | KGRP
- | KFLD | | KMBR
-EVAL LAPP = 'GROUPS'
-""" + ADMCHK + """
-""" + listmain('G', 'GLIST', 'OFCGROUPS', keys="""
-IF *IN06 = *ON
-EXSR ADDG
-ITER
-ENDIF
-""", acts="""
-1 | DO | NSHOW | ROW
-IF %TRIM(GOP(ROW)) = '4'
-EVAL KGRP = KGN(ROW)
-EVAL KMBR = KGU(ROW)
-KEYG | CHAIN | GRPREC
-IF %FOUND(OVGRPP)
- | DELETE | GRPREC
-ENDIF
-ENDIF
- | ENDDO
-""") + """
-EVAL *INLR = *ON
-LOAD | BEGSR
-EVAL GLNA = *BLANKS
-EVAL PREVG = *BLANKS
-EVAL NMATCH = 0
-EVAL BASE = PGNO * 10
-*LOVAL | SETLL | GRPREC
- | READ(N) | GRPREC
-DOW NOT %EOF(OVGRPP)
-EVAL NMATCH = NMATCH + 1
-""" + PAGED + """
-EVAL WNAME = *BLANKS
-GRUSER | CHAIN | USERREC
-IF %FOUND(OVUSERP)
-EVAL WNAME = USNAME
-ENDIF
-IF GRNAME <> PREVG OR ROW = 1
-EVAL GLN(ROW) = GRNAME + ' +-- ' + GRUSER + ' ' + WNAME
-ELSE
-EVAL GLN(ROW) = '           +-- ' + GRUSER + ' ' + WNAME
-ENDIF
-EVAL KGN(ROW) = GRNAME
-EVAL KGU(ROW) = GRUSER
-ENDIF
-EVAL PREVG = GRNAME
- | READ(N) | GRPREC
-ENDDO
-""" + SHOWN + """
-EVAL TTLW = %CHAR(NMATCH) + ' group member(s)'
- | ENDSR
-ADDG | BEGSR
-EVAL AGRP = *BLANKS
-EVAL AUSR = *BLANKS
-EVAL AMSG = 'Mail or a message sent to the group name goes to every member.'
-DOW 1 = 1
-""" + hdr('A', 'OFCADDGRP', 'Enter=Add   F4=List users   F12=Cancel') + """
- | EXFMT | GADD
-EVAL AMSG = *BLANKS
-IF *IN03 = *ON OR *IN12 = *ON
-LEAVE
-ENDIF
-IF *IN04 = *ON
-EXSR LOOKUP
-IF SELUSR <> *BLANKS
-EVAL AUSR = SELUSR
-ENDIF
-ITER
-ENDIF
-EVAL KGRP = %TRIML(AGRP)
-EVAL KMBR = %TRIML(AUSR)
-IF KGRP = *BLANKS OR KMBR = *BLANKS OR KGRP = 'ALL'
-EVAL AMSG = 'Type a group name (not ALL) and a user.'
-ITER
-ENDIF
-KMBR | CHAIN | USERREC
-IF NOT %FOUND(OVUSERP)
-EVAL AMSG = 'That user is not enrolled.  Press F4 for a list.'
-ITER
-ENDIF
-KEYG | CHAIN(N) | GRPREC
-IF NOT %FOUND(OVGRPP)
-EVAL GRNAME = KGRP
-EVAL GRUSER = KMBR
- | WRITE | GRPREC
-""" + log('ADDGROUP', "%TRIMR(KGRP) + ' ' + KMBR") + """
-ENDIF
-EVAL AMSG = %TRIM(KMBR) + ' added to ' + %TRIM(KGRP) + '.  Add another, or F12.'
-EVAL AUSR = *BLANKS
-ENDDO
 """ + INDOFF + """
  | ENDSR
 """)
@@ -646,19 +551,19 @@ SRC['OFFMNUC.CLLE'] = ["/* OFFMNUC - program behind the GO OFFICE menu */", "PGM
  "  DCL        VAR(&MNU)    TYPE(*CHAR) LEN(10)", "  DCL        VAR(&MNULIB) TYPE(*CHAR) LEN(10)", "  DCL        VAR(&RTNCDE) TYPE(*CHAR) LEN(2)",
  "  ADDLIBLE   LIB(OFFICE)", "  MONMSG     MSGID(CPF0000)", "  CALL       PGM(OFFICE/OFFMENU)", "  MONMSG     MSGID(CPF0000)",
  "  CHGVAR     VAR(&RTNCDE) VALUE(X'FFFF')", "ENDPGM"]
-PFS = ['OVUSERP', 'OVLOGP', 'OVGRPP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVCHATP',
+PFS = ['OVUSERP', 'OVLOCP', 'OVLOGP', 'OVMSGP', 'OVMAILP', 'OVNOTEP', 'OVCHATP',
        'OVCONFP', 'OVTOPP', 'OVPOSTP', 'OVPSTLP', 'OVVOTEP', 'OVKARMP', 'OVONLP', 'OVMDELP', 'OVKGIVP']
-DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
+DSP = ['OFFMNU', 'OVUSRL', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
        'OVCONF', 'OVTOPC', 'OVPOST']
-PG = ['OVLOG', 'OVPRT', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVGRPM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
+PG = ['OVLOG', 'OVPRT', 'OVUSRL', 'OFFMENU', 'OVMSGS', 'OVMAIL', 'OVNOTE', 'OVADM', 'OVUSRM', 'OVLOGV', 'OVSTAT', 'OVFIND', 'OVCHAT',
       'OVCONF', 'OVTOPC', 'OVPOST']
-# The calendar, documents, spreadsheets, games, the office cat, tasks and
-# the phone book were removed.  Their programs and screen files are deleted
+# The calendar, documents, spreadsheets, games, the office cat, tasks,
+# the phone book and distribution groups were removed.  Their programs and screen files are deleted
 # from an older installation; their data files (OVCALP, OVPREFP, OVCAUTP,
-# OVROOMP, OVHOLP, OVDOCP, OVDOCLP, OVSHTP, OVSHCP, OVCATP, OVSCORP, OVTASKP
-# and OVPHONP) are left alone, so nothing anyone stored is lost.
+# OVROOMP, OVHOLP, OVDOCP, OVDOCLP, OVSHTP, OVSHCP, OVCATP, OVSCORP, OVTASKP,
+# OVPHONP and OVGRPP) are left alone, so nothing anyone stored is lost.
 OLDCAL = ['OVCAL', 'OVREMD', 'OVROOM', 'OVCAUT', 'OVHOLI', 'OVCSRC', 'OVMEET', 'OVDOC', 'OVSHEET', 'OVCAT', 'OVGAME',
-          'OVTASK', 'OVPHON']
+          'OVTASK', 'OVPHON', 'OVGRPM']
 B = ["/* BLDBBS - build 5250BBS (RPG IV).  Re-runnable.                   */",
  "/* It carries on past a failed compile and lists every failure.      */", "PGM", "",
  "  DCL        VAR(&FAIL) TYPE(*CHAR) LEN(400)", "  DCL        VAR(&MSG) TYPE(*CHAR) LEN(500)", "  DCL        VAR(&INUSE) TYPE(*CHAR) LEN(1)", "",

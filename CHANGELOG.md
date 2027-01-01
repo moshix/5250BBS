@@ -11,7 +11,10 @@
 - **The calendar has been removed**, with the reminder service, conference rooms, holidays, calendar sharing and meetings. **Documents, spreadsheets, games, the office cat, tasks and the phone book have been removed** too; main menu option 4 now opens the notepad directly. The build deletes their old programs but keeps their data files.
 - **Mail** is deleted per person: a memo stays for the other person until they delete it too. **F11** in the mailbox deletes your mail older than a date.
 - **Search** looks only in conference posts, and opens the topic at the post it found.
-- The **user directory** is a full screen instead of a pop-up window, fifteen users to a page with department and karma.
+- The **user directory** is a full screen instead of a pop-up window, fifteen users to a page with country and karma.
+- **My profile** has city and country instead of department and phone. They are kept in a new data file, `OVLOCP`, which the build creates.
+- **Printed output** is gone from the main menu; *My profile* is now option 7 and *Administration* option 8. Printouts still go to the user's output queue.
+- **Distribution groups have been removed.** Mail and messages go to a user or `ALL`. The Administration options after *Groups* moved up by one. The build deletes the old program but keeps the data file `OVGRPP`.
 - Lists of conferences, topics and search results show fifteen rows, the post editor seventeen lines, and the chat nineteen, so no screen row is idle. The chat scrolls with **F7** and **F8**, and line 2 shows `Online:` users.
 - Administration programs check for an administrator themselves, and sign-ons created by 5250BBS have limited capabilities.
 - **Plain OS/400 screens** for notes, messages and mail: *Work with Notes*, *Work with Messages* and *Work with Mail*, without frames, drawings or spaced-out titles. Messages and mail list 15 rows; option `5` on a message opens a *Display Message* screen.

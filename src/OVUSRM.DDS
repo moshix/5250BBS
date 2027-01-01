@@ -92,11 +92,11 @@
      A                                  6  3'Full name'
      A            ENAME         30A  B  6 24CHECK(LC)
      A                                      DSPATR(UL)
-     A                                  8  3'Department'
-     A            EDEPT         20A  B  8 24CHECK(LC)
+     A                                  8  3'City'
+     A            ECITY         20A  B  8 24CHECK(LC)
      A                                      DSPATR(UL)
-     A                                 10  3'Phone'
-     A            EPHON         20A  B 10 24CHECK(LC)
+     A                                 10  3'Country'
+     A            ECTRY         20A  B 10 24CHECK(LC)
      A                                      DSPATR(UL)
      A                                 12  3'Administrator (Y/N)'
      A            EADM           1A  B 12 24DSPATR(UL)
@@ -113,9 +113,8 @@
      A                                  1  2'Help - Users'
      A                                      DSPATR(HI)
      A                                  3  3'Everyone enrolled in the office.'
-     A                                  5  3'Type part of a name, ID or departm-
-     A                                      ent in Find and press Enter to sear-
-     A                                      ch.'
+     A                                  5  3'Type part of a name, ID, city or c-
+     A                                      ountry in Find and press Enter.'
      A                                  6  3'Options: 2 changes a user, 5 disab-
      A                                      les or enables, 4 removes.'
      A                                  7  3'You can also put the cursor on a l-

@@ -20,17 +20,16 @@
      A                                      COLOR(RED)
      A            AINF1         74A  O  4  3COLOR(TRQ)
      A                                  6  6' 1. Users'
-     A                                  7  6' 2. Groups'
-     A                                  8  6' 3. Activity log'
-     A                                  9  6' 4. Statistics'
-     A                                 10  6' 5. Clean up old items'
-     A                                 11  6' 6. Send a notice to every display'
-     A                                 12  6' 7. System status'
-     A                                 13  6' 8. Active jobs'
-     A                                 14  6' 9. Disk status'
-     A                                 15  6'10. All printed output'
-     A                                 16  6'11. System operator messages'
-     A                                 17  6'12. Conferences'
+     A                                  7  6' 2. Activity log'
+     A                                  8  6' 3. Statistics'
+     A                                  9  6' 4. Clean up old items'
+     A                                 10  6' 5. Send a notice to every display'
+     A                                 11  6' 6. System status'
+     A                                 12  6' 7. Active jobs'
+     A                                 13  6' 8. Disk status'
+     A                                 14  6' 9. All printed output'
+     A                                 15  6'10. System operator messages'
+     A                                 16  6'11. Conferences'
      A                                 20  3'===>'
      A            ASEL           3A  B 20  8DSPATR(UL)
      A            AMSG          74A  O 22  3DSPATR(HI)
@@ -69,19 +68,17 @@
      A                                      Enter.'
      A                                  5  3' 1  Users: enroll, change, disable-
      A                                       and remove office users.'
-     A                                  6  3' 2  Groups: distribution lists for-
-     A                                       messages and mail.'
-     A                                  7  3' 3  Activity log: who did what, an-
+     A                                  6  3' 2  Activity log: who did what, an-
      A                                      d when.'
-     A                                  8  3' 4  Statistics: how much is stored-
+     A                                  7  3' 3  Statistics: how much is stored-
      A                                      , and who is most active.'
-     A                                  9  3' 5  Clean up: delete old read mess-
+     A                                  8  3' 4  Clean up: delete old read mess-
      A                                      ages, mail and log entries.'
-     A                                 10  3' 6  Notice: a break message to eve-
+     A                                  9  3' 5  Notice: a break message to eve-
      A                                      ry display.'
-     A                                 11  3' 7 to 11  Operating system display-
+     A                                 10  3' 6 to 10  Operating system display-
      A                                      s.  These need system authority.'
-     A                                 13  3'12  Conferences: add, change and d-
+     A                                 12  3'11  Conferences: add, change and d-
      A                                      elete the conferences of the board.'
      A                                 23  2'Press Enter to return.'
      A                                      COLOR(BLU)

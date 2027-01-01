@@ -4,18 +4,17 @@
 
 The first person to open 5250BBS becomes an administrator, and QSECOFR is made one when it enrolls. Administrators can make others administrators under **Users**.
 
-**Administration** is option 10 on the main menu.
+**Administration** is option 8 on the main menu.
 
 | Option | Does |
 |---|---|
 | 1 | **Users**: enroll, change, disable, enable and remove users |
-| 2 | **Groups**: distribution lists for mail and messages |
-| 3 | **Activity log**: who did what and when; filter and print it |
-| 4 | **Statistics**: how much is stored, and the most active users |
-| 5 | **Clean up**: delete old *read* messages, mail and log entries |
-| 6 | **Notice**: a break message to every display |
-| 7 to 11 | System status, active jobs, disk status, all spooled files, and QSYSOPR messages |
-| 12 | **Conferences**: the same list as option 1 on the main menu |
+| 2 | **Activity log**: who did what and when; filter and print it |
+| 3 | **Statistics**: how much is stored, and the most active users |
+| 4 | **Clean up**: delete old *read* messages, mail and log entries |
+| 5 | **Notice**: a break message to every display |
+| 6 to 10 | System status, active jobs, disk status, all spooled files, and QSYSOPR messages |
+| 11 | **Conferences**: the same list as option 1 on the main menu |
 
 ## Users
 
@@ -23,13 +22,9 @@ Everyone is enrolled automatically the first time they open the suite. To add so
 
 **Disabling** a user (option 5) keeps their data but stops them opening the suite. You cannot disable or remove yourself.
 
-## Groups
-
-A group is a name, such as `SALES`, with members. Mail or a message sent to the group name goes to every member. Group names cannot be `ALL`.
-
 ## Conferences
 
-Only administrators add, change and delete conferences. Open **Conferences** (option 1 on the main menu, or option 12 here) and:
+Only administrators add, change and delete conferences. Open **Conferences** (option 1 on the main menu, or option 11 here) and:
 
 - **F6** adds a conference: a name and a line saying what it is about.
 - `2` changes the name or description.
@@ -53,7 +48,8 @@ All data is in library `OFFICE`:
 
 | File | Holds |
 |---|---|
-| OVUSERP | Enrolled users |
+| OVUSERP | Enrolled users (its department and phone fields are no longer used) |
+| OVLOCP | Each user's city and country |
 | OVMSGP, OVMAILP | Messages and mail |
 | OVMDELP | Which person has deleted their copy of a memo |
 | OVCHATP | Chat lines (never purged) |
@@ -62,8 +58,8 @@ All data is in library `OFFICE`:
 | OVPOSTP, OVPSTLP | Posts and their lines |
 | OVVOTEP, OVKARMP | Likes, dislikes and karma given for each post, and each user's karma |
 | OVNOTEP | Notes |
-| OVGRPP, OVLOGP | Groups and the activity log |
+| OVLOGP | The activity log |
 
 Back them up with the library: `SAVLIB LIB(OFFICE)`.
 
-An installation upgraded from an older version still has the data files of the calendar (`OVCALP`, `OVCAUTP`, `OVROOMP`, `OVHOLP`, `OVPREFP`), documents (`OVDOCP`, `OVDOCLP`), spreadsheets (`OVSHTP`, `OVSHCP`), and the cat and games (`OVCATP`, `OVSCORP`). Nothing uses them any more. The build leaves them alone, so save anything you want and delete them with `DLTF`.
+An installation upgraded from an older version still has the data files of the calendar (`OVCALP`, `OVCAUTP`, `OVROOMP`, `OVHOLP`, `OVPREFP`), documents (`OVDOCP`, `OVDOCLP`), spreadsheets (`OVSHTP`, `OVSHCP`), the cat and games (`OVCATP`, `OVSCORP`), and distribution groups (`OVGRPP`). Nothing uses them any more. The build leaves them alone, so save anything you want and delete them with `DLTF`.

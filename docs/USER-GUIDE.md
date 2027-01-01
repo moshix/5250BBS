@@ -9,7 +9,7 @@ Start 5250BBS with `GO OFFICE/BBS`, or sign on if it has been made your first sc
 - **F3** leaves; **F12** goes back one screen.
 - **F4 on a "To" or user field** opens a window of enrolled users. Type part of a name in Find to narrow it.
 - **F7 and F8** page backward and forward through long lists.
-- **Print keys** write a spooled report. Find it under **Printed output** on the main menu.
+- **Print keys** write a spooled report. It goes to your OS/400 output queue; see [Printouts](#printouts).
 
 ## The main menu
 
@@ -20,10 +20,9 @@ Start 5250BBS with `GO OFFICE/BBS`, or sign on if it has been made your first sc
 | 3 | Mail and messages (a menu) |
 | 4 | Notes |
 | 5 | Search posts |
-| 6 | User directory: everyone enrolled, with department and karma |
-| 7 | Printed output: your printouts |
-| 8 | My profile |
-| 9 | Administration (administrators only) |
+| 6 | User directory: everyone enrolled, with country and karma |
+| 7 | My profile |
+| 8 | Administration (administrators only) |
 | 90 | Sign off the menu |
 
 The counts beside the options show the topics with new posts since your last visit, how many people are in the group chat, new mail and messages, and your karma. The top right corner shows when you last visited.
@@ -50,11 +49,11 @@ One room for everyone on the board. Line 2, `Online:`, lists who is in the room.
 
 ## Messages
 
-Short, one-line messages. **F6** sends one, **F9** sends to everyone, and **F10** switches between your inbox and what you sent. Option `5` shows the whole message on a screen of its own (which marks it read), `R` replies and `4` deletes. You can address a user, a distribution group, or `ALL`.
+Short, one-line messages. **F6** sends one, **F9** sends to everyone, and **F10** switches between your inbox and what you sent. Option `5` shows the whole message on a screen of its own (which marks it read), `R` replies and `4` deletes. You can address a user or `ALL`.
 
 ## Mail
 
-Memos to other users, with a subject and up to eight lines. **F6** writes one, and option `5` opens one. While reading, **F6** replies, **F9** forwards and **F10** prints. You can send to a user, a distribution group, or `ALL`.
+Memos to other users, with a subject and up to eight lines. **F6** writes one, and option `5` opens one. While reading, **F6** replies, **F9** forwards and **F10** prints. You can send to a user or `ALL`.
 
 **F10** switches between your **mailbox** (mail sent to you) and your **sent mail**.
 
@@ -70,10 +69,10 @@ Option 4 opens *Work with Notes* straight away: your own private notes. F6 adds 
 
 Type a word, or part of one, and press Enter. Every post in every conference is searched, but not mail, messages or your own notes. Capitals don't matter. Each matching post is listed once, showing its conference, topic, number and the first line that matches, fifteen to a page. `5` or the cursor opens the topic at that post.
 
-## Printed output
+## Printouts
 
-Main menu option 7 shows the printouts you have made, using the standard OS/400 *Work with Spooled Files* display (`WRKSPLF`). They are made by the Print keys: **F9** on the notes list, and **F10** while reading a memo; administrators also print the activity log with **F9**. Each printout waits there as a spooled file. Put `5` beside one to look at it, `4` to delete it, or `6` to release it to a printer. Your system decides which printer it goes to. F3 brings you back to the board.
+Printouts are made by the Print keys: **F9** on the notes list, and **F10** while reading a memo; administrators also print the activity log with **F9**. Each printout waits in your output queue as a spooled file. To see them, use the OS/400 command `WRKSPLF` outside the board; if your sign-on has no command line, ask an administrator, who can see all printouts under **Administration**, option 9. Put `5` beside one to look at it, `4` to delete it, or `6` to release it to a printer. Your system decides which printer it goes to.
 
 ## My profile
 
-Your name, department and phone number, as others see them. **Pop-up messages**: Y makes mail and message notices appear the moment they arrive; N lets them wait in your message queue.
+Your name, city and country. Others see your name and country in the user directory; administrators also see your city. **Pop-up messages**: Y makes mail and message notices appear the moment they arrive; N lets them wait in your message queue.

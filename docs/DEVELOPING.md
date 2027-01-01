@@ -49,7 +49,7 @@ These catch most mistakes, but not all. The OS/400 compiler has the final say.
 | `g2.py` | Main menu, profile, Messages and Mail |
 | `g3.py` | Notes |
 | `gbbs.py` | The bulletin board: conferences, topics, the post reader and editor, likes and karma |
-| `g4.py` | Administration, users, groups, log, statistics, the CL programs and the build script `BLDBBS` |
+| `g4.py` | Administration, users, log, statistics, the CL programs and the build script `BLDBBS` |
 | `g5.py` | Search posts and the group chat |
 
 They are run in the order listed in `build.py`.

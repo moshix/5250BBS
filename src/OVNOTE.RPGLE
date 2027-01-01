@@ -269,8 +269,8 @@
      C                   ENDDO
      C                   EVAL      PACT = 'C'
      C                   EXSR      PRT
-     C                   EVAL      MSG = 'Printed.  See Printed output o' +
-     C                             'n the main menu.'
+     C                   EVAL      MSG = 'Printed.  The printout is in y' +
+     C                             'our output queue.'
      C                   ENDSR
       * ---- shared routines ----
      C     *INZSR        BEGSR

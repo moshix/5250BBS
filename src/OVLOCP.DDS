@@ -1,0 +1,7 @@
+     A* OVLOCP - 5250BBS data file
+     A                                      UNIQUE
+     A          R LOCREC
+     A            LCUSER        10A
+     A            LCCITY        20A
+     A            LCCTRY        20A
+     A          K LCUSER

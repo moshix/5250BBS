@@ -2,6 +2,7 @@
       * OVUSRL - 5250BBS
      FOVUSERP   IF   E           K DISK
      FOVKARMP   IF   E           K DISK
+     FOVLOCP    IF   E           K DISK
      FOVUSRL    CF   E             WORKSTN INFDS(DSPINF)
      DPSDS            SDS
      D PGMUSR                254    263
@@ -109,6 +110,7 @@
      DPSEL             S             10A
      DULINE            S             60A
      DWKARM            S              7A
+     DWCTRY            S             20A
      C     *ENTRY        PLIST
      C                   PARM                    PSEL
      C                   EVAL      PSEL = *BLANKS
@@ -181,8 +183,14 @@
      C                   IF        %FOUND(OVKARMP)
      C                   EVAL      WKARM = %CHAR(KAPTS)
      C                   ENDIF
+      * users who have not filled in their profile yet have no OVLOCP record
+     C                   EVAL      WCTRY = *BLANKS
+     C     USUSER        CHAIN     LOCREC
+     C                   IF        %FOUND(OVLOCP)
+     C                   EVAL      WCTRY = LCCTRY
+     C                   ENDIF
      C                   EVAL      LKL(ROW) = USUSER + ' ' + USNAME + ' ' +
-     C                             USDEPT + ' ' + WKARM
+     C                             WCTRY + ' ' + WKARM
      C                   EVAL      KU(ROW) = USUSER
      C                   ENDIF
      C                   ENDIF

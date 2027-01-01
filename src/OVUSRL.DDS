@@ -25,7 +25,7 @@
      A                                      COLOR(BLU)
      A            LKTTL         50A  O  4  3DSPATR(HI)
      A                                  5  3'Opt User ID    Name               -
-     A                                                  Department           Ka-
+     A                                                  Country              Ka-
      A                                      rma'
      A                                      COLOR(BLU)
      A            LKO01          1A  I  6  3DSPATR(UL)
@@ -70,7 +70,7 @@
      A                                  1  2'Help - User directory'
      A                                      DSPATR(HI)
      A                                  3  3'Everyone enrolled on the board, wi-
-     A                                      th department and karma.'
+     A                                      th country and karma.'
      A                                  5  3'Type part of a user ID or name in -
      A                                      Find and press Enter to narrow the'
      A                                  6  3'list.  F7 and F8 page through it, -

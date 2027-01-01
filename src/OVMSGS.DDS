@@ -93,7 +93,7 @@
      A            SHDR          78A  O  1  2DSPATR(HI)
      A            SMSG          74A  O 21  3DSPATR(HI)
      A            SFK           78A  O 23  2COLOR(BLU)
-     A                                  4  3'To user, group or ALL'
+     A                                  4  3'To user or ALL'
      A            STO           10A  B  4 27DSPATR(UL)
      A                                  4 40'F4 shows a list'
      A                                      COLOR(BLU)
@@ -144,9 +144,8 @@
      A                                      DSPATR(HI)
      A                                  3  3'Type who it is for and one line of-
      A                                       text, then press Enter.'
-     A                                  5  3'To can be a user ID, the name of a-
-     A                                       distribution group, or ALL for eve-
-     A                                      ryone.'
+     A                                  5  3'To can be a user ID, or ALL for ev-
+     A                                      eryone.'
      A                                  6  3'F4 opens a list of enrolled users -
      A                                      to pick from.'
      A                                  8  3'The person also gets a system mess-
